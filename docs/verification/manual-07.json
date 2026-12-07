@@ -14332,5 +14332,122 @@
    "pass": 341,
    "changed": 1
   }
+ },
+ "one_sale_two_numbers_dec07": {
+  "what": "The owner's call on the different-badge pairs run 182 left: merge them and show the bigger number. Posts that state the offer differently are one sale when the store, the end day and the day they are named for are the same and their names are the very same words, naming something; the post that states the bigger number leads, the others are listed under it, and the badge names the bigger number (sales.same_sale, sales.dedupe, sales.biggest, sales.big_badge; DESIGN-online-stores.md 4.5). A name that differs by a word, a flat percent only one post gives, and a headline with no discount keep cards apart.",
+  "run_182_as_published": {
+   "built": "2026-11-28T14:23Z, scheduled, all 157 feeds read, Hip2Save among them",
+   "sales": 633,
+   "stores_sales": 598,
+   "stores": 121,
+   "subscriptions": 22,
+   "tickets": 13,
+   "harness_duplicates_check_then": "pass",
+   "groups_of_a_stores_cards_saying_the_same_thing": {
+    "groups": 32,
+    "cards": 76,
+    "badges_differ": 30,
+    "same_badge_ends_a_day_apart": 2
+   }
+  },
+  "run_182_merged_again": {
+   "cards": {
+    "before": 633,
+    "now": 615
+   },
+   "cards_that_took_in_others": 17,
+   "cards_gone_under_them": 18,
+   "each_read": true,
+   "from_two_sources": [
+    "Wayfair",
+    "Staples",
+    "Kohl's",
+    "Zappos",
+    "J.Crew"
+   ],
+   "shows": {
+    "Wayfair Black Friday Sale": "Up to 91% (dealnews), Hip2Save's up to 80% under it",
+    "Staples Black Friday Sale": "Up to 60% (Hip2Save), ends Nov 28 as dealnews says, dealnews' up to 50% under it",
+    "Kohl's Black Friday Sale": "badge Up to 70%, offer 'Up to 70% off + extra 20% off' (dealnews), Hip2Save's up to 70% under it",
+    "Zappos Black Friday Sale": "Up to 70% (Hip2Save) with dealnews' code TAKE20; dealnews' 'up to 55% off + extra 20% off' under it"
+   },
+   "groups_left": {
+    "every_name_differs_by_a_word": 14,
+    "two_ends_stated": 3,
+    "a_flat_percent_in_one_post": 3
+   },
+   "left_apart_same_words": [
+    "AliExpress Black Friday Sale: ends Dec 3 and Dec 4",
+    "LEGO Black Friday: ends Nov 29 (Hip2Save) and Nov 30 (dealnews)",
+    "Home Depot Black Friday Appliance Deals: the post ending Nov 28 beside the one ending Dec 2",
+    "J.Crew: '40% off' beside 'up to 95%'",
+    "Macy's men's deals: 'at least 70% off 1,200 items' beside 'up to 80%'",
+    "Lowe's 'Black Friday Deal: 50% off Energizer MAX batteries', one product's deal read as a sale, beside its sale at up to 60%"
+   ]
+  },
+  "on_the_days_sales_before_merging": {
+   "read_at": "2026-11-28T00:16Z, the same 665 sales, no Hip2Save",
+   "cards": {
+    "before": 588,
+    "now": 574
+   },
+   "each_read": true
+  },
+  "on_other_published_lists": {
+   "Nov 24 16:02Z": {
+    "before": 434,
+    "now": 425
+   },
+   "Nov 25 01:29Z": {
+    "before": 483,
+    "now": 470
+   },
+   "Nov 27 01:54Z": {
+    "before": 461,
+    "now": 453
+   },
+   "Nov 27 15:23Z (run 180)": {
+    "before": 591,
+    "now": 579
+   },
+   "Dec 6 23:29Z, the list published now": {
+    "before": 319,
+    "now": 319,
+    "note": "one group of same-named cards, Best Buy's Cyber Week sale, clearance and top 100: three cards still"
+   },
+   "each_changed_card_read": true,
+   "note": "'before' is the list merged by the rule as it stood (PRs 11 and 12), which some of these lists predate"
+  },
+  "costs": {
+   "the_bigger_number_is_the_older_posts": [
+    "REI: 65% on Nov 24, 40% on Nov 26",
+    "Staples: 60% on Nov 22, 50% on Nov 23",
+    "Zappos: 70% on Nov 20, 'up to 55% + extra 20%' on Nov 27"
+   ],
+   "a_code_from_the_post_under_the_card": "Zappos shows 'Up to 70%' with code TAKE20, which is for dealnews' extra 20%"
+  },
+  "tried_and_dropped": [
+   "every same-named pair: put The Jacket Maker's 'up to 25% off + extra 12% off' under '34% off premium leather bags', and gave Lowe's sale a battery deal's end date; a flat percent must be in both posts or neither",
+   "headlines with no discount through the same branch: changed Kohl's badge with no second offer; left to the rule that already places them"
+  ],
+  "a_card_and_its_lead_post": "Only a card's lead post is read again for 'expired'. The older post leads when its number is bigger and is the first its source expires, so a card whose lead is gone is merged again without it and the next post leads (StoreSales._cards). Unit test: REI's Nov 24 post marked expired gives the Nov 26 post's card.",
+  "harness_duplicates_check": {
+   "on_run_182_as_published_by_the_new_rule": "19 pairs",
+   "on_the_list_merged_again": "pass",
+   "why_it_holds": "the merging repeats until a pass merges nothing"
+  },
+  "browser": {
+   "what": "run 182's list merged again, the browser's clock set to 2026-11-28T15:00Z",
+   "page_errors": 0,
+   "phone_scrolls_sideways": false,
+   "wayfair": "one 'Black Friday Sale' card, 'Up to 91%', 'Ends Tue', 'Also posted Hip2Save, dealnews'",
+   "staples": "one, 'Up to 60%', 'Ends today', 'Also posted dealnews'",
+   "kohls": "one, badge 'Up to 70%', line 'Up to 70% off + extra 20% off', code TAKE20; its other cards with an extra 20% are badged 'Extra 20%' as before",
+   "best_buy": "clearance (91%), doorbusters (70%) and sale (68%) still three cards; PlayStation deals one, 'Up to 75%'"
+  },
+  "unit_tests": {
+   "pass": 343,
+   "added": 2
+  }
  }
 }

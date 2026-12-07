@@ -2035,7 +2035,9 @@ where dealnews posted twice, and HP's "Black Friday Deals" at up to 68% under it
 doorbuster posts, Lowe's appliance sale with and without its extra 25%. **On four earlier published lists**
 (Nov 24 to 27) 9, 13, 8 and 12 cards go under another, and each reads as one sale: Academy's at up to 60% and 50%,
 Nordstrom's at 75% and 60%, Walmart's at 88% and 80%, Samsung's "up to 36% off" with "up to $995 off", REI's three
-posts at 82%, 65% and 40%.
+posts at 82%, 65% and 40%. **On the list published now** (Dec 6, 23:29 UTC, 319 sales, Hip2Save among its
+sources) nothing changes: its one group of same-named cards is Best Buy's Cyber Week sale, clearance and top 100,
+three cards still.
 
 **What the rule costs.** The bigger number can be the older post's. Of the 17 cards, in three the post that leads
 is older than a post under it that gives a smaller percent: REI (65% on Nov 24, 40% on Nov 26), Staples (60% on
