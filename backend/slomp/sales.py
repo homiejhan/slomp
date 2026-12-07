@@ -1481,10 +1481,7 @@ class StoreSales:
                 why = res.excluded - before
                 note_left_out(res.left_out, why, p, store_evidence(p) if "sale: store not identified" in why else "")
         name_sellers(candidates)
-        candidates = dedupe(candidates, res.excluded)
-        if check:
-            await self._check(candidates, res.excluded)
-            candidates = [s for s in candidates if not s.raw.get("gone")]
+        candidates = await self._cards(candidates, res.excluded, check)
         if self.http is not None:
             # Tickets, passes and memberships on sale at the places themselves (docs/DESIGN-online-stores.md 4.6):
             # read from their own pages just now, so there is no post to check again and none to be a duplicate of.
@@ -1596,6 +1593,23 @@ class StoreSales:
             posted_at=p.posted_at, source=source, source_url=p.url, image_url=p.image,
             industries=inds, industry_rule=rule, discount_pct=r,
             score=round((r or 0.0) * weight, 2), raw={"feeds": p.feeds, "store_how": how, "text": p.text[:1500]})
+
+    async def _cards(self, posts: list[StoreSale], excluded: Counter, check: bool) -> list[StoreSale]:
+        """One card a sale (dedupe), with each card's lead post read again (_check). A card whose lead post is gone
+        is not gone with it while another post of the sale is up: the posts are merged again without the gone one,
+        and the next leads. The post that states the bigger number leads, and that is often the older post, the
+        first its source marks expired: REI's past-season deals were "up to 65% off" on Nov 24, 2026 and "up to 40%
+        off" in a second post two days later."""
+        while True:
+            merged = Counter()
+            cards = dedupe([replace(s, also_posted=[], raw=dict(s.raw)) for s in posts], merged)
+            if check:
+                await self._check(cards, excluded)
+            gone = {s.id for s in cards if s.raw.get("gone")}
+            if not any(s.also_posted for s in cards if s.id in gone):
+                excluded.update(merged)
+                return [s for s in cards if s.id not in gone]
+            posts = [s for s in posts if s.id not in gone]
 
     async def _check(self, sales: list[StoreSale], excluded: Counter) -> None:
         """Read each sale's post page again and drop the ones taken down, sent elsewhere or marked expired."""
@@ -1718,6 +1732,33 @@ def same_numbers(a: StoreSale, b: StoreSale) -> bool:
                for x, y in ((a.pct, b.pct), (a.upto, b.upto), (a.extra, b.extra), (a.off, b.off)))
 
 
+def states_discount(s: StoreSale) -> bool:
+    """A sale states a discount, not only that it is on or a price it starts from ("Black Friday Deals from $15")."""
+    return any(v is not None for v in (s.pct, s.upto, s.extra, s.off)) or bool(s.bogo)
+
+
+def same_offer(a: StoreSale, b: StoreSale) -> bool:
+    """Two posts state their offer the same way: the same badge, and no number stated differently."""
+    return a.badge == b.badge and same_numbers(a, b)
+
+
+def biggest(s: StoreSale) -> tuple[float, float, float]:
+    """How big the number a sale states is, to compare two posts of one sale: the biggest percent it states, then
+    what a shopper can count on (rank_pct), then its dollars. A percent comes before dollars: it is what the page
+    ranks by, and "up to $1,700 off" says nothing of how much of a price that is."""
+    return (max((v for v in (s.pct, s.upto, s.extra, s.extra_upto) if v is not None), default=0.0),
+            s.discount_pct or 0.0, s.off or 0.0)
+
+
+def big_badge(s: StoreSale) -> tuple[str, bool]:
+    """(the badge that names the biggest number a sale states, whether it is a ceiling). It is the sale's own badge
+    but for a ceiling with an extra percent on top: "Up to 70% off + extra 20% off" is badged "Extra 20%", and here
+    "Up to 70%". The offer line beside it still gives both."""
+    if s.pct is None and not s.bogo and s.upto is not None and s.extra is not None and s.upto > (s.extra_upto or s.extra):
+        return f"Up to {_pct(s.upto)}", True
+    return s.badge, s.badge_soft
+
+
 def end_day(ends: Optional[datetime]) -> Optional[date]:
     """The day a shopper would say a sale ends, in Texas. One ending in the small hours here ends the day before:
     midnight Pacific on November 30 is 2 AM Central on December 1, and both are "through November 30". The page
@@ -1730,8 +1771,22 @@ def end_day(ends: Optional[datetime]) -> Optional[date]:
 
 def same_sale(k: StoreSale, s: StoreSale) -> bool:
     """Whether two posts are one sale. dedupe asks it of the day's posts, and the harness's duplicates check of a
-    finished list. The same store, the same badge and no number stated differently, the same end day, named for the
-    same day, and names that say the same thing once that day is set aside (sale_said).
+    finished list. The same store, the same end day, named for the same day, and names that say the same thing once
+    that day is set aside (sale_said). Then either the offer is stated the same way, the same badge and no number
+    stated differently, or the two names are the very same words.
+
+    The same words and another number are one sale stated twice: a source posts a sale again as it deepens, and two
+    sources count its ceiling differently. Wayfair's Black Friday Sale was "up to 91% off" on dealnews and "up to
+    80% off" on Hip2Save, and Macy's LEGO Black Friday Deals "up to 40% off" on Nov 24 and "up to 50% off" on Nov 27
+    (2026). A name that differs by a word is another part of the store's sale when its offer differs too: Best Buy's
+    "Black Friday Clearance" at up to 91% is not its "Black Friday Sale" at up to 68%. The names must name
+    something, a day or a word: "Sale" at 30% off and "Deals" at up to 60% share a store and nothing else. And a
+    flat percent must be the same in both, or in neither: a ceiling is a count of the best item, which moves with
+    the day and with who counts, but a flat percent is said of something, and another one, or none, is said of
+    something else. The Jacket Maker's Black Friday Sale was "34% off premium leather bags" in one post and "up to
+    25% off + extra 12% off" in another, and Lowe's "Black Friday Deal: 50% off Energizer MAX batteries" is not its
+    Black Friday Sale at up to 60% (2026). Both posts must state a discount: a headline that states none ("Black
+    Friday Deals from $15") is dedupe's to place.
 
     An end only one of the two states is no difference when the sale is named for a day, which bounds it, or when
     the two names are the same words: dealnews posted "Target Black Friday Sale" with no end and, four days later,
@@ -1744,8 +1799,7 @@ def same_sale(k: StoreSale, s: StoreSale) -> bool:
     if (k.store or k.store_name) != (s.store or s.store_name):
         return False
     both = bool(k.what) and k.what == s.what            # two subscriptions, or two tickets
-    if k.badge != s.badge and not (both and same_price(k.badge, s.badge)):
-        return False
+    alike = k.badge == s.badge or (both and same_price(k.badge, s.badge))
     # The same end day, as a shopper would say it: dealnews gave one offer's end as 11:59 PM Eastern on Nov 30 in
     # one post and as 3 AM Eastern on Dec 1, midnight Pacific that night, in another.
     ke, se = end_day(k.ends_at), end_day(s.ends_at)
@@ -1757,38 +1811,56 @@ def same_sale(k: StoreSale, s: StoreSale) -> bool:
     if k.what or s.what:
         # A subscription's name is the offer: "... STARZ ..." is not "... MGM+ ...", and three months are not six.
         # What the post calls the offer, and the day it is named for, are not part of that.
-        return (both or not one_end) and offer_said(k) == offer_said(s)
-    if sale_said(k) != sale_said(s) or not same_numbers(k, s):
+        return alike and (both or not one_end) and offer_said(k) == offer_said(s)
+    if sale_said(k) != sale_said(s):
         return False
-    return not one_end or bool(sale_said(k)[0]) or _name_words(k) == _name_words(s)
+    named = bool(sale_said(k)[0])
+    same_name = _name_words(k) == _name_words(s)
+    if not same_offer(k, s):                            # one sale stated twice, when the name is the same and names something
+        return same_name and (named or bool(_name_words(k))) and k.pct == s.pct and states_discount(k) and states_discount(s)
+    return not one_end or named or same_name
 
 
 def dedupe(sales: list[StoreSale], excluded: Counter) -> list[StoreSale]:
     """The same sale posted twice (dealnews and Hip2Save both cover Kohl's Deal Days) is one card (same_sale). The
-    best-sourced post leads; the others are listed with it, and it takes the code or the end only another gives."""
+    best-sourced post leads; the others are listed with it, and it takes the code or the end only another gives.
+
+    When the posts state the offer differently, the one that states the bigger number leads instead (biggest), and
+    the card's badge names that number (big_badge): Wayfair's Black Friday Sale shows dealnews' "Up to 91%" with
+    Hip2Save's "up to 80%" post listed under it. The card is one post's own statement, never two posts' numbers
+    put together: no post said them of one thing."""
     rank = {s: k for k, s in enumerate(SOURCE_ORDER)}
-    ordered = sorted(sales, key=lambda s: (rank.get(s.source, 99), not s.code, s.posted_at or datetime.max.replace(tzinfo=timezone.utc)))
-    kept: list[StoreSale] = []
-    for s in ordered:
-        same = next((k for k in kept if same_sale(k, s)), None)
-        if same:
-            same.also_posted.append({"source": s.source, "url": s.source_url, "title": s.title})
-            if not same.code and s.code:
-                same.code = s.code
-            if not same.ends_at and s.ends_at:           # the end only one of the posts gives
-                same.ends_at, same.ends_how = s.ends_at, s.ends_how
+    kept = sorted(sales, key=lambda s: (rank.get(s.source, 99), not s.code, s.posted_at or datetime.max.replace(tzinfo=timezone.utc)))
+    while True:                     # again while a pass merges: a card that took another's end or lead can match a third
+        before, cards, kept = len(kept), kept, []
+        for s in cards:
+            at = next((i for i, k in enumerate(kept) if same_sale(k, s)), None)
+            if at is None:
+                kept.append(s)
+                continue
+            lead, other, differ = kept[at], s, not kept[at].what and not same_offer(kept[at], s)
+            if differ and biggest(s) > biggest(lead):
+                lead, other = s, lead
+            lead.also_posted = [*lead.also_posted, {"source": other.source, "url": other.source_url, "title": other.title},
+                                *other.also_posted]
+            if not lead.code and other.code:
+                lead.code = other.code
+            if not lead.ends_at and other.ends_at:           # the end only one of the posts gives
+                lead.ends_at, lead.ends_how = other.ends_at, other.ends_how
+            if differ:
+                lead.badge, lead.badge_soft = big_badge(lead)
+            kept[at] = lead
             excluded["sale: same sale posted elsewhere"] += 1
-        else:
-            kept.append(s)
+        if len(kept) == before:
+            break
     # An event's headline with no discount stated ("Amazon's Black Friday Sale Is Live") adds nothing to a sale of
     # the same store, named for the same day, that states one: the store's own sale for that day when there is
     # one, which names no goods, and of those the plainest name ("Black Friday Sale" before "Black Friday Clearance").
     plain = lambda k: (1, 0) if sale_said(k)[1] else (0, len(_name_words(k)))                # noqa: E731
-    stated = lambda s: any(v is not None for v in (s.pct, s.upto, s.extra, s.off)) or bool(s.bogo)   # noqa: E731
     out: list[StoreSale] = []
     for s in kept:
-        better = None if stated(s) or not s.event or s.what else next(iter(sorted(
-            (k for k in kept if k is not s and stated(k) and k.event == s.event
+        better = None if states_discount(s) or not s.event or s.what else next(iter(sorted(
+            (k for k in kept if k is not s and states_discount(k) and k.event == s.event
              and (k.store or k.store_name) == (s.store or s.store_name)), key=plain)), None)
         if better:
             better.also_posted.append({"source": s.source, "url": s.source_url, "title": s.title})

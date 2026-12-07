@@ -353,9 +353,11 @@ five were from October and August.
   When neither the title, the feed nor the category's words say, the department the source files the post under
   does ("Home Deals & Tips").
 - **Duplicates**: the same sale posted twice (dealnews and Hip2Save both cover Kohl's Deal Days) is one card; the
-  dealnews post leads and the others are listed. Two posts are the same sale when the store, the badge and the end
-  day are the same, neither states a number the other states differently, they are named for the same day, and
-  their names say the same thing once that day is set aside (`sales.same_sale`, `sales.sale_said`). The day a sale is named for is when, not what. Names used to be the same when they shared
+  dealnews post leads and the others are listed. Two posts are the same sale when the store and the end day are
+  the same, they are named for the same day, their names say the same thing once that day is set aside
+  (`sales.same_sale`, `sales.sale_said`), and either they state the offer the same way, the same badge with no
+  number stated differently, or their names are the very same words (below). The day a sale is named for is when,
+  not what. Names used to be the same when they shared
   60% of their words, the day's among them, and in Black Friday week most names are "<something> Black Friday
   Deals": Gillette's, Vitamix's, Ninja's and Dyson's sales at Amazon were listed under GearWrench's, and 16 of
   Fanatics' under its storewide one. Of the 180 posts under another sale's card on Nov 27, 103 were sales of
@@ -372,13 +374,35 @@ five were from October and August.
   goods. Two different stated ends are two sales. The badge is an offer's leading part, so the numbers are
   compared too (`sales.same_numbers`):
   Kohl's outerwear doorbusters at "up to 80% off + extra 20% off" are not its outerwear sale at "up to 60% off +
-  extra 20% off", though both show "Extra 20%"; a number only one post states is no difference. The costs, both
-  ways: the same sale under two unlike names ("Garage Storage and Shelving Deals", "Garage Storage Deals") is two
-  cards, each linked to its own post, where it used to be one; and two sales of one store with the same offer and
-  end that differ only in an event word (its NHL doorbusters and its NHL sale) are one card with the other post
-  listed. A subscription or a ticket is compared in its own way (4.6): two channels at one price are two offers.
-- **Checks**: each sale's post page is re-read (cached an hour) and the sale is dropped when the page is gone,
-  redirects elsewhere, or is marked expired.
+  extra 20% off", though both show "Extra 20%"; a number only one post states is no difference.
+  **One sale stated with two numbers** is one card too, when the two names are the very same words (the day, the
+  store's name and "sale" or "deals" aside) and name something, a day or a word. A source posts a sale again as it
+  deepens, and two sources count its ceiling differently: on Nov 28, 2026 Wayfair's Black Friday Sale was "up to
+  91% off" on dealnews and "up to 80% off" on Hip2Save, and 30 groups of a store's cards named one sale under
+  different badges (VERIFICATION.md). The post that states the bigger number leads the card (`sales.biggest`: the
+  biggest percent it states, then what a shopper can count on, then dollars; a percent comes before dollars), the
+  others are listed under it, and the card takes a code or an end only another gives. The card is one post's own
+  statement, never two posts' numbers put together, which no post said of one thing. Its badge names the bigger
+  number (`sales.big_badge`): "Up to 70% off + extra 20% off" is badged "Extra 20%" on its own, and "Up to 70%"
+  where Kohl's sale was also posted as "up to 70% off", with the whole offer on the line beside it. Three things
+  keep sales apart here. A name that differs by a word with another offer is another part of the store's sale:
+  Best Buy's "Black Friday Clearance" at up to 91% is not its "Black Friday Sale" at up to 68%. A flat percent must
+  be the same in both posts or in neither: a ceiling is a count of the best item, which moves with the day and
+  with who counts, but a flat percent is said of something, and another one, or none, is said of something else
+  (The Jacket Maker's "34% off premium leather bags" beside its "up to 25% off + extra 12% off"). And both posts
+  must state a discount: a headline that states none is placed by the rule in 4.2. A card that takes another's
+  lead or end can then match a third, so the merging runs until a pass merges nothing, and no two cards of the
+  finished list are one sale by this rule. The costs, both ways: the bigger number can be the older post's (REI's
+  past-season deals were "up to 65% off" on Nov 24 and "up to 40% off" on Nov 26, and the card says 65%), and a
+  sale whose second post gives a flat percent stays two cards; the same sale under two unlike names ("Garage
+  Storage and Shelving Deals", "Garage Storage Deals") is two cards, each linked to its own post, where it used to
+  be one; and two sales of one store with the same offer and end that differ only in an event word (its NHL
+  doorbusters and its NHL sale) are one card with the other post listed. A subscription or a ticket is compared in its own way (4.6): two channels at one price are two offers.
+- **Checks**: each card's lead post is re-read (cached an hour) and dropped when the page is gone, redirects
+  elsewhere, or is marked expired. The card goes with it only when no other post of the sale is up: the posts are
+  merged again without the gone one, and the next leads and is read in its turn (`StoreSales._cards`). The post
+  with the bigger number is often the older one, the first its source marks expired, and until this the sale left
+  the list with it.
 - **Order**: best deal first ranks by what a shopper can count on: a firm percent counts in full, an "up to" ceiling
   at half its distance above the firm part, BOGO as its per-item saving, "$10 off $30" as half of a third. Members-only
   and select-items sales rank a little lower.

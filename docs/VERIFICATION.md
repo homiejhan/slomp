@@ -1978,3 +1978,93 @@ post listed in its details, and HP one; no page error, and nothing scrolls sidew
 Nov 29) and AliExpress's "Black Friday Sale" (Dec 3 and Dec 4).
 
 341 unit tests pass. One that said a store's sale with an end and without is two now says it is one.
+
+### One sale stated with two numbers (run 182, and Dec 7)
+
+**What run 182 showed.** The scheduled build of Nov 28 at 14:23 UTC was the first with both merges above and the
+first to read Hip2Save under them (all 157 feeds read): 633 sales, 598 of them stores' sales at 121 stores, 22
+subscriptions and 13 tickets. The duplicates check passed on it, the 22 discounted posts under another card each
+read as the same sale, and Target and HP had one "Black Friday Sale" card each. But 32 groups of a store's cards,
+76 cards, said the same thing by name and were separate: 30 because their badges differed, 2 with one badge and
+ends a day apart. Many of the 30 are different offers (Best Buy's "Black Friday Clearance" at up to 91%, its
+"Doorbuster Deals" at up to 70%, its "Black Friday Sale" at up to 68%). Some are one sale stated two ways: Wayfair's
+Black Friday Sale was "up to 91% off" on dealnews and "up to 80% off" on Hip2Save, Staples' "up to 60%" and "up to
+50%", Kohl's "up to 70% off + extra 20% off" and "up to 70% off".
+
+**The owner's call:** merge those, and show the bigger number.
+
+**The rule** (`sales.same_sale`, `sales.dedupe`; DESIGN-online-stores.md 4.5). Posts that state the offer
+differently are one sale when the store, the end day and the day they are named for are the same and their names
+are the very same words, naming something. The post that states the bigger number leads the card and the others
+are listed under it; the card is that one post's own statement, and its badge names the bigger number. Three
+things keep cards apart: a name that differs by a word ("Clearance", "Doorbusters", "Top 100"), a flat percent in
+one post that the other does not give, and a headline with no discount stated, which is placed as before.
+
+**On run 182's published list**, merged again: 633 cards become 615. Seventeen cards take in 18 others, and each
+was read:
+
+| Card | Shows | Under it |
+|---|---|---|
+| Wayfair, Black Friday Sale | Up to 91% (dealnews), ends Dec 1 | Hip2Save's "up to 80% off" |
+| Staples, Black Friday Sale | Up to 60% (Hip2Save), ends Nov 28 as dealnews says | dealnews' "up to 50% off" |
+| Kohl's, Black Friday Sale | Up to 70%, "Up to 70% off + extra 20% off" (dealnews) | Hip2Save's "up to 70% off" |
+| adidas, Black Friday Sale | Up to 60%, "Up to 60% off + extra 15% off" | the Nov 20 post, "up to 60% off" |
+| Zappos, Black Friday Sale | Up to 70% (Hip2Save), code TAKE20 | dealnews' "up to 55% off + extra 20% off" |
+| J.Crew, Black Friday Sale | Up to 95% (Hip2Save) | dealnews' "extra 40% off" |
+| Under Armour, Black Friday Sale | Extra 50% | Hip2Save's earlier post, extra 40% |
+| Best Buy, Black Friday PlayStation Deals | Up to 75%, ends Nov 28 | the Nov 19 post, "up to 60% off" |
+| Dick's, Black Friday Deals | Up to 82%, ends Dec 5 | "Black Friday Sale", up to 80% |
+| Macy's, LEGO Black Friday Deals | Up to 50% | the Nov 24 post, up to 40% |
+| Macy's, Women's Clothing & Accessories | Up to 80% | the Nov 25 post, up to 73% |
+| Woot, Black Friday Best Sellers | Up to 99% | up to 98% |
+| Woot, Black Friday Week Deals | Up to 77% | up to 72% |
+| REI, Past Season Holiday Deals | Up to 65% | the Nov 26 post, up to 40% |
+| Home Depot, Black Friday Appliance Deals | Up to 45% | "up to 40% off", "up to $1,700 off" |
+| Home Depot, Outdoor Power Equipment Deals | Up to 57% | "up to $350 off" |
+| AliExpress, Black Friday Sale | Up to 90% + up to $180 off | "up to $76 off" |
+
+Five of the 17 hold posts from two sources. Of the 32 groups, 20 are left, and the rule says why of each: in 14
+every card's name differs by a word (Best Buy's four, lululemon's four, Walmart's three); in 3 two ends are stated
+(AliExpress's Dec 3 and Dec 4, LEGO's Nov 29 and Nov 30, Home Depot's appliance post ending Nov 28 beside the one
+ending Dec 2); in 3 one post gives a flat percent (J.Crew's "40% off" beside "up to 95%", Macy's "at least 70% off
+1,200 items" beside "up to 80%", and Lowe's "Black Friday Deal: 50% off Energizer MAX batteries", one product's
+deal read as a sale, beside its sale at up to 60%).
+
+**On the 665 sales of Nov 28 read before merging** (no Hip2Save), 588 cards become 574: the same cards as above
+where dealnews posted twice, and HP's "Black Friday Deals" at up to 68% under its sale at up to 73%, Lenovo's two
+doorbuster posts, Lowe's appliance sale with and without its extra 25%. **On four earlier published lists**
+(Nov 24 to 27) 9, 13, 8 and 12 cards go under another, and each reads as one sale: Academy's at up to 60% and 50%,
+Nordstrom's at 75% and 60%, Walmart's at 88% and 80%, Samsung's "up to 36% off" with "up to $995 off", REI's three
+posts at 82%, 65% and 40%.
+
+**What the rule costs.** The bigger number can be the older post's. Of the 17 cards, in three the post that leads
+is older than a post under it that gives a smaller percent: REI (65% on Nov 24, 40% on Nov 26), Staples (60% on
+Nov 22, 50% the next day), Zappos (70% on Nov 20, "up to 55% + extra 20%" on Nov 27). Slomp cannot tell a sale
+that shrank from two counts of one sale, and shows the bigger, as asked. A card can also carry a code from the
+post under it: Zappos shows "Up to 70%" with dealnews' code TAKE20, which is for the extra 20%.
+
+**A card and its lead post.** Each card's lead post is read again, and the card used to be dropped when that
+page was gone or marked expired, whatever was listed under it. That was harmless while the posts under a card
+said the same thing, and is not now: the older post leads when its number is bigger, and it is the first its
+source expires. So the posts are merged again without the gone one, and the next post leads and is read in its
+turn (`StoreSales._cards`). A unit test marks REI's Nov 24 post expired and gets the Nov 26 post's card, "Up to
+40%", where the sale would have left the list.
+
+**A rule tried and dropped.** Merging every same-named pair put The Jacket Maker's "up to 25% off + extra 12% off"
+under its "34% off premium leather bags", and gave Lowe's sale the end date of a battery deal. A flat percent is
+said of something, so one must be in both posts or in neither. Merging through the same branch also took in
+headlines with no discount, which changed Kohl's badge with no second offer to show for it; those are left to the
+rule that already places them.
+
+**The checks.** The harness's duplicates check asks `sales.same_sale`, so it follows the rule: on run 182's list
+as published the rule finds 19 pairs (Home Depot's three appliance posts are three), and on the list merged
+again none. A card that takes another's lead or end
+can then match a third card, so the merging repeats until a pass merges nothing; a unit test gives it three posts
+in three orders and gets one card each time.
+
+**On the page.** Run 182's list merged again, in a browser with its clock set to Nov 28, 15:00 UTC: Wayfair shows
+one "Black Friday Sale" card, "Up to 91%", "Ends Tue", with Hip2Save listed under "Also posted"; Staples one, "Up
+to 60%", "Ends today"; Kohl's one, badged "Up to 70%" with "Up to 70% off + extra 20% off" on the line beside it
+and code TAKE20; Best Buy still shows its clearance, doorbusters and sale as three cards. No page error, and
+nothing scrolls sideways at a phone's width. Kohl's other cards with an extra 20% are badged "Extra 20%" as
+before: the badge changes only where two posts of one sale carried different badges.
