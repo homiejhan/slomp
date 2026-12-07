@@ -666,6 +666,132 @@ def test_sales_of_different_things_named_for_one_day_are_different_sales():
     assert len(dedupe(apart, Counter())) == 2
 
 
+def test_one_sale_stated_with_two_numbers_is_one_card_showing_the_bigger():
+    # run 182, Nov 28, 2026: 30 groups of a store's cards named one sale under different badges
+    from slomp.sales import big_badge, biggest, same_sale
+    from slomp.verify.sales_checks import quality
+    end = datetime(2026, 11, 28, 23, 59, tzinfo=CT)
+
+    def dn(title, seller, days_ago=0.5, ends=end):
+        return bf(title, source="dealnews", seller=seller, deal_type="sale", days_ago=days_ago,
+                  **({"expires_at": ends, "expires_stated": True} if ends else {}))
+
+    def cards(*posts):
+        out = [one(p)[0] for p in posts]
+        assert all(out), [p.title for p, x in zip(posts, out) if not x]
+        return out
+
+    def merged(*posts):
+        ex = Counter()
+        kept = dedupe(cards(*posts), ex)
+        assert not quality(kept, BF_NOW, "duplicates")[1].get("problems"), [k.title for k in kept]
+        return kept, ex["sale: same sale posted elsewhere"]
+
+    # two sources count one sale's ceiling differently: the post with the bigger number leads, the other is listed
+    kept, n = merged(dn("Wayfair Black Friday Sale: Up to 91% off + free shipping", "Wayfair"),
+                     bf("Up to 80% Off Wayfair Black Friday Sale + Free Shipping"))
+    assert n == 1 and [(k.badge, k.source, [p["source"] for p in k.also_posted]) for k in kept] == [("Up to 91%", "dealnews", ["Hip2Save"])]
+    # whichever source it is, and the card takes the end only the other gives
+    kept, n = merged(dn("Staples Black Friday Sale: Up to 50% off + free shipping w/ $35", "Staples"),
+                     bf("Staples Black Friday Sale LIVE | Up to 60% Off Laptops, K-Cups, Desk Chairs, & More"))
+    assert n == 1 and [(k.badge, k.offer, k.source, k.ends_at) for k in kept] == [("Up to 60%", "Up to 60% off", "Hip2Save", end)]
+    assert [p["title"] for p in kept[0].also_posted] == ["Staples Black Friday Sale: Up to 50% off + free shipping w/ $35"]
+    # a source's own later post of a sale that deepened, in either order of posting
+    for first, then in ((40, 50), (50, 40)):
+        kept, n = merged(dn(f"LEGO Black Friday Deals at Macy's: Up to {first}% off + free shipping w/ $39", "Macy's", days_ago=3),
+                         dn(f"LEGO Black Friday Deals at Macy's: Up to {then}% off + free shipping w/ $39", "Macy's"))
+        assert n == 1 and [k.badge for k in kept] == ["Up to 50%"]
+    # the same ceiling with an extra percent in one post: that post says more and leads, and the badge names the
+    # bigger number, which the offer line beside it keeps whole
+    full, plain = cards(dn("Kohl's Black Friday Sale: Up to 70% off + extra 20% off + free shipping w/ $25", "Kohl's"),
+                        bf("Kohl’s Black Friday Deals | Up to 70% Off Jackets, Boots & More"))
+    assert (full.badge, plain.badge) == ("Extra 20%", "Up to 70%") and biggest(full) > biggest(plain) and same_sale(plain, full)
+    assert big_badge(full) == ("Up to 70%", True) and big_badge(plain) == ("Up to 70%", True)
+    kept = dedupe([plain, full], Counter())
+    assert [(k.badge, k.badge_soft, k.offer, k.source) for k in kept] == [("Up to 70%", True, "Up to 70% off + extra 20% off", "dealnews")]
+    # a card nothing merged into keeps its own badge
+    alone, = cards(dn("Kohl's Black Friday Sale: Up to 70% off + extra 20% off + free shipping w/ $25", "Kohl's"))
+    assert [k.badge for k in dedupe([alone], Counter())] == ["Extra 20%"]
+    # a percent comes before dollars, which say nothing of how much of a price they are
+    kept, n = merged(dn("Home Depot Black Friday Appliance Deals: Up to $1,700 off + extra savings + free delivery w/ $398", "Home Depot"),
+                     dn("Home Depot Black Friday Appliance Deals: Up to 45% off + bundle discounts + free delivery w/ $398", "Home Depot"),
+                     dn("Home Depot Black Friday Appliance Deals: Up to 40% off + bundle discounts + free delivery w/ $398", "Home Depot"))
+    assert n == 2 and [k.badge for k in kept] == ["Up to 45%"] and len(kept[0].also_posted) == 2
+    # a name that differs by a word, with another offer, is another part of the store's sale
+    kept, n = merged(dn("Best Buy Black Friday Sale 2026: Up to 68% off + free shipping", "Best Buy"),
+                     dn("Best Buy Outlet Black Friday Clearance: Up to 91% off + free shipping", "Best Buy"),
+                     dn("Best Buy Black Friday Doorbuster Deals: Up to 70% off + free shipping", "Best Buy"))
+    assert n == 0 and sorted(k.badge for k in kept) == ["Up to 68%", "Up to 70%", "Up to 91%"]
+    # a flat percent is said of something: another one, or none, is said of something else
+    kept, n = merged(dn("Black Friday Sale at The Jacket Maker: 34% off premium leather bags + free shipping", "The Jacket Maker"),
+                     dn("Black Friday Sale at The Jacket Maker: Up to 25% off + extra 12% off + free shipping", "The Jacket Maker"))
+    assert n == 0 and sorted(k.badge for k in kept) == ["34% off", "Extra 12%"]
+    kept, n = merged(dn("Lowe's Black Friday Sale 2026: Up to 60% off + free shipping", "Lowe's"),
+                     bf("Lowe’s Black Friday Deal: 50% Off Energizer MAX Batteries + Free Shipping + $5 Cash Back"))
+    assert n == 0 and len(kept) == 2
+    # two ends stated are two sales still, and so is the wave before the day
+    kept, n = merged(dn("Home Depot Black Friday Appliance Deals: Up to 45% off + free delivery w/ $398", "Home Depot"),
+                     dn("Home Depot Black Friday Appliance Deals: Up to $1,250 off + free delivery w/ $398", "Home Depot", ends=end + timedelta(days=4)))
+    assert n == 0 and len(kept) == 2
+    kept, n = merged(dn("Kohl's Early Black Friday Sale: Up to 60% off + free shipping w/ $25", "Kohl's"),
+                     dn("Kohl's Black Friday Sale: Up to 70% off + free shipping w/ $25", "Kohl's"))
+    assert n == 0 and len(kept) == 2
+    # names that name nothing, no day and no word, share a store and nothing else
+    kept, n = merged(dn("Kohl's Sale: Up to 60% off + free shipping w/ $25", "Kohl's"), dn("Kohl's Deals: Up to 70% off + free shipping w/ $25", "Kohl's"))
+    assert n == 0 and len(kept) == 2
+    # a headline that states no discount is placed as before, and changes no badge
+    kept, n = merged(dn("Kohl's Black Friday Sale: Up to 70% off + extra 20% off + free shipping w/ $25", "Kohl's"),
+                     dn("Kohl's Black Friday Deals for Everything under $10 + free shipping w/ $25", "Kohl's"))
+    assert n == 1 and [k.badge for k in kept] == ["Extra 20%"]
+    # a card that took the lead can then match a third: the list comes out with no two cards the rule calls one sale
+    for order in ((0, 1, 2), (1, 0, 2), (2, 1, 0)):
+        three = [dn("Kohl's Black Friday Sale: Up to 60% off + free shipping w/ $25", "Kohl's", days_ago=3),
+                 dn("Kohl's Black Friday Clearance: Up to 70% off + free shipping w/ $25", "Kohl's", days_ago=2),
+                 dn("Kohl's Black Friday Sale: Up to 70% off + free shipping w/ $25", "Kohl's", days_ago=1)]
+        kept, n = merged(*(three[i] for i in order))
+        assert n == 2 and [k.badge for k in kept] == ["Up to 70%"] and len(kept[0].also_posted) == 2, order
+
+
+def test_a_card_outlives_its_lead_post_while_another_post_of_the_sale_is_up():
+    # the post with the bigger number leads, and it is often the older one, the first its source marks expired
+    import asyncio
+    from types import SimpleNamespace
+    end = datetime(2026, 11, 30, 23, 59, tzinfo=CT)
+    older = bf("REI Past Season Holiday Deals: Up to 65% off + free shipping w/ $100", source="dealnews", seller="REI", deal_type="sale",
+               days_ago=3, expires_at=end, expires_stated=True)
+    newer = bf("On Past-Season Holiday Deals at REI: Up to 40% off + free shipping w/ $60", source="dealnews", seller="REI",
+               deal_type="sale", days_ago=1, expires_at=end, expires_stated=True)
+    other = bf("Kohl's Black Friday Sale: Up to 70% off + free shipping w/ $25", source="dealnews", seller="Kohl's", deal_type="sale")
+
+    class Pages:
+        def __init__(self, expired):
+            self.expired, self.read = expired, []
+
+        async def get(self, url, **kw):
+            self.read.append(url)
+            title = next(p.title for p in (older, newer, other) if p.url == url)
+            text = f"<h1>{title}</h1>" + ("<div class='flag'>This deal has expired</div>" if url in self.expired else "")
+            return SimpleNamespace(status=200, final_url=url, text=text, fetched_at=BF_NOW.timestamp())
+
+    def cards(expired):
+        pages, ex = Pages(expired), Counter()
+        posts = [one(p)[0] for p in (older, newer, other)]
+        assert all(posts)
+        return asyncio.run(StoreSales(None, pages)._cards(posts, ex, True)), ex, pages
+
+    kept, ex, pages = cards(set())
+    assert sorted((k.badge, len(k.also_posted)) for k in kept) == [("Up to 65%", 1), ("Up to 70%", 0)]
+    assert ex["sale: same sale posted elsewhere"] == 1 and not ex["sale: post removed or marked expired"]
+    assert all(k.checked_at for k in kept) and newer.url not in pages.read       # only a card's lead post is read
+    # the older post is marked expired: the newer one is the card, and is read in its turn
+    kept, ex, pages = cards({older.url})
+    assert sorted((k.badge, len(k.also_posted)) for k in kept) == [("Up to 40%", 0), ("Up to 70%", 0)]
+    assert ex["sale: post removed or marked expired"] == 1 and not ex["sale: same sale posted elsewhere"] and newer.url in pages.read
+    # both gone: no card, and the other store's sale is untouched
+    kept, ex, _ = cards({older.url, newer.url})
+    assert [k.badge for k in kept] == ["Up to 70%"] and ex["sale: post removed or marked expired"] == 2
+
+
 def test_an_events_headline_goes_under_the_stores_own_sale_for_the_day():
     live, _ = one(bf("Amazon’s Black Friday Sale Is Live (Score Huge Savings on Tech, Clothes, Beauty, & More!)"))
     brand, _ = one(bf("GearWrench Black Friday Deals at Amazon: Up to 40% off + free shipping w/ Prime", source="dealnews",
