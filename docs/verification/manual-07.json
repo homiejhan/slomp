@@ -14448,6 +14448,35 @@
   "unit_tests": {
    "pass": 343,
    "added": 2
-  }
+  },
+  "live_build": {
+   "when": "2026-12-07T13:52Z, started by an assistant",
+   "feeds": {
+    "read": 140,
+    "of": 157,
+    "not_read": "16 turned away by robots.txt, Hip2Save's among them; 1 HTTP 403"
+   },
+   "sales": 219,
+   "stores_sales": 208,
+   "stores": 80,
+   "subscriptions": 4,
+   "tickets": 7,
+   "from_places_own_pages": 5,
+   "posts_under_another_card": 10,
+   "the_days_sales_before_merging": 224,
+   "cards_by_the_rule_as_it_stood": 214,
+   "cards_by_the_new_rule": 214,
+   "what_it_shows": "no harm on a day with no pair of this kind; the merges themselves are shown on the saved lists",
+   "harness_duplicates_check": "pass",
+   "engine_js_same_as_server": "same sales, same order at each moment checked",
+   "browser": {
+    "page_errors": 0,
+    "phone_scrolls_sideways": false
+   }
+  },
+  "not_tested": [
+   "a live read with Hip2Save under the new rule (the scheduled build's)",
+   "a lead post marked expired on a real page with a live post under it (unit test only)"
+  ]
  }
 }

@@ -2070,3 +2070,15 @@ to 60%", "Ends today"; Kohl's one, badged "Up to 70%" with "Up to 70% off + extr
 and code TAKE20; Best Buy still shows its clearance, doorbusters and sale as three cards. No page error, and
 nothing scrolls sideways at a phone's width. Kohl's other cards with an extra 20% are badged "Extra 20%" as
 before: the badge changes only where two posts of one sale carried different badges.
+
+**Live, on Dec 7.** A full build read live at 13:52 UTC, started by an assistant (140 of 157 feeds read: 16
+turned away by robots.txt as before, Hip2Save's among them, and one HTTP 403), gave 219 sales: 208 stores' sales
+at 80 stores, 4 subscriptions and 7 tickets, 5 of them from places' own pages, with 10 posts under another card.
+Cyber Week is over, and none of the day's 224 sales is of the kind this rule merges: the rule as it stood and the
+new one both give 214 cards from them. So the live build shows the rule does no harm on an ordinary day and
+nothing more; what it merges is shown on the saved lists above. The duplicates check passes on the live list,
+engine.js gives the same sales in the same order as the server at each of the moments checked, and the Sales tab
+opens in a browser with no page error.
+
+343 unit tests pass, two of them new: the merging on the real titles above, and the card that outlives its lead
+post.
