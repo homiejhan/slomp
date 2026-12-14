@@ -2082,3 +2082,42 @@ opens in a browser with no page error.
 
 343 unit tests pass, two of them new: the merging on the real titles above, and the card that outlives its lead
 post.
+
+### "Today Only" posts shown for weeks (Dec 8)
+
+**What the build of Dec 8 showed.** Run 201, the first scheduled build with the two-numbers rule (05:44 UTC, all 157
+feeds read): 287 sales, the duplicates check passing, and two Hip2Save cards whose titles say "Today Only" ending
+weeks later. "40% Off Super Mario Toys at Target – Today ONLY", posted Dec 6, was shown through Dec 24, and "Today
+Only: Up to 80% Off Video Games + FREE Shipping for Prime Members", posted Nov 30, through Dec 12 and still on the
+site eight days after its day. Both read the end from the body: Hip2Save's page of a store's deals of the day ends
+with the store's own sale ("Through December 24th, ..."), and the body's date came before the title's "Today Only".
+It also kept Target's OtterBox deal as two cards, dealnews' ending Dec 7 and Hip2Save's "Today Only" ending Dec 24.
+
+**The owner's call:** fix it.
+
+**The rule** (`sales.sale_dates`; DESIGN-online-stores.md 4.4). The title's one-day words ("Today Only", "Ends
+Tonight", "Last Day", "Dec 7 only") come before any date in the body. Not one-day words about the shipping alone,
+and not a name for a kind of deal or a sale ("Today-Only Deals", "One Day Sale"). A source's own end still comes
+first. The harness's end check now also reads a headline's "Ends Tonight" and "Last Day", which the pipeline has
+read for a month.
+
+**On every saved published list** (Nov 21 to Dec 8), ten posts' titles say one day. Replayed with each card's title
+and the words its end was read from:
+
+| Title | Shown ending | Now |
+|---|---|---|
+| 40% Off Super Mario Toys at Target – Today ONLY (Dec 6) | Dec 24 | Dec 6 |
+| Today Only: Up to 80% Off Video Games + FREE Shipping for Prime Members (Nov 30) | Dec 12 | Nov 30 |
+| FREE Shipping on Any HSN Order + Extra $20 Off Coupon (Today Only!) (Nov 21) | Nov 30 | Nov 21 |
+| Last Day to Save 40% Off Target Boots – Styles from $12! (Nov 21) | no end | Nov 21 |
+| Up to 60% Off Under Armour Hoodies + Last Day for FREE Shipping (Nov 26) | Nov 29 | Nov 29 |
+| five more that already ended on their day | their day | their day |
+
+Target's OtterBox deal of Dec 7 ("Today Only: 40% Off OtterBox Tech & Accessories at Target") is on the same Hip2Save
+page as the Super Mario toys, and now ends Dec 7 like dealnews' post of it, so the two are one card.
+
+**What it costs.** A headline whose "Today Only" is one item's among several ("FREE Shipping on Any HSN Order + Extra
+$20 Off Coupon (Today Only!)") ends the whole card that day, though part of it may run on: a card gone a day early,
+rather than one shown after its deal ended.
+
+344 unit tests pass, one of them new, built from the titles above.

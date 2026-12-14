@@ -168,6 +168,9 @@ _ENDS = re.compile(r"\b(?:ends?|ending|expires?|through|thru|until|till|valid (?
 _RANGE = re.compile(_MON + r"\s+" + _D + r"\s*(?:-|–|to|through)\s*(?:" + _MON + r"\s+)?" + _D + r"\b|"
                     r"\b(\d{1,2})/(\d{1,2})(?:/\d{2,4})?\s*(?:-|–|to)\s*(\d{1,2})/(\d{1,2})\b", re.I)
 _TODAY = re.compile(r"\btoday[- ]only\b|\bends today\b|\bone[- ]day (?:only|sale)\b", re.I)
+# A headline's own word that this is the deal's last day ("Ends TONIGHT", "– Last Day!"); in a body "the last day to
+# order for Christmas delivery" is another day's.
+_LAST = re.compile(r"\bends? tonight\b|\blast day\b", re.I)
 
 
 def stated_ends(text: str, posted: date) -> set[date]:
@@ -212,7 +215,7 @@ async def sale_dates(http: PoliteClient, s: StoreSale, now: datetime) -> tuple[s
         return INCONCLUSIVE, {**det, "why": why}
     text, _ = post_body(final or s.source_url, page)
     posted = (s.posted_at or now).astimezone(CT).date()
-    found = stated_ends(f"{s.title}. {text}", posted)
+    found = stated_ends(f"{s.title}. {text}", posted) | ({posted} if _LAST.search(s.title) else set())
     det["page_ends"] = sorted(d.isoformat() for d in found)
     if not s.ends_at:
         later = {d for d in found if d >= now.astimezone(CT).date() - timedelta(days=1)}

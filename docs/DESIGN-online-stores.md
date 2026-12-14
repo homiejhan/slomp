@@ -328,7 +328,13 @@ five were from October and August.
   customers, in the app, online only. **Shipping**: "free shipping w/ $35" becomes "Free shipping on $35+".
 - **End**: the dealnews expiry when it is not the placeholder (2.4); else the post's words ("ends October 7",
   "through October 8th", "today only", "Deals End TONIGHT", "Last Day!", "10/6–10/7"), read as the end of that day in
-  Central time; else none. **Start**: "starts November 23", and from the title "Deals Start 11/22", "Get Ready to
+  Central time; else none. The title's words come before the body's, and a title that says the deal lasts one day
+  ("Today Only", "Ends Tonight", "Last Day", "Dec 7 only") ends it that day whatever date the body gives: Hip2Save's
+  page of a store's deals of the day ends with the store's own sale ("Through December 24th, ..."), and "40% Off
+  Super Mario Toys at Target – Today ONLY", posted Dec 6, 2026, was shown through Dec 24. Two kinds of words are not
+  such a title: one-day words about the shipping alone ("Up to 60% Off Hoodies + Last Day for FREE Shipping", a
+  sale that ran three more days), and a name for a kind of deal or a sale ("Kohl's Today-Only Deals", each day's
+  deals of a four-day event; Macy's "One Day Sale", which runs two). **Start**: "starts November 23", and from the title "Deals Start 11/22", "Get Ready to
   Shop on 11/23", "Starts Monday", "Starts at 12am CT" (the midnight after the post).
 - **The day a sale is named for** (`slomp/days.py`: the United States' shopping days and when each falls). A sale
   named for a day that had not passed when it was posted ("Belk Black Friday Sale", posted November 14) and stating
