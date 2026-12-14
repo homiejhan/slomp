@@ -570,6 +570,35 @@ def test_a_headline_says_when_a_sale_starts_and_that_this_is_its_last_day():
                      "Macy's") == "Black Friday Men's Deals"
 
 
+def test_a_headline_that_says_today_only_beats_a_date_in_the_body():
+    # Hip2Save's page of a store's deals of the day ends with the store's own sale: "Through December 24th, ..."
+    # (Dec 6-7, 2026); the card ran until then, long after the day
+    for title, body in (("40% Off Super Mario Toys at Target – Today ONLY", "Through December 24th, Target Circle Week is on."),
+                        ("Today Only: 40% Off OtterBox Tech & Accessories at Target", "Through December 24th, shop the sale."),
+                        ("Today Only: Up to 80% Off Video Games + FREE Shipping for Prime Members", "Through December 12th, shop."),
+                        ("FREE Shipping on Any HSN Order + Extra $20 Off Coupon (Today Only!)", "Valid through November 30th."),
+                        ("Last Day to Save 40% Off Target Boots – Styles from $12!", "Through November 20th, save on boots.")):
+        _, ends, how = sale_dates(bf(title, body, days_ago=0.5), BF_NOW)
+        assert ends.date().isoformat() == "2026-11-21" and how == "the post says “today only”", title
+    _, ends, _ = sale_dates(bf("Hasbro Toys Sale: Up to 50% Off – Nov 22 only", "Through December 24th, shop.", days_ago=0.5), BF_NOW)
+    assert ends.date().isoformat() == "2026-11-22"
+    # the day the shipping is free is not the sale's last
+    _, ends, how = sale_dates(bf("Up to 60% Off Under Armour Hoodies + Last Day for FREE Shipping", "Through November 29th, save.",
+                                 days_ago=0.5), BF_NOW)
+    assert ends.date().isoformat() == "2026-11-29" and how == "the post says “Through November 29th”"
+    _, ends, _ = sale_dates(bf("Up to 60% Off Under Armour Hoodies + Last Day for FREE Shipping", days_ago=0.5), BF_NOW)
+    assert ends is None
+    # nor is a kind of deal an event has, each day's ("Today-Only Deals"), or a sale's name ("One Day Sale")
+    for title in ("Kohl's Today-Only Deals: Up to 60% Off + RARE Free Shipping", "Macy's One Day Sale: Up to 60% Off Boots"):
+        _, ends, _ = sale_dates(bf(title, "Through November 23rd, Deal Days are here.", days_ago=0.5), BF_NOW)
+        assert ends.date().isoformat() == "2026-11-23", title
+    # the source's own end still comes first
+    stated = datetime(2026, 11, 22, 2, 59, tzinfo=ZoneInfo("America/New_York"))
+    _, ends, _ = sale_dates(bf("Today Only: 30% Off Toys", "Through December 24th.", source="dealnews", expires_at=stated,
+                               expires_stated=True), BF_NOW)
+    assert ends == stated
+
+
 def test_an_event_with_no_discount_yields_to_the_stores_sale_for_that_day_that_states_one():
     a, _ = one(bf("Amazon’s Black Friday Sale Is Live (Score Huge Savings on Tech, Clothes, Beauty, & More!)"))
     b, _ = one(bf("Amazon Black Friday Sale 2026: Up to 70% off + free shipping w/ Prime", source="dealnews",

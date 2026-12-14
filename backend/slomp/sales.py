@@ -1262,6 +1262,12 @@ _ONLY_MD = re.compile(r"\b(?:today,?\s+)?(?:\w+day,?\s+)?" + _MONTH + r"\s+" + _
 _TODAY_ONLY = re.compile(r"\btoday[- ]only\b|\bends? today\b|\bends? tonight\b|\bone[- ]day (?:only|sale)\b|"
                          r"\b1-day sale\b", re.I)
 _LAST_DAY_SAID = re.compile(r"\blast day\b", re.I)          # in a headline; a body's "last day to order" is another day
+# A headline saying the deal it is about lasts one day: not "Today-Only Deals", a kind of deal an event has.
+_ONE_DAY_SAID = re.compile(r"\btoday[- ]only\b(?![- ]+(?:deals?|sales?|specials?|offers?|doorbusters?|savings|picks|steals)\b)|"
+                           r"\bends? (?:today|tonight)\b|\blast day\b", re.I)
+# The parts of a headline that can each say something of their own: "40% Off Super Mario Toys at Target – Today ONLY",
+# "Up to 60% Off Hoodies + Last Day for FREE Shipping".
+_CLAUSE = re.compile(r"\s+[+|=–—]\s+|\s+-\s+|\s*[()]\s*")
 # A start a headline gives in figures or by the clock: "Deals Start 11/22", "Get Ready to Shop on 11/23", "Starts
 # Monday", "Starts at 12am CT". Read in the title only: a body's other dates are about other things.
 _START_NUM = re.compile(r"\b(?:starts?|starting|begins?|beginning|kicks? off|launch(?:es)?|shop)\s+(?:on\s+)?(?:\w+day,?\s+)?"
@@ -1310,24 +1316,42 @@ def sale_dates(p: Post, now: datetime) -> tuple[Optional[datetime], Optional[dat
             return posted + timedelta(days=ahead), f"the post says “{m.group(0).strip()}”"
         return None
 
+    def one_day(where: str) -> Optional[tuple[date, str]]:
+        """A headline that says the deal lasts one day: "Dec 7 only", or the day of the post ("Today Only", "Ends
+        Tonight", "Last Day"). Not when the words are about the shipping alone: "Up to 60% Off Under Armour Hoodies
+        + Last Day for FREE Shipping" (Hip2Save, Nov 26, 2026) is a sale that ran three more days. Nor when they
+        name a kind of deal an event has: "Kohl's Today-Only Deals" are each day's deals of Deal Days, which ran
+        four days, and Macy's "One Day Sale" is the name of a sale that runs two."""
+        for part in _CLAUSE.split(where):
+            if re.search(r"\bship", part, re.I) and not re.search(r"\d\s?%|\$\s?\d", part):
+                continue
+            m = _ONLY_MD.search(part)
+            if m:
+                return _date(_MONTHS[m.group(1)[:3].lower()], int(m.group(2)), posted), f"the post says “{m.group(0).strip()}”"
+            if _ONE_DAY_SAID.search(part):
+                return posted, "the post says “today only”"
+        return None
+
     # The title first, then an end the body states in words, then a range in the body: a body can carry other dates
-    # ("earn Kohl's Cash, redeemable October 9–19") after the sale's own ("Through October 8th, ...").
+    # ("earn Kohl's Cash, redeemable October 9–19") after the sale's own ("Through October 8th, ..."). A headline
+    # that says the deal lasts one day is the title's too, and comes before the body's dates: a page that collects a
+    # store's deals of the day ends its post with the store's own sale ("Through December 24th, ...").
     r = ranged(title)
     if r:
         start, end, how = r
     else:
-        e = ending(title) or ending(body)
+        e = ending(title) or one_day(title) or ending(body)
         if e:
             end, how = e
         else:
             r = ranged(body)
             if r:
                 start, end, how = r
-    if end is None:
-        m = _ONLY_MD.search(text)
+    if end is None:                                  # the title's were read above (one_day)
+        m = _ONLY_MD.search(body)
         if m:
             end, how = _date(_MONTHS[m.group(1)[:3].lower()], int(m.group(2)), posted), f"the post says “{m.group(0).strip()}”"
-    if end is None and (_TODAY_ONLY.search(text) or _LAST_DAY_SAID.search(title)):
+    if end is None and _TODAY_ONLY.search(body):
         end, how = posted, "the post says “today only”"
     explicit = False
     if start is None:
