@@ -42,16 +42,15 @@ HIP2SAVE_FEEDS: dict[str, list[str]] = {
     "office": ["sales-deals/office-supplies", "sales-deals/school-supplies"], "pets": ["sales-deals/pet-food-supplies-dog-cat"],
     "health": ["health-wellness"], "home": ["home-deals-coupons-tips"],
 }
-SLICKDEALS_QUERIES: dict[str, list[str]] = {
-    "tech": ["laptop", "headphones", "tv", "monitor"], "sports": ["fitness", "camping", "golf"],
-    "fashion": ["shoes", "jacket", "jeans"], "home": ["vacuum", "cookware", "tool"], "beauty": ["skin care", "shampoo"],
-    "health": ["vitamins", "toothbrush"], "grocery": ["coffee", "snacks"], "toys": ["lego", "toy"],
-    "baby": ["diapers", "baby"], "pets": ["dog", "cat"], "auto": ["car", "tire"], "office": ["office", "printer"],
-    "dining": ["restaurant"],
-}
+# Slickdeals' robots.txt disallows its search feeds ("Disallow: /newsearch.php?*rss=*", read Dec 14, 2026), and its
+# forum feeds redirect to one. Slomp read them until then, one per word for each industry's online deals, the front
+# page and popular deals, "sitewide" and "storewide" for sales, and "restaurant" and the freebies forum for restaurant
+# promotions. Its category pages are allowed: the same list of deal cards on each (parse_slickdeals_page), with the
+# post on the thread's page (slickdeals_post_text). Restaurant promotions read them (promos.FEEDS). Online deals do
+# not yet: a card gives a price and the price it is marked down from, and how that reads as a deal's basis wants a
+# build that compares prices to judge (docs/VERIFICATION.md, "Austin by hand").
+SLICKDEALS_PAGE = "https://slickdeals.net/deals/{}/"
 GENERAL_FEEDS = {
-    "slickdeals-frontpage": "https://slickdeals.net/newsearch.php?mode=frontpage&searcharea=deals&searchin=first&rss=1",
-    "slickdeals-popular": "https://slickdeals.net/newsearch.php?mode=popdeals&searcharea=deals&searchin=first&rss=1",
     "bensbargains": "https://bensbargains.com/rss/",
     "theinventory": "https://theinventory.com/rss",
     "9to5toys": "https://9to5toys.com/feed/",
@@ -210,6 +209,52 @@ def parse_slickdeals(xml_bytes: bytes, feed: str, industries: list[str]) -> list
                         feeds=[feed], feed_industries=list(industries), merchant_link=click, links=_links(content),
                         others=others, image=_image(content, it.findtext("description"))))
     return out
+
+
+_SD_CARD = re.compile(r'<li\b[^>]*\bclass="[^"]*\bbp-p-dealCard\b[^"]*"[^>]*>.*?</li>', re.S)
+_SD_CARD_TITLE = re.compile(r'<a href="(/f/(\d+)[^"#?]*)"[^>]*\bclass="[^"]*\bbp-c-card_title\b[^"]*"[^>]*>(.*?)</a>', re.S)
+
+
+def _sd_part(card: str, cls: str) -> str:
+    m = re.search(r'\bclass="[^"]*\b' + cls + r'\b[^"]*"[^>]*>(.*?)</(?:a|span|div|p|h\d)>', card, re.S)
+    return clean(htmllib.unescape(re.sub(r"<[^>]+>", " ", m.group(1)))) if m else ""
+
+
+def parse_slickdeals_page(body: bytes, feed: str, industries: list[str]) -> list[Post]:
+    """The deals on one of Slickdeals' category pages ("https://slickdeals.net/deals/restaurant/"), a post per card:
+    its title and thread, the store (the card's subtitle: "Dominos Pizza"), the price, and when it was posted. A card
+    Slickdeals marks expired, or promoted (an ad), is left out. The page is Slomp's way to Slickdeals since its
+    robots.txt disallowed the search feeds (SLICKDEALS_PAGE)."""
+    out = []
+    for card in _SD_CARD.findall(body.decode("utf-8", "replace")):
+        attrs = dict(re.findall(r'(data-[\w-]+)="([^"]*)"', card[:card.find(">")]))
+        if attrs.get("data-label-expired") == "1" or attrs.get("data-label-promoted") == "1":
+            continue
+        m = _SD_CARD_TITLE.search(card)
+        stamp = attrs.get("data-posted-at", "")
+        if not m or not stamp.isdigit():
+            continue
+        title = clean(htmllib.unescape(re.sub(r"<[^>]+>", " ", m.group(3))))
+        price = _sd_part(card, "bp-p-dealCard_price")
+        out.append(Post(source="slickdeals", id=f"slickdeals:{m.group(2)}", url=f"https://slickdeals.net{m.group(1)}",
+                        title=title, text=price,
+                        posted_at=datetime.fromtimestamp(int(stamp), timezone.utc), seller=_sd_part(card, "bp-c-card_subtitle"),
+                        feeds=[feed], feed_industries=list(industries)))
+    return out
+
+
+_SD_POST = re.compile(r'<div[^>]*\bclass="[^"]*\bdealDetailsRawHtml\b[^"]*"[^>]*>(.*?)</div>\s*</div>', re.S)
+
+
+async def slickdeals_post_text(http: PoliteClient, url: str) -> str:
+    """The post of a Slickdeals thread, which a category page's card leaves out: the deal's terms and dates ("valid
+    1x/Week through December 31, 2026 at participating locations only"). "" when the page can't be read."""
+    try:
+        r = await http.get(url, ttl_s=TTL["page"], html=True)
+    except FetchError:
+        return ""
+    m = _SD_POST.search(r.text) if r.status == 200 else None
+    return clean(htmllib.unescape(re.sub(r"<[^>]+>", " ", m.group(1)))) if m else ""
 
 
 # "Target [ target.com ] has 799-Piece LEGO ... on sale for $51.99": one store's price in a multi-store post
@@ -449,7 +494,7 @@ def parse_dealcatcher(xml_bytes: bytes, feed: str, industries: list[str]) -> lis
     return out
 
 
-PARSERS = {"dealnews": parse_dealnews, "slickdeals": parse_slickdeals, "hip2save": parse_hip2save,
+PARSERS = {"dealnews": parse_dealnews, "slickdeals": parse_slickdeals, "slickdeals-page": parse_slickdeals_page, "hip2save": parse_hip2save,
            "bensbargains": parse_bensbargains, "theinventory": parse_theinventory, "9to5toys": parse_9to5toys,
            "dealcatcher": parse_dealcatcher}
 
@@ -470,9 +515,6 @@ def plan(industries: list[str]) -> list[FeedPlan]:
             out.append(FeedPlan("dealnews", f"dealnews c{cid}", dealnews_url(cid), [ind]))
         for slug in HIP2SAVE_FEEDS.get(ind, []):
             out.append(FeedPlan("hip2save", f"hip2save {slug}", f"https://hip2save.com/{slug}/feed/", [ind]))
-        for q in SLICKDEALS_QUERIES.get(ind, []):
-            out.append(FeedPlan("slickdeals", f"slickdeals q={q}",
-                                f"{GENERAL_FEEDS['slickdeals-frontpage']}&q={q.replace(' ', '+')}", []))
     for name, url in GENERAL_FEEDS.items():
         out.append(FeedPlan(name.split("-")[0], name, url, []))
     return out
@@ -524,7 +566,7 @@ class DealFeeds:
 
     async def _page(self, p: FeedPlan, url: str) -> tuple[list[Post], str]:
         try:
-            r = await self.http.get(url, ttl_s=TTL["feed"])
+            r = await self.http.get(url, ttl_s=TTL["feed"], html=p.source.endswith("-page"))   # a web page: bot walls too
         except FetchError as e:
             return [], e.reason
         if r.status != 200:

@@ -119,11 +119,19 @@ class PoliteClient:
             s = self.settings
             self._client = httpx.AsyncClient(
                 follow_redirects=True, timeout=httpx.Timeout(s.request_timeout_s, connect=10.0),
+                event_hooks={"request": [self._redirect_allowed]},
                 headers={"User-Agent": s.user_agent, "Accept-Language": "en-US,en;q=0.9"},
                 # room for the stores' own sites (read 24 at a time, some slow to answer) beside every other source:
                 # with 32, the site reads left the rest of a build waiting for a connection
                 limits=httpx.Limits(max_connections=96, max_keepalive_connections=24))
         return self._client
+
+    async def _redirect_allowed(self, request: httpx.Request) -> None:
+        """Each request the client sends, a redirect's included, is one robots.txt allows: get() checked the address
+        it was given, and this checks where the site sends it."""
+        url = str(request.url)
+        if not url.endswith("/robots.txt") and not await self.allowed(url):
+            raise Disallowed(url, "redirected to a page robots.txt disallows")
 
     def _host(self, host: str) -> _Host:
         if host not in self._hosts:
@@ -174,8 +182,11 @@ class PoliteClient:
     async def get(self, url: str, params: Optional[dict] = None, *, ttl_s: float, html: bool = False,
                   robots: Optional[bool] = None, headers: Optional[dict] = None, use_cache: bool = True,
                   timeout_s: Optional[float] = None) -> Response:
-        """GET with cache. `html=True` marks a web page: robots.txt is checked and bot walls are detected.
-        `timeout_s` overrides the per-attempt timeout for sources that are slow by design (Overpass)."""
+        """GET with cache. robots.txt is checked for every request, a feed's or an API's as much as a page's, and for
+        every redirect on the way (_redirect_allowed): Slickdeals' robots.txt disallows its search feeds
+        ("/newsearch.php?*rss=*", Dec 2026), which Slomp read for two months as feeds, not pages, and its forum feeds
+        redirect to one. `robots=False` is for robots.txt itself. `html=True` marks a web page, where bot walls are
+        detected too. `timeout_s` overrides the per-attempt timeout for sources that are slow by design (Overpass)."""
         key = cache_key(url, params)
         if self.settings.assistant and not key.endswith("/robots.txt") and await self.turns_away_ai(key):
             # An AI assistant is running Slomp, and this site tells AI assistants by name to keep out.
@@ -185,10 +196,12 @@ class PoliteClient:
             return self._from_cache(cached)
         if self.settings.offline:
             raise FetchError(key, "not cached (offline mode)")
-        if (html if robots is None else robots) and not await self.allowed(key):
+        if (robots is None or robots) and not await self.allowed(key):
             raise Disallowed(key, "disallowed by robots.txt")
         try:
             resp = await self._fetch(url, params, headers, html, timeout_s or self.settings.request_timeout_s)
+        except Disallowed:
+            raise                                   # a redirect to a page robots.txt disallows: no stale copy either
         except FetchError as e:
             return self._stale_or_raise(cached, e)
         ok = 200 <= resp.status < 300

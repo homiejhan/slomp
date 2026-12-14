@@ -79,3 +79,71 @@ def test_what_each_feed_gave_is_kept_for_the_build_log():
     asyncio.run(feeds.read(FeedPlan("dealnews", "dealnews store A", u, [])))
     assert feed_lines(feeds) == ["deal feeds: 20 posts from 1 feeds: dealnews 20 from 1; pages read past a first page: 0"]
     assert feed_lines(None) == []
+
+
+def _sd_card(tid, slug, title, store, posted, price="", was="", expired="0", promoted="0"):
+    # the markup of a deal card on Slickdeals' category pages (https://slickdeals.net/deals/restaurant/, Dec 14, 2026)
+    return (f'<li id="bp{tid}-DealCard" class="bp-p-blueberryDealCard bp-p-filterGrid_item bp-p-dealCard bp-c-card" '
+            f'data-posted-at="{posted}" data-catalog-item="DealCard" data-label-new="0" data-label-expired="{expired}" '
+            f'data-label-promoted="{promoted}" data-label-frontpage="0" data-label-popular="1" data-page="1">'
+            f'<header class="js-card_header bp-c-card_header"><span class="bp-c-label">Popular</span></header>'
+            f'<div class="bp-c-card_content"><span class="bp-p-dealCard_price">{price}</span>'
+            + (f'<span class="bp-p-dealCard_originalPrice">{was}</span>' if was else "") +
+            f'<a href="/f/{tid}-{slug}" data-sd-params="&#x7B;&quot;src&quot;&#x3A;&quot;category_page&quot;&#x7D;" '
+            f'class="bp-c-card_title bp-c-link">{title}</a>'
+            f'<span class="bp-c-card_subtitle">{store}</span></div>'
+            f'<a href="/f/{tid}-{slug}#commentsHeader" class="bp-p-blueberryDealCard_comments bp-c-link">17</a></li>')
+
+
+def test_a_slickdeals_category_page_is_read_card_by_card():
+    from datetime import datetime, timezone
+    from slomp.sources.feeds import parse_slickdeals_page
+    page = ("<html><body><ul>" +
+            _sd_card(20515230, "12-days-of-denny-s-bogo-and-other-deals", "12 Days of Denny&#39;s BOGO and other deals",
+                     "Denny's", 1796996364) +
+            _sd_card(20498916, "shake-shack-free-chicken-shack", "Shake Shack: Free Chicken Shack w/ $10 Purchase",
+                     "Shake Shack", 1796900000, price="Free", was="$8.99") +
+            _sd_card(20100000, "old-deal", "An Old Deal", "Somewhere", 1790000000, expired="1") +
+            _sd_card(20100001, "an-ad", "A Paid Placement", "Advertiser", 1796990000, promoted="1") +
+            "</ul></body></html>").encode()
+    posts = parse_slickdeals_page(page, "slickdeals restaurant", ["dining"])
+    assert [p.id for p in posts] == ["slickdeals:20515230", "slickdeals:20498916"]        # not the expired card, nor the ad
+    denny = posts[0]
+    assert (denny.source, denny.title, denny.seller, denny.url) == (
+        "slickdeals", "12 Days of Denny's BOGO and other deals", "Denny's",
+        "https://slickdeals.net/f/20515230-12-days-of-denny-s-bogo-and-other-deals")
+    assert denny.posted_at == datetime.fromtimestamp(1796996364, timezone.utc) and denny.feed_industries == ["dining"]
+    assert posts[1].text == "Free"
+
+
+def test_robots_txt_is_checked_for_a_feed_and_for_where_a_redirect_goes(tmp_path):
+    # Slickdeals' robots.txt disallows its search feeds, and its forum feeds redirect to one (Dec 14, 2026)
+    import httpx
+    from slomp.config import Settings
+    from slomp.db import Store
+    from slomp.http import Disallowed, PoliteClient
+    asked = []
+
+    def answer(request):
+        asked.append(str(request.url))
+        path = request.url.raw_path.decode()
+        if path == "/robots.txt":
+            return httpx.Response(200, text="User-agent: *\nDisallow: /newsearch.php?*rss=*\n")
+        if path.startswith("/forums/external.php"):
+            return httpx.Response(301, headers={"location": "/newsearch.php?firstonly=1&rss=1&forumchoice%5B%5D=4"})
+        return httpx.Response(200, text="<rss/>")
+
+    client = PoliteClient(Store(tmp_path / "c.db"), Settings(cache_dir=tmp_path, assistant=False))
+    client._client = httpx.AsyncClient(transport=httpx.MockTransport(answer), follow_redirects=True,
+                                       event_hooks={"request": [client._redirect_allowed]})
+
+    async def get(url):
+        try:
+            return (await client.get(url, ttl_s=60)).status
+        except Disallowed as e:
+            return e.reason
+    assert asyncio.run(get("https://slick.example/newsearch.php?mode=frontpage&rss=1&q=restaurant")) == "disallowed by robots.txt"
+    assert asyncio.run(get("https://slick.example/forums/external.php?type=RSS2&forumids=4")) == \
+        "redirected to a page robots.txt disallows"
+    assert not any("newsearch" in u for u in asked)                 # neither feed was fetched
+    assert asyncio.run(get("https://slick.example/deals/restaurant/")) == 200
