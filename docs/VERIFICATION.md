@@ -2121,3 +2121,74 @@ $20 Off Coupon (Today Only!)") ends the whole card that day, though part of it m
 rather than one shown after its deal ended.
 
 344 unit tests pass, one of them new, built from the titles above.
+
+## Austin by hand (Dec 14): every store first, then its deals
+
+The owner asked for a search by hand of every deal on now, beyond general search engines, starting from the location
+of every store in the area, compared with what Slomp shows, and the code changed where Slomp doesn't see what it
+could. Austin, 25 miles, every industry (the city the README and the API examples use). The record is
+`docs/verification/manual-08.json`, with all 631 findings.
+
+**Every store first.** OpenStreetMap could not be read: overpass-api.de and Geofabrik reset every connection from
+the session, and the overpass.kumi.systems mirror answered that its database is missing. AllThePlaces, which
+collects the chains' own store locators, could: its map tiles read in ranges gave 33,473 places within 25 miles, of
+them 4,715 shops, restaurants and venues of 527 chain brands. Slomp's own files know 216 of those brands. The 311 it
+doesn't include Trader Joe's, Barnes & Noble, HomeGoods, Total Wine, Victoria's Secret, Natural Grocers, Tacodeli,
+Via 313, Jiffy Lube, Great Clips, Discount Tire and Mattress Firm. Flipp lists 35 merchants with a weekly ad in ten
+Austin-area ZIP codes, 33 of them in Austin's own.
+
+**Then the deals.** Seven searches, by kind of business: grocery and big-box; retail chains; restaurant chains;
+Austin's own restaurants and bars; entertainment; malls and local shops; and the chains Slomp doesn't know. They
+read the businesses' own pages through search results, Austin's local outlets, Flipp's ads item by item, dealnews'
+store pages and Slickdeals' threads. 631 findings: 440 deals (84 standing weekly deals, 74 coupons, 68 gift-card
+bonuses, 55 holiday events, 52 promotions, 45 weekly ads, 33 sales, 29 card or membership offers) and 191 businesses
+checked with none. 158 deals are verified by the business's own page or two dated sources. The session's 200 web
+searches ran out midway, so three of the seven searches are thin, and no store's own site could be opened.
+
+**What Slomp shows.** The published site was built on Dec 13 at 03:04 UTC. Run 209 of that evening reports a
+successful deploy, and the site still serves run 208's files, so on Dec 14 Austin shows none of the 73 local shops'
+own-website deals (each read Dec 11-12 and shown that day and the next) and no ad of Target, Walmart, Dollar General
+or Michaels, whose new ads began Dec 13-14. A live run of the same search shows them (895 ad deals against 747).
+Of the 158 verified deals, the business of 96 has some card on Slomp; about 14 of the 41 verified offers at those
+businesses, gift cards and weekly ads aside, are the same offer.
+
+**What Slomp could see and didn't, changed:**
+
+- *Slickdeals' robots.txt disallows its search feeds* (`Disallow: /newsearch.php?*rss=*`), and its forum feeds
+  redirect to one. Slomp checked robots.txt for web pages only and read 34 of them. It now checks every request and
+  every redirect. Restaurant promotions read Slickdeals' restaurant and freebies category pages instead, which
+  robots.txt allows, with each post from its thread's page. That page lists every restaurant deal, where the search
+  for the word "restaurant" found only titles that said it: "12 Days of Denny's BOGO and other deals" never did.
+  Live, restaurant promotions near Austin went from 7 to 12, among them Denny's 12 days, McDonald's $2 breakfast
+  sandwich and free fries (in the app, through Dec 31), Carl's Jr.'s Twelve Days of Crave and Whataburger's free
+  Patty Melt. Online deals and sales lose Slickdeals for now (19 of 112 online deals and 3 of 282 sales in run 208):
+  read from a card, an online deal's marked-down price became its basis and filled 92 of 116 places, and that wants a
+  build that compares prices to judge.
+- *A restaurant chain written with a curly apostrophe, or a two-word name without one*, was no chain's ("Papa Johns
+  Jack-o'-Lantern ... Pizza for $12"). Across 1,906 saved titles only that one changes.
+- *A promotion's dates came from its whole post*, which can carry another offer's: Krispy Kreme's "$1 dozen (12/12
+  only)" ran through Dec 18, the date of a second offer in the post. The title's dates now come first.
+
+**Seen and not changed, with why:**
+
+- *Austin's own happy hours and weekly specials*: about 40 at independent places from 2026 local roundups (Fish Shop,
+  Güero's, Lenoir, Odd Duck, Bar Toti's). Slomp's regular deals are chains and places added by hand; a reader for
+  maintained local roundups is what DESIGN-regular-deals.md 8 calls for, and none of those sites could be read here.
+- *AMC's and Regal's Tuesday discounts* are in the registry but not shown: their pages answer bot checks and the
+  dated articles standing in for them aged out. Alamo Drafthouse's $7 Tuesdays in Austin and the LBJ Library's
+  half-price Tuesdays are not in it.
+- *The store map* is OpenStreetMap's of Oct 5: IKEA Round Rock is not on it, so its Flipp ad shows as not on the
+  map, nor Lowe's Market in Lago Vista. AllThePlaces could add the chains' own locators to `scripts/build_stores.py`.
+- *A city's weekly ads are its own ZIP's*: Lowe's Market's ad reaches Pflugerville, Kyle, Georgetown and Bee Cave,
+  not 78703. At 25 miles no other ad is lost this way today.
+- *ALDI, JD's and Five Below* ads give prices and no savings, which Slomp leaves out by design.
+- *No source in Slomp*: other chains' promotions (Urban Air's BOGO 50%, Natural Grocers' Holly Deals, Victoria's
+  Secret, Hallmark), services (oil changes, haircuts, tires), and 311 chain brands at all.
+- *Out of scope by design*: gift-card bonuses, card-linked and membership offers, mall-app and Groupon coupons, free
+  events.
+
+The network of this environment gained three hosts for the store list: overpass.kumi.systems, data.alltheplaces.xyz
+and alltheplaces-data.openaddresses.io.
+
+348 unit tests pass, five of them new.
+
