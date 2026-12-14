@@ -1398,10 +1398,8 @@ def sale_plans() -> list[FeedPlan]:
     out.append(FeedPlan("hip2save", "hip2save latest", "https://hip2save.com/feed/", []))
     from . import entertainment                     # subscriptions, tickets and passes (it builds on this module)
     out += list(entertainment.FEEDS)
-    for q in ("sitewide", "storewide"):
-        out.append(FeedPlan("slickdeals", f"slickdeals q={q}",
-                            f"https://slickdeals.net/newsearch.php?mode=frontpage&searcharea=deals&searchin=first&rss=1&q={q}",
-                            []))
+    # Slickdeals' searches for "sitewide" and "storewide" were read here until Dec 2026, when its robots.txt was found
+    # to disallow its search feeds; it has no page for those words (sources/feeds.SLICKDEALS_PAGE).
     return out
 
 

@@ -17,15 +17,17 @@ from zoneinfo import ZoneInfo
 from .geo import days_between
 from .models import City, LocalDeal, Terms
 from .reference import norm
-from .sources.feeds import DealFeeds, FeedPlan, Post, dealnews_url
+from .sources.feeds import SLICKDEALS_PAGE, DealFeeds, FeedPlan, Post, dealnews_url, slickdeals_post_text
 from .sources.stores import RestaurantLocator, _restaurants
 from .terms import clean
 
+# Slickdeals' restaurant and freebies pages: its robots.txt disallows the search and forum feeds read until Dec 2026
+# (sources/feeds.SLICKDEALS_PAGE), and the restaurant page lists every restaurant deal, where the search for the word
+# "restaurant" found only titles that said it ("12 Days of Denny's BOGO and other deals" never did).
 FEEDS = (
     FeedPlan("dealnews", "dealnews c377 restaurants", dealnews_url(377), ["dining"]),
-    FeedPlan("slickdeals", "slickdeals q=restaurant",
-             "https://slickdeals.net/newsearch.php?mode=frontpage&searcharea=deals&searchin=first&rss=1&q=restaurant", []),
-    FeedPlan("slickdeals", "slickdeals freebies", "https://slickdeals.net/forums/external.php?type=RSS2&forumids=4", []),
+    FeedPlan("slickdeals-page", "slickdeals restaurant", SLICKDEALS_PAGE.format("restaurant"), []),
+    FeedPlan("slickdeals-page", "slickdeals freebies", SLICKDEALS_PAGE.format("freebies"), []),
 )
 _MONTHS = {m: i for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov",
                                         "dec"], 1)}
@@ -146,6 +148,12 @@ class RestaurantPromos:
                 if post.id not in seen:
                     seen.add(post.id)
                     posts.append(post)
+        # A card on a Slickdeals page gives a deal's title, and its dates are often in the post alone ("Select Sonic
+        # Restaurants: Buy One Entree, Get One Free," runs through Jan 3): the post is read from the thread's page.
+        cards = [p for p in posts if p.source == "slickdeals" and any(f.startswith("slickdeals ") for f in p.feeds)
+                 and not _NOT_A_PROMO.search(p.title)]
+        for p, text in zip(cards, await asyncio.gather(*(slickdeals_post_text(self.feeds.http, p.url) for p in cards))):
+            p.text = text or p.text
         return posts, sources
 
     def offer(self, p: Post, tz: ZoneInfo, start: datetime, end: datetime,
@@ -165,7 +173,11 @@ class RestaurantPromos:
             return None
         posted = (p.posted_at or start).astimezone(tz).date()
         text = f"{p.title}. {p.text[:400]}"
-        first, last, how = promo_dates(text, posted)
+        # The title's dates first: a post can carry other offers' dates after its own ("Krispy Kreme- Get a free dozen
+        # glazed doughnuts for $1 (12/12 only)", whose post adds a free doughnut "in store 12/18", Slickdeals, Dec 2026).
+        first, last, how = promo_dates(p.title, posted)
+        if not (first or last):
+            first, last, how = promo_dates(text, posted)
         if p.expires_stated and p.expires_at:
             stated = p.expires_at.astimezone(tz).date()
             if not first or stated >= first:          # an expiry before the stated start is a feed error

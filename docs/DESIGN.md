@@ -36,7 +36,7 @@ choice (all verified live on **Oct 4, 2026**), the architecture, the trade-offs,
 | Freshness | 0 expired deals; local ads refreshed at least daily; online feeds every 30 min | Deals expire fast |
 | Latency | Warm city < 2 s; cold city < 45 s (one-time per ZIP per day); online < 3 s warm | Single user, testing phase |
 | Cost | $0: no paid APIs, runs on a laptop | Constraint |
-| Politeness | Per-host rate limits, caching, robots.txt respected for HTML pages, honest User-Agent | We depend on others' goodwill |
+| Politeness | Per-host rate limits, caching, robots.txt respected for every request, honest User-Agent | We depend on others' goodwill |
 | Degradation | A failing source removes only its own results, and the response says so | 10+ independent sources |
 
 ### 1.3 Constraints and assumptions
@@ -77,7 +77,7 @@ Each row was checked live on Oct 4, 2026. "Honest UA" means the source answers a
 
 | Source | What it gives | Verdict |
 |---|---|---|
-| **Slickdeals RSS** (frontpage, popular, keyword search) | 25 items per feed, fresh (newest minutes old); title carries price and store; description carries code/coupon conditions. No paging | **Use**; keyword feeds per industry widen coverage |
+| **Slickdeals RSS** (frontpage, popular, keyword search) | 25 items per feed, fresh (newest minutes old); title carries price and store; description carries code/coupon conditions. No paging | **Not used since Dec 14, 2026**: its robots.txt disallows them (`/newsearch.php?*rss=*`). Its category pages (`/deals/restaurant/`) are allowed and read for restaurant promotions |
 | **dealnews category RSS** (`/c{id}/{name}/?rss=1`) | 20–50 items per category with editor comparisons: "You'd pay $65 elsewhere", "best price we could find by $2", "$419 off the $703 list price" | **Use**; categories map cleanly to industries (Electronics c142, Computers c39, Sports c211, Clothing c202, Home c196, Health c765, Beauty c759, Groceries c214, Pets c221, Baby c224, Toys c226, Automotive c238, Office c182, Restaurants c377) |
 | Hip2Save category feeds | "Only $X on <Store> (Reg. $Y)": groceries, beauty, baby, kids, toys, pets, office, home | **Use**; fills industries dealnews covers thinly |
 | Ben's Bargains, The Inventory, 9to5Toys, DealCatcher | General feeds; "$X at <Store>", "is now $36.27 (40% off)" | **Use**, classified by keywords |
@@ -103,7 +103,7 @@ measured quantity per industry rather than promising it everywhere.
 
 ### 2.4 Local promotions beyond weekly ads
 
-Restaurant-chain promotions (dealnews Restaurants c377, Slickdeals restaurant search and freebies forum) are national
+Restaurant-chain promotions (dealnews Restaurants c377, Slickdeals' restaurant and freebies pages) are national
 promotions honored at local branches, such as Chuy's free entrée on National Taco Day (Oct 6) or KFC's $10 Tuesday
 bucket. Slomp shows one only when OSM has a branch within the radius and its dates (ranges, "through Oct 21", "every
 Tuesday") overlap the window. Checked and not used: Groupon and Simon malls (bot walls); Eventbrite and DoStuff event
@@ -161,7 +161,7 @@ The previous build (in git history) taught rules this design keeps:
                                          ▼
    ┌─────────────────────────────────────────────────────────────────────────────────────┐
    │ PoliteHTTP: per-host rate limits · retries with backoff · circuit breaker per host  │
-   │ · hard deadline · robots.txt check for HTML · honest User-Agent · response cache    │
+   │ · hard deadline · robots.txt check, redirects too · honest User-Agent · cache       │
    └─────────────────────────────────────┬───────────────────────────────────────────────┘
                                          ▼
    ┌─────────────────────────────────────────────────────────────────────────────────────┐
@@ -199,13 +199,14 @@ The previous build (in git history) taught rules this design keeps:
 
 ### 3.3 Data flow: Output 2 (biggest discounts online)
 
-1. **Ingest** dealnews category feeds and Slickdeals frontpage, popular and per-industry keyword feeds (cached 30 min).
+1. **Ingest** dealnews category feeds and the other deal sites' feeds (cached 30 min). Slickdeals' frontpage, popular
+   and per-industry keyword feeds were read until Dec 14, 2026; its robots.txt disallows them.
 2. **Single products only:** drop storewide sales ("up to 70% off"), "from $X", gift cards, memberships, travel,
    expired and stale posts (> 72 h unless an explicit end date is still in the future). Those go to an *excluded*
    count, or to a "store events" list for the promotions view.
 3. **Parse** price, reference price and its **basis** from the post: the store's own price before a code or coupon,
    "you'd pay $X elsewhere" (other stores), "list price" (MSRP), "best price Amazon has charged" (history).
-4. **Industry:** feed category first (dealnews categories, Slickdeals keyword feed), then keyword rules.
+4. **Industry:** feed category first (dealnews categories), then keyword rules.
 5. **Identity:** extract brand, model number, GTIN, and variant attributes (size, capacity, pack count, condition).
 6. **Cross-site prices:** for products with a brand and model, query the price sources in §2.3 with the model number,
    keep only listings whose identity matches exactly (same model, same size/capacity, new condition, not an accessory),
@@ -347,8 +348,9 @@ One client wraps every network call:
 - **Circuit breaker per host:** opens after 5 consecutive failures for 60 s, so one broken source cannot slow the rest
   (v0.2 had a single shared breaker; that bug is designed out).
 - **Hard deadline per request** (20 s) so a stalled connection can't hang a run.
-- **robots.txt** is fetched and honored for HTML pages; JSON endpoints that a site's own pages call are used only when
-  robots.txt does not disallow them.
+- **robots.txt** is fetched and honored for every request, a feed's and an API's as much as a page's, and for every
+  redirect on the way. Until Dec 14, 2026 it was checked for HTML pages only, and Slomp read 34 Slickdeals search feeds
+  that Slickdeals' robots.txt disallows (`Disallow: /newsearch.php?*rss=*`), plus a forum feed that redirects to one.
 - **User-Agent:** `Mozilla/5.0 (compatible; Slomp/1.0)`, plus a contact from `SLOMP_CONTACT` if set.
 - **Cache:** SQLite with TTLs per source (below). Errors are cached briefly (2 min) to avoid hammering a failing host.
 

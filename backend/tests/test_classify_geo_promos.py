@@ -91,3 +91,32 @@ def test_a_chain_is_found_however_a_title_writes_its_apostrophe():
     assert brand_in("Premier Protein Shakes & Sparkling Protein Soda Deals at Amazon: Up to 59% off") is None
     assert brand_in("Hatch Chilis 2 lb for $5") is None and brand_in("Wendyses") is None
     assert brand_in("Papa Johnson's Grill") is None
+
+
+def test_a_promotions_title_dates_come_before_its_posts():
+    # Slickdeals, Dec 11, 2026: the post of a one-day offer goes on to another offer a week later
+    from collections import Counter
+    from datetime import datetime, timedelta
+    from zoneinfo import ZoneInfo
+    from slomp.promos import RestaurantPromos
+    from slomp.sources.feeds import Post
+    from slomp.sources.stores import RestaurantLocator
+    tz = ZoneInfo("America/Chicago")
+    posted = datetime(2026, 12, 11, 12, tzinfo=tz)
+    rp = RestaurantPromos(None, RestaurantLocator())
+
+    def window(title, text, now):
+        ex = Counter()
+        got = rp.offer(Post(source="slickdeals", id="x", url="https://slickdeals.net/f/1-x", title=title, text=text,
+                            posted_at=posted), tz, now, now + timedelta(days=7), ex)
+        return (got[1].valid_from.date().isoformat(), got[1].valid_to.date().isoformat()) if got else next(iter(ex))
+    kk = ("Krispy Kreme- Get a free dozen glazed doughnuts for $1 (12/12 only)",
+          "When you buy any dozen at regular price Get a free original glazed or assorted ring doughnut for wearing an "
+          "ugly sweater in store 12/18")
+    assert window(*kk, datetime(2026, 12, 11, 12, tzinfo=tz)) == ("2026-12-12", "2026-12-12")
+    assert window(*kk, datetime(2026, 12, 14, 12, tzinfo=tz)) == "promotion: outside the 7-day window"
+    # a title with no dates leaves them to the post, as before
+    mc = ("McDonald's App Exclusive Offer: McDonald's Breakfast Sandwiches",
+          "McDonald's is offering their McDonald's App Exclusive Offer: McDonald's Breakfast Sandwiches on sale for $2 when "
+          "you redeem the offer in-app, valid 1x/Week through December 31, 2026 at participating locations only.")
+    assert window(*mc, datetime(2026, 12, 14, 12, tzinfo=tz))[1] == "2026-12-31"

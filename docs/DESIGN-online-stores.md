@@ -151,7 +151,7 @@ turn AI assistants away by name: Amazon, eBay, Advance Auto Parts and RockAuto**
  feeds already read for Online ─┐
  dealnews store feeds (~45) ────┼─► sale posts ─► store ─► offer, code ─► dates ─► industries ─► dedupe
  dealnews latest + popular ─────┤                 (registry)                (live?)                   │
- Slickdeals "sitewide" search ──┘                                                                     ▼
+ Hip2Save latest, entertainment ┘                                                                     ▼
                                     post pages re-read (not expired) ◄────────────────────────── rank, cache
 ```
 
