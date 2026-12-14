@@ -98,13 +98,26 @@ def recurring_days(text: str) -> list[int]:
     return sorted({_WEEKDAYS.index(m.group(1).lower()) for m in _RECUR.finditer(text or "")})
 
 
+def _as_written(name: str) -> str:
+    """A chain's name as a pattern for the ways a title writes it: an apostrophe straight or curly (every "Wendy’s" a
+    post wrote with a curly one was no chain's), and "&" as "and". A name of two words or more may lose its
+    apostrophe too ("Papa Johns Jack-o'-Lantern Pumpkin-Shaped Pepperoni Pizza for $12", dealnews, Oct 2026); a
+    one-word name may not, since without it the name is often a word of its own ("Premier Protein Shakes" is not
+    Shake's, nor "Hatch Chilis" Chili's)."""
+    gone = "?" if len(name.split()) > 1 else ""
+    out = ""
+    for ch in name:
+        out += f"['’]{gone}" if ch in "'’" else r"(?:&|and)" if ch == "&" else r"\s+" if ch == " " else re.escape(ch)
+    return out
+
+
 @lru_cache(maxsize=1)
 def _alias_patterns() -> list[tuple[re.Pattern, str]]:
     out = []
     for qid, b in _restaurants()["brands"].items():
         for a in {b["name"], *b.get("aliases", [])}:
             if len(norm(a)) >= 4:
-                out.append((re.compile(r"(?<![\w'])" + re.escape(a) + r"(?![\w])", re.I), qid))
+                out.append((re.compile(r"(?<![\w'’])" + _as_written(a) + r"(?![\w])", re.I), qid))
             elif re.fullmatch(r"[A-Z]{3}", a):
                 # A short name is too common a string, but an acronym in its capitals is the chain: "KFC Restaurant:
                 # Buy One Get One Free ..." (Slickdeals, Oct 2026) named 225 mapped branches and matched none.

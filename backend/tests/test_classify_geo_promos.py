@@ -76,3 +76,18 @@ def test_a_chain_known_by_its_acronym_is_found_in_a_title():
     kfc = brand_in("KFC Restaurant: Buy One Get One Free KFC Spicy Chicken Zinger Sandwich Combo via KFC Rewards")
     assert kfc and brand_in("Free KFC sandwich") == kfc
     assert brand_in("kfc in lower case") is None and brand_in("Jacksonville KFCs") is None
+
+
+def test_a_chain_is_found_however_a_title_writes_its_apostrophe():
+    # dealnews, Oct 23, 2026: "Papa Johns" was no chain's, and nor was any name written with a curly apostrophe
+    papa = brand_in("Papa John's Pizza for $12")
+    assert papa and brand_in("Papa Johns Jack-o'-Lantern Pumpkin-Shaped Pepperoni Pizza for $12 + delivery fee may apply") == papa
+    wendys = brand_in("Wendy's Frosty Key Tag for $3")
+    assert wendys and brand_in("Wendy’s Frosty Key Tag for $3") == wendys
+    assert brand_in("Raising Canes Box Combo for $10") == brand_in("Raising Cane's Box Combo for $10") is not None
+    dnb = brand_in("Dave & Buster's Half-Price Games")
+    assert dnb and brand_in("Dave and Busters Half-Price Games") == dnb
+    # a one-word name keeps its apostrophe: without it, it is often a word of its own
+    assert brand_in("Premier Protein Shakes & Sparkling Protein Soda Deals at Amazon: Up to 59% off") is None
+    assert brand_in("Hatch Chilis 2 lb for $5") is None and brand_in("Wendyses") is None
+    assert brand_in("Papa Johnson's Grill") is None
