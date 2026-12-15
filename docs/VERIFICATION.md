@@ -2192,3 +2192,15 @@ and alltheplaces-data.openaddresses.io.
 
 348 unit tests pass, five of them new.
 
+### The first build with robots.txt on every request hung (run 211, Dec 15)
+
+Run 211, the first scheduled build from the merge above, read the ads, the sales and the online deals as usual, then
+went silent at 09:12 UTC on the shops' own sites, a two-minute step, until the workflow's three hours ran out and
+cancelled it. Nothing was published; the site kept run 210's files of Dec 14.
+
+The cause was the new redirect check. A request holds one of its host's places in Slomp's queue (two for most
+hosts) while it is answered. When a shop's http address redirected to https, the check read the https site's
+robots.txt through the same queue, and http and https are one host: two such requests held both places, and each
+waited for a third. A unit test reproduces it (two requests redirected from http to https time out), and passes now
+that a redirect's robots.txt is read straight from the client, outside the queue. 349 unit tests pass.
+

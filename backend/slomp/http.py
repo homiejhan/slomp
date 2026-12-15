@@ -128,9 +128,29 @@ class PoliteClient:
 
     async def _redirect_allowed(self, request: httpx.Request) -> None:
         """Each request the client sends, a redirect's included, is one robots.txt allows: get() checked the address
-        it was given, and this checks where the site sends it."""
+        it was given, and this checks where the site sends it.
+
+        A site whose robots.txt is not read yet has it read here straight from the client, outside the per-host
+        queue: the request being redirected holds a place in that queue, and an http address redirected to https is
+        the same host. Read through get(), two such requests held both places of a shop's queue and each waited for
+        a third (run 211, Dec 15, 2026: the build hung until its time ran out)."""
         url = str(request.url)
-        if not url.endswith("/robots.txt") and not await self.allowed(url):
+        if url.endswith("/robots.txt"):
+            return
+        parts = urlsplit(url)
+        origin = f"{parts.scheme}://{parts.netloc}"
+        if origin not in self._robots:
+            parser: Optional[urllib.robotparser.RobotFileParser] = None
+            try:
+                r = await self._http().get(origin + "/robots.txt", timeout=httpx.Timeout(15.0, connect=10.0))
+                if r.status_code == 200:
+                    parser = urllib.robotparser.RobotFileParser()
+                    parser.parse(r.text.splitlines())
+            except (httpx.HTTPError, OSError):
+                parser = None                       # unreadable: no restrictions (RFC 9309), as in allowed()
+            self._robots.setdefault(origin, parser)
+        parser = self._robots[origin]
+        if parser is not None and not parser.can_fetch("Slomp", url):
             raise Disallowed(url, "redirected to a page robots.txt disallows")
 
     def _host(self, host: str) -> _Host:

@@ -147,3 +147,34 @@ def test_robots_txt_is_checked_for_a_feed_and_for_where_a_redirect_goes(tmp_path
         "redirected to a page robots.txt disallows"
     assert not any("newsearch" in u for u in asked)                 # neither feed was fetched
     assert asyncio.run(get("https://slick.example/deals/restaurant/")) == 200
+
+
+def test_a_redirect_to_a_site_whose_robots_txt_is_unread_does_not_wait_on_itself(tmp_path):
+    # Run 211 (Dec 15, 2026) hung for 2.5 hours reading shops' own sites: two requests to a shop's http:// address held
+    # the host's two places in the queue, both were redirected to https://, and each redirect's robots.txt read waited
+    # for a place in that same queue (http and https are one host).
+    import httpx
+    from slomp.config import Settings
+    from slomp.db import Store
+    from slomp.http import Disallowed, PoliteClient
+
+    def answer(request):
+        if request.url.path == "/robots.txt":      # the https site keeps /private out; the http one says nothing
+            return httpx.Response(200, text="User-agent: *\nDisallow: /private\n" if request.url.scheme == "https" else "")
+        if request.url.scheme == "http":
+            return httpx.Response(301, headers={"location": str(request.url.copy_with(scheme="https"))})
+        return httpx.Response(200, json={"products": []})
+
+    client = PoliteClient(Store(tmp_path / "c.db"), Settings(cache_dir=tmp_path, assistant=False))
+    client._client = httpx.AsyncClient(transport=httpx.MockTransport(answer), follow_redirects=True,
+                                       event_hooks={"request": [client._redirect_allowed]})
+
+    async def both():
+        got = await asyncio.wait_for(asyncio.gather(*(client.get(f"http://shop.example/{p}", ttl_s=60)
+                                                      for p in ("products.json", "collections.json"))), timeout=10)
+        try:
+            await asyncio.wait_for(client.get("http://shop.example/private", ttl_s=60), timeout=10)
+        except Disallowed as e:
+            return [r.status for r in got], e.reason
+        return [r.status for r in got], ""
+    assert asyncio.run(both()) == ([200, 200], "redirected to a page robots.txt disallows")
