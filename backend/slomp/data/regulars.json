@@ -3323,6 +3323,709 @@
     }
    ],
    "site": "https://romancucina.com/"
+  },
+  {
+   "id": "bar-toti-apero-hour",
+   "brand": "Bar Toti",
+   "offer": "Apéro hour every day, 5 to 6 pm: $5 off aperitivos and select signature cocktails, $2 off wine by the glass and snacks, half-price smashburgesas",
+   "days": [
+    "daily"
+   ],
+   "places": [
+    {
+     "name": "Bar Toti",
+     "address": "2113 Manor Rd, Austin, TX 78722",
+     "lat": 30.284152,
+     "lon": -97.719688
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "5-6 pm",
+   "summary": "$5 off cocktails",
+   "link": "https://www.bartoti.com/event/apero_hour/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.bartoti.com/event/apero_hour/",
+     "find": [
+      "Join us Monday through Sunday from 5-6 pm",
+      "$5 off aperitivos & select featured signature cocktails"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ema-austin-happy-hour",
+   "brand": "Ēma",
+   "offer": "Happy hour Monday to Friday, 4 to 6 pm: $5 craft beer, $9 wine and select mezze, $12 cocktails",
+   "days": [
+    "weekdays"
+   ],
+   "places": [
+    {
+     "name": "Ēma",
+     "address": "3120 Palm Way, Suite 170, Austin, TX 78758",
+     "lat": 30.402628,
+     "lon": -97.720885
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "4-6 pm",
+   "price": 5,
+   "summary": "from $5",
+   "link": "https://emarestaurants.com/austin/happenings/new-happy-hour",
+   "conditions": [
+    "dine-in at the main bar and the patio bar"
+   ],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://emarestaurants.com/austin/happenings/new-happy-hour",
+     "find": [
+      "Every Monday - Friday between 4:00 PM - 6:00 PM",
+      "$5 Craft Beer, $9 Sommelier Selected Wine Pours, $9 Select Mezze and $12 Hand-Crafted Cocktails"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "swifts-attic-happy-hour",
+   "brand": "Swift's Attic",
+   "offer": "Happy hour Monday to Friday, 4 to 5:30 pm: snacks and cocktails from $6",
+   "days": [
+    "weekdays"
+   ],
+   "places": [
+    {
+     "name": "Swift's Attic",
+     "address": "315 Congress Ave, Austin, TX 78701",
+     "lat": 30.265418,
+     "lon": -97.74373
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "4-5:30 pm",
+   "price": 6,
+   "summary": "from $6",
+   "link": "https://swiftsattic.com/happy-hour/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://swiftsattic.com/happy-hour/",
+     "find": [
+      "Happy Hour Monday - Friday | 4pm - 5:30pm",
+      "HAPPY HOUR COCKTAILS"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nomade-cocina-happy-hour",
+   "brand": "Nômadé Cocina",
+   "offer": "Happy hour: $5 margaritas, 4:30 to 6 pm Sunday, Tuesday, Wednesday and Thursday",
+   "days": [
+    "sun",
+    "tue",
+    "wed",
+    "thu"
+   ],
+   "places": [
+    {
+     "name": "Nômadé Cocina",
+     "address": "1506 S 1st St, Austin, TX 78704",
+     "lat": 30.249973,
+     "lon": -97.754999
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "4:30-6 pm",
+   "price": 5,
+   "link": "https://nomadecocina.com/happy-hour/",
+   "conditions": [
+    "specials apply to a limited selection and dates are subject to change"
+   ],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://nomadecocina.com/happy-hour/",
+     "find": [
+      "Happy Hour $5 margaritas, 4:30-6pm Sunday, Tuesday, Wednesday & Thursday"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nomade-cocina-tequila-tuesday",
+   "brand": "Nômadé Cocina",
+   "offer": "Tequila Tuesday: 50% off select tequila pours",
+   "days": [
+    "tue"
+   ],
+   "places": [
+    {
+     "name": "Nômadé Cocina",
+     "address": "1506 S 1st St, Austin, TX 78704",
+     "lat": 30.249973,
+     "lon": -97.754999
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "pct": 50,
+   "link": "https://nomadecocina.com/happy-hour/",
+   "conditions": [
+    "specials apply to a limited selection and dates are subject to change"
+   ],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://nomadecocina.com/happy-hour/",
+     "find": [
+      "Tequila Tuesday 50% off select tequila pours"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nomade-cocina-wine-wednesday",
+   "brand": "Nômadé Cocina",
+   "offer": "Wine Wednesday: 50% off select bottles of wine",
+   "days": [
+    "wed"
+   ],
+   "places": [
+    {
+     "name": "Nômadé Cocina",
+     "address": "1506 S 1st St, Austin, TX 78704",
+     "lat": 30.249973,
+     "lon": -97.754999
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "pct": 50,
+   "link": "https://nomadecocina.com/happy-hour/",
+   "conditions": [
+    "specials apply to a limited selection and dates are subject to change"
+   ],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://nomadecocina.com/happy-hour/",
+     "find": [
+      "Wine Wednesday 50% off select bottles"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "odd-duck-happy-hour",
+   "brand": "Odd Duck",
+   "offer": "Happy hour Sunday to Thursday, 4:30 to 5:30 pm: 25% off selected food, a $9 draft paloma, 25% off bottles of wine under $100 and $1 off beer",
+   "days": [
+    "sun",
+    "mon",
+    "tue",
+    "wed",
+    "thu"
+   ],
+   "places": [
+    {
+     "name": "Odd Duck",
+     "address": "1201 S Lamar Blvd, Austin, TX 78704",
+     "lat": 30.25417,
+     "lon": -97.762562
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "4:30-5:30 pm",
+   "pct": 25,
+   "link": "https://www.oddduckaustin.com/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.oddduckaustin.com/",
+     "find": [
+      "Happy Hour: 4:30-5:30 pm Sunday through Thursday",
+      "25% off of selected food items"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "scholz-garten-happy-appy",
+   "brand": "Scholz Garten",
+   "offer": "Happy Appy, Monday to Friday 3 to 5 pm: $5 select appetizers, $2 off draught cocktails and draught beer",
+   "days": [
+    "weekdays"
+   ],
+   "places": [
+    {
+     "name": "Scholz Garten",
+     "address": "1607 San Jacinto Blvd, Austin, TX 78701",
+     "lat": 30.27728,
+     "lon": -97.736652
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "3-5 pm",
+   "price": 5,
+   "summary": "$5 appetizers",
+   "link": "https://scholzgarten.com/menu/happyhour/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://scholzgarten.com/menu/happyhour/",
+     "find": [
+      "HAPPY APPY: MONDAY - FRIDAY 3PM-5PM $5 SELECT APPS, $2 OFF DRAUGHT COCKTAILS AND $2 OFF DRAUGHT BEER"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lulus-austin-happy-hour",
+   "brand": "Lulu's",
+   "offer": "Happy hour Tuesday to Friday, 4 to 7 pm, and a reverse happy hour Friday 10 pm to 2 am: $2 off specialty cocktails and $1 off beer",
+   "days": [
+    "tue",
+    "wed",
+    "thu",
+    "fri"
+   ],
+   "places": [
+    {
+     "name": "Lulu's",
+     "address": "10402 Manchaca Rd, Austin, TX 78748",
+     "lat": 30.166879,
+     "lon": -97.827068
+    }
+   ],
+   "kind": "bar",
+   "industries": [
+    "dining"
+   ],
+   "time": "4-7 pm",
+   "summary": "$2 off cocktails",
+   "link": "https://www.lulusaustin.com/happy-hour",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.lulusaustin.com/happy-hour",
+     "find": [
+      "Happiest of Hours Tuesday- Friday: 4pm - 7pm",
+      "$2 off Specialty Cocktails and $1 off Beers"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "jeffreys-monday-lounge",
+   "brand": "Jeffrey's",
+   "offer": "Happy hour all night on Mondays in the lounge: 25% off bar food and wine by the glass",
+   "days": [
+    "mon"
+   ],
+   "places": [
+    {
+     "name": "Jeffrey's",
+     "address": "1204 W Lynn St, Austin, TX 78703",
+     "lat": 30.280319,
+     "lon": -97.759136
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "pct": 25,
+   "link": "https://jeffreysofaustin.com/",
+   "conditions": [
+    "in the lounge"
+   ],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://jeffreysofaustin.com/",
+     "find": [
+      "Happy Hour all night on Mondays in the Lounge",
+      "25% off bar food & wines by the glass"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "jeffreys-sunday-wine",
+   "brand": "Jeffrey's",
+   "offer": "50% off bottles of wine all night on Sundays",
+   "days": [
+    "sun"
+   ],
+   "places": [
+    {
+     "name": "Jeffrey's",
+     "address": "1204 W Lynn St, Austin, TX 78703",
+     "lat": 30.280319,
+     "lon": -97.759136
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "pct": 50,
+   "link": "https://jeffreysofaustin.com/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://jeffreysofaustin.com/",
+     "find": [
+      "all night on Sundays 50% off bottles of wine"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "junes-all-day-happy-hour",
+   "brand": "June's All Day",
+   "offer": "Happy hour Monday to Friday, 3 to 5 pm: 25% off all bottles of wine",
+   "days": [
+    "weekdays"
+   ],
+   "places": [
+    {
+     "name": "June's All Day",
+     "address": "1722 S Congress Ave, Austin, TX 78704",
+     "lat": 30.246802,
+     "lon": -97.750776
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "3-5 pm",
+   "pct": 25,
+   "link": "https://junesallday.com/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://junesallday.com/",
+     "find": [
+      "Happy Hour Mon-Fri, 3pm-5pm 25% Off All Wine Bottles"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "junes-all-day-sparkling-monday",
+   "brand": "June's All Day",
+   "offer": "50% off sparkling wine on Mondays, 5 pm to close",
+   "days": [
+    "mon"
+   ],
+   "places": [
+    {
+     "name": "June's All Day",
+     "address": "1722 S Congress Ave, Austin, TX 78704",
+     "lat": 30.246802,
+     "lon": -97.750776
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "5 pm - close",
+   "pct": 50,
+   "link": "https://junesallday.com/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://junesallday.com/",
+     "find": [
+      "Mondays, 5pm-Close 50% Off Sparkling Wine"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "joanns-happy-hour",
+   "brand": "Joann's Fine Foods",
+   "offer": "Happy hour Sunday to Thursday, 3 to 6 pm: $5 Tommy's margaritas and half-price appetizers",
+   "days": [
+    "sun",
+    "mon",
+    "tue",
+    "wed",
+    "thu"
+   ],
+   "places": [
+    {
+     "name": "Joann's Fine Foods",
+     "address": "1224 S Congress Ave, Austin, TX 78704",
+     "lat": 30.251897,
+     "lon": -97.748878
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "3-6 pm",
+   "price": 5,
+   "link": "https://www.joannsaustin.com/hours-info",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.joannsaustin.com/hours-info",
+     "find": [
+      "Happy Hour Sun - Thurs: 3pm - 6pm $5 Tommy Margaritas, 1/2 priced appetizers"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "joanns-monday-tacos",
+   "brand": "Joann's Fine Foods",
+   "offer": "All-night happy hour on Mondays, with $5 crispy beef tacos",
+   "days": [
+    "mon"
+   ],
+   "places": [
+    {
+     "name": "Joann's Fine Foods",
+     "address": "1224 S Congress Ave, Austin, TX 78704",
+     "lat": 30.251897,
+     "lon": -97.748878
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "price": 5,
+   "link": "https://www.joannsaustin.com/hours-info",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.joannsaustin.com/hours-info",
+     "find": [
+      "Monday: All Night Happy Hour $5 Crispy Beef Tacos"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gueros-happy-hour-monday",
+   "brand": "Güero's Taco Bar",
+   "offer": "Happy hour all day Monday: the $5-and-under menu, with $5 casa margaritas and queso, $2 street tacos and $1.25 tamales",
+   "days": [
+    "mon"
+   ],
+   "places": [
+    {
+     "name": "Güero's Taco Bar",
+     "address": "1412 S Congress Ave, Austin, TX 78704",
+     "lat": 30.249689,
+     "lon": -97.749713
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "price": 1.25,
+   "summary": "$5 and under",
+   "link": "https://gueros.com/menu-bar-appetizers-2/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://gueros.com/menu-bar-appetizers-2/",
+     "find": [
+      "All Day Monday Tuesday- Friday from 3-6 pm HAPPY HOUR",
+      "Street Tacos ~ $2 each"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gueros-happy-hour",
+   "brand": "Güero's Taco Bar",
+   "offer": "Happy hour Tuesday to Friday, 3 to 6 pm: the $5-and-under menu, with $5 casa margaritas and queso, $2 street tacos and $1.25 tamales",
+   "days": [
+    "tue",
+    "wed",
+    "thu",
+    "fri"
+   ],
+   "places": [
+    {
+     "name": "Güero's Taco Bar",
+     "address": "1412 S Congress Ave, Austin, TX 78704",
+     "lat": 30.249689,
+     "lon": -97.749713
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "3-6 pm",
+   "price": 1.25,
+   "summary": "$5 and under",
+   "link": "https://gueros.com/menu-bar-appetizers-2/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://gueros.com/menu-bar-appetizers-2/",
+     "find": [
+      "All Day Monday Tuesday- Friday from 3-6 pm HAPPY HOUR",
+      "Street Tacos ~ $2 each"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "parkside-happy-hour",
+   "brand": "Parkside",
+   "offer": "Happy hour Sunday to Friday, 5 to 6 pm: half off specialty cocktails, beer, wine by the glass and select menu items",
+   "days": [
+    "sun",
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri"
+   ],
+   "places": [
+    {
+     "name": "Parkside",
+     "address": "301 E 6th St, Austin, TX 78701",
+     "lat": 30.267322,
+     "lon": -97.740335
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "5-6 pm",
+   "pct": 50,
+   "link": "https://www.parkside-austin.com/faq",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.parkside-austin.com/faq",
+     "find": [
+      "Our happy hour is Sunday - Friday, from 5pm to 6pm, and includes 1/2 off all specialty cocktails, beer, wine by the glass, and select menu items"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "parkside-oysters-bubbles-wednesday",
+   "brand": "Parkside",
+   "offer": "Oysters + Bubbles Night: half off East Coast oysters and all sparkling wine, all day Wednesday",
+   "days": [
+    "wed"
+   ],
+   "places": [
+    {
+     "name": "Parkside",
+     "address": "301 E 6th St, Austin, TX 78701",
+     "lat": 30.267322,
+     "lon": -97.740335
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "pct": 50,
+   "link": "https://www.parkside-austin.com/faq",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.parkside-austin.com/faq",
+     "find": [
+      "ALL - Day happy hour on Wednesdays for our Oysters + Bubbles Night",
+      "east coast oysters and all sparkling wine (bottles or glass) for 1/2 off"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lucky-robot-happy-hour",
+   "brand": "Lucky Robot",
+   "offer": "Happy hour Monday to Friday, 4:30 to 6 pm: nigiri, maki and hot tastings from $6",
+   "days": [
+    "weekdays"
+   ],
+   "places": [
+    {
+     "name": "Lucky Robot",
+     "address": "1303 S Congress Ave, Austin, TX 78704",
+     "lat": 30.251023,
+     "lon": -97.749069
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "4:30-6 pm",
+   "price": 6,
+   "summary": "from $6",
+   "link": "https://luckyrobotatx.com/happy-hour",
+   "conditions": [
+    "may be unavailable on holidays"
+   ],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://luckyrobotatx.com/happy-hour",
+     "find": [
+      "Happy Hour Menu Monday-Friday 4:30-6",
+      "Happy hour may be unavailable on holidays"
+     ]
+    }
+   ]
   }
  ]
 }

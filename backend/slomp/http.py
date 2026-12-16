@@ -32,7 +32,7 @@ AI_AGENTS = ("anthropic-ai", "ClaudeBot", "Claude-Web", "Claude-User", "Claude-S
 # Pages that are a challenge or a block, not content. Checked only on HTML, and only near the top of the page.
 _WALL = re.compile(r"captcha-delivery|px-captcha|perimeterx|robot or human|verify you are human|cf-chl-|"
                    r"challenge-platform|<title>just a moment|<title>access denied|unusual traffic|"
-                   r"api-services-support@amazon\.com|/errors/validateCaptcha", re.I)
+                   r"api-services-support@amazon\.com|/errors/validateCaptcha|request is being verified", re.I)
 
 
 class FetchError(Exception):

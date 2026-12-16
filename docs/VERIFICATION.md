@@ -2174,6 +2174,7 @@ businesses, gift cards and weekly ads aside, are the same offer.
 - *Austin's own happy hours and weekly specials*: about 40 at independent places from 2026 local roundups (Fish Shop,
   Güero's, Lenoir, Odd Duck, Bar Toti's). Slomp's regular deals are chains and places added by hand; a reader for
   maintained local roundups is what DESIGN-regular-deals.md 8 calls for, and none of those sites could be read here.
+  Twenty at 13 places were added from their own websites on Dec 16 (below).
 - *AMC's and Regal's Tuesday discounts* are in the registry but not shown: their pages answer bot checks and the
   dated articles standing in for them aged out. Alamo Drafthouse's $7 Tuesdays in Austin and the LBJ Library's
   half-price Tuesdays are not in it.
@@ -2204,3 +2205,54 @@ robots.txt through the same queue, and http and https are one host: two such req
 waited for a third. A unit test reproduces it (two requests redirected from http to https time out), and passes now
 that a redirect's robots.txt is read straight from the client, outside the queue. 349 unit tests pass.
 
+## Austin's own happy hours (Dec 16): from each place's own website
+
+The owner asked for Austin's local happy hours on Slomp. The search by hand of Dec 14 had found about 40 at
+independent places in local roundups; a search found the own website of 37 of them, and the environment's network
+gained each site and the Census geocoder. The registry's rule holds (DESIGN-regular-deals.md 4.3): a place goes in
+only when its own page states the offer with its days, and the entry's phrases are copied word for word from that
+page, so every build reads them again and a place that drops its happy hour drops out. The roundups only pointed the
+way; where one and the place's own page disagreed, the page won (June's All Day: 3-5 pm, not 4-6).
+
+**Added: 20 entries at 13 places**, each confirmed by `slomp regulars` on Dec 16:
+
+| Place | Days and hours | Offer |
+|---|---|---|
+| Bar Toti | every day, 5-6 pm | $5 off aperitivos and signature cocktails |
+| Ēma (Domain Northside) | weekdays, 4-6 pm | $5 craft beer, $9 wine and mezze, at the bars |
+| Swift's Attic | weekdays, 4-5:30 pm | snacks and cocktails from $6 |
+| Nômadé Cocina | Sun, Tue-Thu, 4:30-6 pm; Tue; Wed | $5 margaritas; half-price tequila; half-price wine bottles |
+| Odd Duck | Sun-Thu, 4:30-5:30 pm | 25% off selected food and wine bottles |
+| Scholz Garten | weekdays, 3-5 pm | $5 appetizers |
+| Lulu's | Tue-Fri, 4-7 pm | $2 off specialty cocktails |
+| Jeffrey's | Mon all night; Sun | 25% off in the lounge; half-price wine bottles |
+| June's All Day | weekdays, 3-5 pm; Mon from 5 pm | 25% off wine bottles; half-price sparkling wine |
+| Joann's Fine Foods | Sun-Thu, 3-6 pm; Mon all night | $5 margaritas; $5 tacos |
+| Güero's Taco Bar | Mon all day; Tue-Fri, 3-6 pm | the $5-and-under menu |
+| Parkside | Sun-Fri, 5-6 pm; Wed | half off drinks and select food; half-price oysters and sparkling wine |
+| Lucky Robot | weekdays, 4:30-6 pm | nigiri, maki and hot tastings from $6 |
+
+The Census geocoder doesn't know 1201 S Lamar Blvd, so Odd Duck's pin uses the coordinates of 1203, next door.
+Already in the registry: Uchi, Sour Duck Market, Kerbey Lane, Chuy's, Hopdoddy and Torchy's Hooky Hour.
+
+**Left out: 24 places, with why.**
+
+- *The own site gives no days, hours or prices for it* (9): Jupiter Supper Club (its pages disagree on the hours),
+  Zilker Brewing, Drink at Fareground, High Road DelicaTexan, Fish Shop, Las Palomas, The Roosevelt Room, Vic & Al's,
+  Suerte.
+- *No happy hour on the own site* (9): Oria, Rosie's Wine Bar, B.D. Riley's, Lenoir, Kinda Tropical, Fonda San
+  Miguel, LeRoy and Lewis, De Nada Cantina. Bar Hacienda moved and its new site has none.
+- *Only in a PDF menu* (1): Este.
+- *Bot checks* (2): Caroline, and La Condesa (below).
+- *Not reachable from here* (2): South Austin Beer Garden and Ski Shores Café refused the connection.
+- *Closed* (1): Side Eye Pie's South Congress trailer.
+
+**La Condesa's page served a screen the bot-check detector didn't know.** Its reservations page, which roundups cite
+for weekday half-price drinks at the bar, answered Slomp with HTTP 200 and "One moment, please... Please wait while
+your request is being verified". The detector looked for other challenge wording, so the confirmer read the screen
+as the page and reported the deal gone. The detector now knows this screen (a unit test fails without the change):
+such a read counts as a bot check, which the confirmer treats as unread rather than as a page that dropped the deal.
+La Condesa is left out, since Slomp doesn't get past bot checks.
+
+The environment's network gained the 37 sites, with and without "www", and geocoding.geo.census.gov. The build on
+GitHub's servers needs none of that. 350 unit tests pass, one of them new.

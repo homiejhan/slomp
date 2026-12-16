@@ -172,7 +172,7 @@ Five research passes (cinemas and entertainment, quick-service chains, sit-down 
 metros, retail discount days) returned 207 candidate deals with their sources. Slomp's reader then re-read every
 cited page. The registry was seeded with the 76 whose evidence it could read and match word for word. The two
 verification runs (section 5) then took two out, under the rule in 2.2, and added 33 that two independent lists of
-deals had and Slomp lacked. It now holds 107, on 69 pages of 62 sites:
+deals had and Slomp lacked. It then held 107, on 69 pages of 62 sites:
 
 | Kind | Entries | Examples |
 |---|---|---|
@@ -180,6 +180,10 @@ deals had and Slomp lacked. It now holds 107, on 69 pages of 62 sites:
 | Retail discount days | 8 | Goodwill Central Texas (four weekday sales), Walgreens Seniors Day, Ross 55+ Tuesdays, Savers Senior Tuesday, Rack Room Shoes' military Tuesday |
 | Restaurant chains and groups | 41 | Schlotzsky's, BJ's daily specials, Pluckers, Perry's, Kerbey Lane, Luby's, Torchy's Hooky Hour, Taco Cabana, Hopdoddy, la Madeleine, Texas Roadhouse's Early Dine |
 | Local places | 32 | Hank's, Quality Seafood and Sour Duck Market (Austin), Bryan Street Tavern and Maroma (Dallas), seven Houston steak nights, Uchi's happy hour in all three cities, six Dallas-Fort Worth kids-eat-free days |
+
+Later manual searches brought it to 108. Austin's own happy hours (Dec 16, VERIFICATION.md) brought it to 128, on 83
+pages of 76 sites: twenty happy hours and weekly specials at 13 Austin restaurants and bars, each confirmed on the
+place's own website, among them Odd Duck, Güero's, Parkside, Bar Toti, Joann's and Scholz Garten.
 
 Left out, as the rules require: deals whose only evidence was older than 180 days (Kohl's 60+ Wednesdays, Studio
 Movie Grill $5 Tuesdays), pages behind bot checks with no dated article to stand in (Alamo Drafthouse, Santikos,
@@ -499,7 +503,10 @@ error or a test bug, fixed with a regression test, and re-run. Results go to `do
 - **Per-branch pages** for cinemas, which often list their own discount day.
 - **More roundups**, especially maintained local ones, as a third independent list.
 - **Local coverage.** The first run's independent list had 9 well-known local deals Slomp lacked; local places are
-  where recall is weakest, and each one is added by hand today.
+  where recall is weakest, and each one is added by hand today. Austin's own happy hours were added on Dec 16 (20
+  at 13 places, from about 40 that local roundups list). Dallas and Houston, the other metros the research
+  covered, have had no such pass. Each place's own page is read again every build, so a place that drops its happy
+  hour drops out by itself.
 - **A registry kept up without an AI assistant** would be free to use the pages ruled out in 2.2.
 - **A form on the web page** for adding your own entries, and sharing them between users.
 - **History**: once `regular_checks` has months of data, "confirmed every week since June" becomes a real signal.
