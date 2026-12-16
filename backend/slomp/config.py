@@ -18,8 +18,8 @@ DAY = 24 * HOUR
 # Requests per second per host. Sources, not compute, are the bottleneck, so these are the system's real limits.
 RATE_LIMITS: dict[str, float] = {
     "backflipp.wishabi.com": 4.0,
-    "overpass-api.de": 0.5,
-    "overpass.kumi.systems": 0.5,
+    "ovp.dresel.systems": 0.5,
+    "overpass.private.coffee": 0.5,
     "www.dealnews.com": 0.5,           # its robots.txt asks for "Crawl-delay: 2"
     "slickdeals.net": 1.0,
     "www.amazon.com": 0.5,
@@ -29,7 +29,7 @@ RATE_LIMITS: dict[str, float] = {
 }
 DEFAULT_RATE = 1.0
 # Simultaneous requests per host.
-CONCURRENCY: dict[str, int] = {"backflipp.wishabi.com": 4, "overpass-api.de": 1, "overpass.kumi.systems": 1,
+CONCURRENCY: dict[str, int] = {"backflipp.wishabi.com": 4, "ovp.dresel.systems": 1, "overpass.private.coffee": 1,
                                "upload.wikimedia.org": 1}
 DEFAULT_CONCURRENCY = 2
 

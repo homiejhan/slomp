@@ -300,7 +300,7 @@ def test_the_map_query_names_slomp_and_tries_the_next_server(tmp_path):
     # neither answers: the log says what each said
     net2 = _Net(tmp_path / "b", {first: 406, mirror: 504})
     sites, err = asyncio.run(ShopSites(net2.client).directory())
-    assert sites == {} and err == "overpass-api.de: HTTP 406; overpass.kumi.systems: HTTP 504"
+    assert sites == {} and err == "ovp.dresel.systems: HTTP 406; overpass.private.coffee: HTTP 504"
 
 
 def test_a_shop_tagged_with_another_business_site_is_not_read_as_its_own():

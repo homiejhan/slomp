@@ -2256,3 +2256,22 @@ La Condesa is left out, since Slomp doesn't get past bot checks.
 
 The environment's network gained the 37 sites, with and without "www", and geocoding.geo.census.gov. The build on
 GitHub's servers needs none of that. 350 unit tests pass, one of them new.
+
+### The shops' own sites lost their map (run 212, Dec 16)
+
+Run 212, the first build with the redirect fix, finished in 20 minutes, and read none of the shops' own sites: "the
+map of shops could not be read (overpass-api.de: disallowed by robots.txt; overpass.kumi.systems: its answer could not
+be read)". Run 210 had read 2,425 deals from 261 of them. overpass-api.de's robots.txt says `Disallow: /api/`, which
+Slomp obeys on every request since Dec 14, and its usage policy discourages apps that only read the map. The mirror,
+now Private.coffee's, answers every query with "No such file or directory /opt/osm/db//osm3s_osm_base": its database
+is missing. VK's server, also on the OpenStreetMap wiki's list, disallows everything in robots.txt but its own pages,
+and Geofabrik's disallows downloads of its extracts.
+
+The map now comes from ovp.dresel.systems' North America server, listed on the wiki as free and without a key, four
+queries at a time per address: its robots.txt allows everything, and its data was a day old. Slomp's query for every
+Texas shop with a website took two minutes there and gave 2,381 sites, against 2,372 from overpass-api.de on Dec 14.
+Private.coffee's stays second, for when it is back. The map is kept a week, so one query a week reaches the server.
+
+The environment's network gained overpass.private.coffee, wiki.openstreetmap.org, maps.vk.com and ovp.dresel.systems
+to check them. The owner asked on Dec 16 for pull requests to be merged without asking once the tests pass; the rule
+is in `CLAUDE.md`.
