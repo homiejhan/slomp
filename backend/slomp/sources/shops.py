@@ -41,8 +41,12 @@ from ..reference import fold, merchants, norm
 from ..stores_online import registry
 from ..terms import clean
 
-OVERPASS = ("https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter")
-# The Overpass servers turn away a client whose User-Agent doesn't name its application: overpass-api.de answered a
+# The public Overpass servers that let an application like Slomp query them. overpass-api.de does not: its robots.txt
+# disallows /api/, and its usage policy discourages apps that only read the map (run 212, Dec 16, 2026).
+# ovp.dresel.systems serves Geofabrik's North America extract, free and without a key, four queries at a time per
+# address; Private.coffee's (formerly overpass.kumi.systems) is free for any project.
+OVERPASS = ("https://ovp.dresel.systems/api-na/interpreter", "https://overpass.private.coffee/api/interpreter")
+# Overpass servers turn away a client whose User-Agent doesn't name its application: overpass-api.de answered a
 # browser-like one with HTTP 406 (run 125, Nov 9, 2026), and its operator's terms ask for the application's name.
 OVERPASS_HEADERS = {"User-Agent": "Slomp/1.0 (deals near Texas cities; +https://github.com/homiejhan/slomp)",
                     "Accept": "application/json, */*"}

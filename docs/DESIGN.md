@@ -595,7 +595,10 @@ on the map and read one by one (`sources/shops.py`):
    tags a website, of a kind that sells goods (OpenStreetMap's `shop` values, each mapped to Slomp's industries:
    `bicycle` → Sports, `furniture` → Home; services such as hairdressers are left out). Shops sharing a website are
    one site with several locations. The chains whose deals come from Flipp, and the online stores in the registry,
-   are read there instead. A shop that opens, or gets mapped, appears by itself.
+   are read there instead. A shop that opens, or gets mapped, appears by itself. The query goes to
+   ovp.dresel.systems' North America server, else Private.coffee's: public Overpass servers that let applications
+   query them. overpass-api.de's robots.txt disallows its API, and its usage policy discourages apps that only read
+   the map.
 2. **Its own website.** The home page says which platform the site runs on. Shopify sites publish every product with
    its price and its "compare at" price (`/products.json`, basis `list`), WooCommerce sites the price and the regular
    price (the Store API, basis `store_regular`). A product on sale by 10% or more is a deal, filed by its words, then
