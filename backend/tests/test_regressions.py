@@ -312,6 +312,28 @@ def test_a_site_whose_certificate_cannot_be_verified_is_a_failed_read_not_a_cras
     assert "certificate" in err.value.reason and Broken.calls == 1          # no retries: a retry can't fix a certificate
 
 
+def test_a_please_wait_verification_screen_is_a_bot_check(tmp_path):
+    # Austin happy hours, Dec 16: a restaurant's site answered 200 with "One moment, please... Please wait while your
+    # request is being verified", and the confirmer took the screen for the page and said the deal was gone
+    import asyncio
+    import httpx
+    from slomp.config import Settings
+    from slomp.db import Store
+    from slomp.http import Blocked, PoliteClient
+
+    screen = (b"<!DOCTYPE html><html><head><title>One moment, please...</title></head><body><div id='text'>"
+              b"Please wait while your request is being verified...</div></body></html>")
+
+    def answer(request):
+        if request.url.path == "/robots.txt":
+            return httpx.Response(200, text="User-agent: *\nDisallow:\n")
+        return httpx.Response(200, content=screen, headers={"content-type": "text/html"})
+
+    client = PoliteClient(Store(tmp_path / "slomp.db"), Settings(cache_dir=tmp_path, assistant=False))
+    client._client = httpx.AsyncClient(transport=httpx.MockTransport(answer))
+    with pytest.raises(Blocked):
+        asyncio.run(client.get("https://restaurant.test/happy-hour", ttl_s=60, html=True))
+
 
 def test_robots_rules_addressed_to_ai_assistants_are_seen(tmp_path):
     # regular deals, run 1: three sites let ordinary readers in but tell Anthropic's agents, by name, to keep out
