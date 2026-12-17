@@ -2288,3 +2288,62 @@ A robots.txt read now carries a mark that its redirects keep (httpx carries a re
 redirect check lets marked requests through: RFC 9309 has a robots.txt's redirects followed. A unit test of a shop
 whose robots.txt redirects to its home page hit the same RecursionError before the change and reads robots.txt once
 after it. 351 unit tests pass.
+
+## Dallas's and Houston's own happy hours (Dec 17): from each place's own website
+
+The owner asked for Dallas's and Houston's local happy hours, as Austin's were added the day before. Two searches of
+2026 local roundups (D Magazine, Dallas Observer, CultureMap, The Infatuation, PaperCity; Houstonia, Houston
+Chronicle, Houston Public Media, CultureMap) listed 38 Dallas-area and 40 Houston places, and a third found the
+websites the first two lacked. Two were left out before reading: Wooster's Garden closed in February, and Grand Prize
+Bar has no site of its own. That left 76 own sites, and the environment's network gained them all. The rule is
+Austin's (DESIGN-regular-deals.md 4.3): an entry goes in only when the place's own page states the offer with its
+days, in phrases copied word for word, so every build reads it again.
+
+**Added: 27 entries at 19 places**, each confirmed by Slomp's evidence check on Dec 17:
+
+| Place | Days and hours | Offer |
+|---|---|---|
+| Harwood Arms (Harwood) | Mon-Thu 4-7 pm; Fri 11 am-7 pm | $7 bar bites |
+| D.L. Mack's (West Village) | every day, 4-6 pm, bar and patio | $10 martinis and wine by the glass |
+| The Libertine Bar (Lower Greenville) | Tue-Fri, 4-7 pm | $5 frozen margaritas, $6 cocktails, half-price house wine bottles |
+| Hillside Tavern (Lakewood) | Wednesdays | every wine bottle a third off |
+| Hudson House (Lakewood) | weekdays, 3-6 pm, bar | half-price martinis and wine by the glass, $3 oysters, $10 cheeseburgers |
+| Oddfellows (Bishop Arts) | weekdays, 3-6 pm | $7 cocktails and appetizers |
+| AM/FM (Design District) | Mondays all day; Tue-Fri 2-6:30 pm | $3 tacos, $6 smash burgers |
+| Bit of Grub (Far North Dallas) | weekdays, 2:30-6:30 pm | a special each day, from $2 margaritas |
+| The Reserve at The Highland | every day 4-7 pm; Mon; Tue; Wed | $4 off cocktails; half-price wine bottles; half-price steaks; half-price bubbly and rosé |
+| The Mucky Duck Bar (Addison) | Mondays; Tuesdays | $8 burger meal; $3 tacos |
+| Radici (Farmers Branch) | Tue-Fri, 5-6 pm | three courses for $30 |
+| Ramen Tatsu-ya (3 Houston, 6 Austin restaurants) | weekdays, 3-5 pm | $5 munchies, $4 drinks |
+| The Branch (Museum District) | Thu-Sun, 4-6 pm | $7 menu |
+| Bori (Spring Branch, Montrose) | weekdays, 11 am-1:30 pm and 5-6 pm | $1-3 off dishes |
+| Latuli (Memorial) | every day, 3-6 pm, bar | $2 oysters, $4 sliders, $10 pizza |
+| Brennan's of Houston | weekdays, 2-6 pm | $8 cocktails |
+| Feges BBQ (Spring Branch) | Tue-Sat 3-6 pm food, 3-7 pm drinks; Sunday drinks all day | $10 sandwiches; $5 frozen margaritas, half-price wine |
+| Fielding's Wood Grill (The Woodlands) | every day, 3-6 pm | half-price craft cocktails |
+| Yuma (Washington Ave) | Wednesdays from 4 pm | $25 steak night plate |
+
+Ramen Tatsu-ya's happy-hour page is the brand's, without a location named, so the entry has every Texas restaurant its
+own locations page lists. The Census geocoder matched 600 W Sam Houston Pkwy N to the south side of the beltway and
+found no match for 19129 Preston Rd or 12990 Bee St, so those three pins use OpenStreetMap's buildings at the same
+addresses. Bori's dish prices sit too far from its happy-hour heading for one passage, so its entry quotes the
+nearest one, Korean dumplings at $11 instead of $13.
+
+**Left out: 57 places, with why.**
+
+- *The own site gives no days or no offer for it* (43). Dallas: Thomas Avenue Beverage Co., Bowen House and
+  Parliament (prices without days), Las Palmas, Mercat Bistro, Columbian Country Club, HG Sply, Double D's, Frenchie
+  and Cork & Pig (hours without an offer), Clifton Club and Claremont (menus whose prices are not marked as happy
+  hour's), The Old Monk, Fortune House, Meridian, Double Wide, The Saint, Stock & Barrel, Casa Brasa, Thai Orchid,
+  Even Coast, Cafe Gecko, Easy Slider. Houston: Little Bird, Concrete Rose, '93 Til, Hotel Saint Augustine's
+  L'Apéro Lounge, Exilio, Haii Keii, Aroma, Better Luck Tomorrow, Bludorn, Winnie's, Tiny Champions, Navy Blue,
+  Hamsa, Anvil, Eight Row Flint, State of Grace, Cafe Leonelli, the Original Ninfa's, Spice, Remi.
+- *Only in a PDF* (1): Nuri Steakhouse.
+- *Bot checks* (7): Chet's and Frankie's Downtown; Kira, Kirkwood, Atlantic Ocean, Mack Allen's, Hugo's.
+- *Not readable from here* (5): DeEva Kitchen & Bar's certificate did not verify; Nobie's and Hungry's dropped the
+  connection; By the Wayside and Eastbound redirect to addresses this environment's network doesn't allow.
+- *A chain based outside Texas* (1): Marmo (Atlas Restaurant Group, also in Annapolis).
+
+The environment's allowed hosts are capped at their current number (about 150): additions beyond it were refused
+until the Austin sites left out on Dec 16, four map and wiki hosts no longer used, and the unused www or bare twin of
+six confirmed Austin sites were removed. 351 unit tests pass.
