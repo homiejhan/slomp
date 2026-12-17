@@ -183,7 +183,10 @@ deals had and Slomp lacked. It then held 107, on 69 pages of 62 sites:
 
 Later manual searches brought it to 108. Austin's own happy hours (Dec 16, VERIFICATION.md) brought it to 128, on 83
 pages of 76 sites: twenty happy hours and weekly specials at 13 Austin restaurants and bars, each confirmed on the
-place's own website, among them Odd Duck, Güero's, Parkside, Bar Toti, Joann's and Scholz Garten.
+place's own website, among them Odd Duck, Güero's, Parkside, Bar Toti, Joann's and Scholz Garten. Dallas's and
+Houston's (Dec 17) brought it to 155, on 102 pages of 95 sites: 27 entries at 19 places, among them Harwood Arms,
+Hudson House, The Libertine, Oddfellows and The Reserve at The Highland in Dallas, Brennan's, Latuli, Feges BBQ and
+Ramen Tatsu-ya (all nine of its Austin and Houston restaurants) in Houston.
 
 Left out, as the rules require: deals whose only evidence was older than 180 days (Kohl's 60+ Wednesdays, Studio
 Movie Grill $5 Tuesdays), pages behind bot checks with no dated article to stand in (Alamo Drafthouse, Santikos,
@@ -504,9 +507,10 @@ error or a test bug, fixed with a regression test, and re-run. Results go to `do
 - **More roundups**, especially maintained local ones, as a third independent list.
 - **Local coverage.** The first run's independent list had 9 well-known local deals Slomp lacked; local places are
   where recall is weakest, and each one is added by hand today. Austin's own happy hours were added on Dec 16 (20
-  at 13 places, from about 40 that local roundups list). Dallas and Houston, the other metros the research
-  covered, have had no such pass. Each place's own page is read again every build, so a place that drops its happy
-  hour drops out by itself.
+  at 13 places, from about 40 that local roundups list), Dallas's and Houston's on Dec 17 (27 at 19 places, from
+  76 with a website). Most places listed in roundups give no days or prices on their own sites, or answer with a
+  bot check, so about one in four can be added. Each place's own page is read again every build, so a place that
+  drops its happy hour drops out by itself.
 - **A registry kept up without an AI assistant** would be free to use the pages ruled out in 2.2.
 - **A form on the web page** for adding your own entries, and sharing them between users.
 - **History**: once `regular_checks` has months of data, "confirmed every week since June" becomes a real signal.

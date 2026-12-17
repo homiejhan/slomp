@@ -4026,6 +4026,1030 @@
      ]
     }
    ]
+  },
+  {
+   "id": "harwood-arms-happy-hour",
+   "brand": "Harwood Arms",
+   "offer": "Happy hour Monday to Thursday, 4 to 7 pm: bar bites $7 each",
+   "days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu"
+   ],
+   "places": [
+    {
+     "name": "Harwood Arms",
+     "address": "2823 McKinnon St, Dallas, TX 75201",
+     "lat": 32.794852,
+     "lon": -96.808028
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "4-7 pm",
+   "price": 7,
+   "summary": "$7 bites",
+   "link": "https://www.harwoodarmsdallas.com/menu/happy-hour/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.harwoodarmsdallas.com/menu/happy-hour/",
+     "find": [
+      "Happy Hour Monday - Thursday: 4 PM- 7 PM Friday: 11 AM - 7 PM",
+      "Bites Each $7"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "harwood-arms-friday-happy-hour",
+   "brand": "Harwood Arms",
+   "offer": "Happy hour on Fridays, 11 am to 7 pm: bar bites $7 each",
+   "days": [
+    "fri"
+   ],
+   "places": [
+    {
+     "name": "Harwood Arms",
+     "address": "2823 McKinnon St, Dallas, TX 75201",
+     "lat": 32.794852,
+     "lon": -96.808028
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "11 am - 7 pm",
+   "price": 7,
+   "summary": "$7 bites",
+   "link": "https://www.harwoodarmsdallas.com/menu/happy-hour/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.harwoodarmsdallas.com/menu/happy-hour/",
+     "find": [
+      "Happy Hour Monday - Thursday: 4 PM- 7 PM Friday: 11 AM - 7 PM",
+      "Bites Each $7"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dl-macks-west-village-happy-hour",
+   "brand": "D.L. Mack's",
+   "offer": "Happy hour every day, 4 to 6 pm at the bar and patio: martinis and wine by the glass $10",
+   "days": [
+    "daily"
+   ],
+   "places": [
+    {
+     "name": "D.L. Mack's (West Village)",
+     "address": "3699 McKinney Ave, Suite 106, Dallas, TX 75204",
+     "lat": 32.808387,
+     "lon": -96.796396
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "4-6 pm",
+   "price": 10,
+   "link": "https://www.dlmacks.com/menu/west-village-drinks/",
+   "conditions": [
+    "bar and patio only"
+   ],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.dlmacks.com/menu/west-village-drinks/",
+     "find": [
+      "Happy Hour 4-6 PM Daily - Bar & Patio Only",
+      "Martinis & Wine by The Glass $ 10"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "libertine-bar-happy-hour",
+   "brand": "The Libertine Bar",
+   "offer": "Happy hour Tuesday to Friday, 4 to 7 pm: $5 frozen margaritas, $6 cocktails and half-price house wine bottles",
+   "days": [
+    "tue",
+    "wed",
+    "thu",
+    "fri"
+   ],
+   "places": [
+    {
+     "name": "The Libertine Bar",
+     "address": "2101 Greenville Ave, Dallas, TX 75206",
+     "lat": 32.81488,
+     "lon": -96.770256
+    }
+   ],
+   "kind": "bar",
+   "industries": [
+    "dining"
+   ],
+   "time": "4-7 pm",
+   "price": 5,
+   "summary": "from $5",
+   "link": "http://www.libertinebar.com/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "http://www.libertinebar.com/",
+     "find": [
+      "Happy Hour Sips (Tue-Fri)",
+      "House wine bottles 1/2 price",
+      "$ 5 Frozen Margarita",
+      "Cocktails $6 (Tue-Fri)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hillside-tavern-wine-wednesday",
+   "brand": "Hillside Tavern",
+   "offer": "Every bottle of wine a third off, open to close, every Wednesday",
+   "days": [
+    "wed"
+   ],
+   "places": [
+    {
+     "name": "Hillside Tavern",
+     "address": "6465 E Mockingbird Ln, Suite 386, Dallas, TX 75214",
+     "lat": 32.836625,
+     "lon": -96.750804
+    }
+   ],
+   "kind": "bar",
+   "industries": [
+    "dining"
+   ],
+   "pct": 33,
+   "summary": "1/3 off wine bottles",
+   "link": "https://dallashillsidetavern.com/dallas-hillside-tavern-happy-hours-specials",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://dallashillsidetavern.com/dallas-hillside-tavern-happy-hours-specials",
+     "find": [
+      "EVERY BOTTLE IS 1/3 OFF FROM OPEN TO CLOSE EVERY WEDNESDAY"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hudson-house-lakewood-happy-hour",
+   "brand": "Hudson House",
+   "offer": "Happy hour Monday to Friday, 3 to 6 pm at the bar: half-price martinis, Bellinis and wine by the glass, $3 East Coast oysters and $10 cheeseburgers",
+   "days": [
+    "weekdays"
+   ],
+   "places": [
+    {
+     "name": "Hudson House (Lakewood)",
+     "address": "4040 Abrams Rd, Dallas, TX 75214",
+     "lat": 32.834844,
+     "lon": -96.752867
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "3-6 pm",
+   "pct": 50,
+   "link": "https://www.hudsonhouse.com/location/lakewood/",
+   "conditions": [
+    "bar only"
+   ],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.hudsonhouse.com/location/lakewood/",
+     "find": [
+      "HAPPY HOUR Weekdays: 3 PM to 6 PM, Bar only",
+      "Half Price Martinis & Bellinis, Wine by the Glass",
+      "$3 East Coast Oysters, $10 Cheeseburgers"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "oddfellows-happy-hour",
+   "brand": "Oddfellows",
+   "offer": "Happy hour Monday to Friday, 3 to 6 pm: $7 cocktails and appetizers",
+   "days": [
+    "weekdays"
+   ],
+   "places": [
+    {
+     "name": "Oddfellows",
+     "address": "316 W 7th St, Dallas, TX 75208",
+     "lat": 32.748878,
+     "lon": -96.826834
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "3-6 pm",
+   "price": 7,
+   "summary": "$7 cocktails & apps",
+   "link": "https://www.oddfellowsdallas.com/menus",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.oddfellowsdallas.com/menus",
+     "find": [
+      "Happy Hour Monday - Friday 3 - 6 PM $7 Cocktails & Appetizers!"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "amfm-happy-hour-monday",
+   "brand": "AM/FM",
+   "offer": "Happy hour all day Monday: $3 tacos, $6 smash burgers and more",
+   "days": [
+    "mon"
+   ],
+   "places": [
+    {
+     "name": "AM/FM",
+     "address": "1950 Market Center Blvd, Dallas, TX 75207",
+     "lat": 32.797317,
+     "lon": -96.824586
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "price": 3,
+   "summary": "from $3",
+   "link": "https://amfmdallas.com/happy-hour/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://amfmdallas.com/happy-hour/",
+     "find": [
+      "Happy Hour Menu ALL DAY MONDAY WEEKDAYS",
+      "2:00PM - 6:30PM",
+      "DRIVE-THRU TACO 3",
+      "BACK STAGE BURGER 6"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "amfm-happy-hour",
+   "brand": "AM/FM",
+   "offer": "Happy hour Tuesday to Friday, 2 to 6:30 pm: $3 tacos, $6 smash burgers and more",
+   "days": [
+    "tue",
+    "wed",
+    "thu",
+    "fri"
+   ],
+   "places": [
+    {
+     "name": "AM/FM",
+     "address": "1950 Market Center Blvd, Dallas, TX 75207",
+     "lat": 32.797317,
+     "lon": -96.824586
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "2-6:30 pm",
+   "price": 3,
+   "summary": "from $3",
+   "link": "https://amfmdallas.com/happy-hour/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://amfmdallas.com/happy-hour/",
+     "find": [
+      "Happy Hour Menu ALL DAY MONDAY WEEKDAYS",
+      "2:00PM - 6:30PM",
+      "DRIVE-THRU TACO 3",
+      "BACK STAGE BURGER 6"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bit-of-grub-happy-hour",
+   "brand": "Bit of Grub",
+   "offer": "Happy hour Monday to Friday, 2:30 to 6:30 pm, with a special each day: $2 rocks margaritas on Monday, $3 martinis on Tuesday, $3 Old Fashioneds on Wednesday, $3 well drinks on Thursday, $4 well drinks on Friday",
+   "days": [
+    "weekdays"
+   ],
+   "places": [
+    {
+     "name": "Bit of Grub",
+     "address": "19129 Preston Rd, Suite 100, Dallas, TX 75252",
+     "lat": 33.008338,
+     "lon": -96.796041
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "2:30-6:30 pm",
+   "price": 2,
+   "summary": "from $2",
+   "link": "https://bitofgrub.com/happy-hours",
+   "conditions": [
+    "in-house only"
+   ],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://bitofgrub.com/happy-hours",
+     "find": [
+      "2:30-6:30 PM, Monday-Friday only",
+      "Monday $2 Rocks Margaritas",
+      "Tuesday $3 Martinis"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the-reserve-highland-happy-hour",
+   "brand": "The Reserve at The Highland",
+   "offer": "Golden hour every day, 4 to 7 pm in the bar and lounge: $2 off beer, $4 off signature cocktails, $9 wines",
+   "days": [
+    "daily"
+   ],
+   "places": [
+    {
+     "name": "The Reserve at The Highland",
+     "address": "5300 E Mockingbird Ln, Dallas, TX 75206",
+     "lat": 32.836522,
+     "lon": -96.77827
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "4-7 pm",
+   "summary": "$4 off cocktails",
+   "link": "https://thehighlanddallas.com/dine/the-reserve/",
+   "conditions": [
+    "bar and lounge only"
+   ],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://thehighlanddallas.com/dine/the-reserve/",
+     "find": [
+      "Join us daily from 4:00 PM to 7:00 PM in the bar and lounge",
+      "$2 off all beers $4 off signature cocktails $9 sommelier-selected wines"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the-reserve-highland-monday-wine",
+   "brand": "The Reserve at The Highland",
+   "offer": "Half off every bottle of red and white wine on Mondays",
+   "days": [
+    "mon"
+   ],
+   "places": [
+    {
+     "name": "The Reserve at The Highland",
+     "address": "5300 E Mockingbird Ln, Dallas, TX 75206",
+     "lat": 32.836522,
+     "lon": -96.77827
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "pct": 50,
+   "link": "https://thehighlanddallas.com/dine/the-reserve/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://thehighlanddallas.com/dine/the-reserve/",
+     "find": [
+      "MONDAY HALF-OFF WINE",
+      "Enjoy 50% off every bottle of red and white wine"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the-reserve-highland-steak-night",
+   "brand": "The Reserve at The Highland",
+   "offer": "Tuesday Steak Night: 50% off featured cuts from the butcher menu",
+   "days": [
+    "tue"
+   ],
+   "places": [
+    {
+     "name": "The Reserve at The Highland",
+     "address": "5300 E Mockingbird Ln, Dallas, TX 75206",
+     "lat": 32.836522,
+     "lon": -96.77827
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "pct": 50,
+   "link": "https://thehighlanddallas.com/dine/the-reserve/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://thehighlanddallas.com/dine/the-reserve/",
+     "find": [
+      "TUESDAY STEAK NIGHT AT THE RESERVE",
+      "Enjoy 50% off featured selections from our Butcher Menu"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the-reserve-highland-wednesday-bubbly",
+   "brand": "The Reserve at The Highland",
+   "offer": "Half off every bottle of bubbly and rosé on Wednesdays",
+   "days": [
+    "wed"
+   ],
+   "places": [
+    {
+     "name": "The Reserve at The Highland",
+     "address": "5300 E Mockingbird Ln, Dallas, TX 75206",
+     "lat": 32.836522,
+     "lon": -96.77827
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "pct": 50,
+   "link": "https://thehighlanddallas.com/dine/the-reserve/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://thehighlanddallas.com/dine/the-reserve/",
+     "find": [
+      "WEDNESDAY HALF-OFF BUBBLY & ROSÉ",
+      "Enjoy 50% off every bottle of bubbly and rosé"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mucky-duck-burger-monday",
+   "brand": "The Mucky Duck Bar",
+   "offer": "Half-priced burger Mondays: an $8 burger meal and $4 Miller Lite drafts all day",
+   "days": [
+    "mon"
+   ],
+   "places": [
+    {
+     "name": "The Mucky Duck Bar",
+     "address": "5064 Addison Cir, Addison, TX 75001",
+     "lat": 32.961485,
+     "lon": -96.82474
+    }
+   ],
+   "kind": "bar",
+   "industries": [
+    "dining"
+   ],
+   "price": 8,
+   "link": "https://themuckyduckbar.com/addison-the-mucky-duck-bar-happy-hours-specials",
+   "conditions": [
+    "dine-in only"
+   ],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://themuckyduckbar.com/addison-the-mucky-duck-bar-happy-hours-specials",
+     "find": [
+      "Half Priced Burger Mondays!",
+      "$8 Burger Meal (dine in only) & $4.00 Miller Lite Drafts all day!"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mucky-duck-taco-tuesday",
+   "brand": "The Mucky Duck Bar",
+   "offer": "Taco Tuesday: $3 tacos, $4 tequila shots and $4 Coronas",
+   "days": [
+    "tue"
+   ],
+   "places": [
+    {
+     "name": "The Mucky Duck Bar",
+     "address": "5064 Addison Cir, Addison, TX 75001",
+     "lat": 32.961485,
+     "lon": -96.82474
+    }
+   ],
+   "kind": "bar",
+   "industries": [
+    "dining"
+   ],
+   "price": 3,
+   "link": "https://themuckyduckbar.com/addison-the-mucky-duck-bar-happy-hours-specials",
+   "conditions": [
+    "dine-in only"
+   ],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://themuckyduckbar.com/addison-the-mucky-duck-bar-happy-hours-specials",
+     "find": [
+      "Taco Tuesday",
+      "Tacos ( dine in only) $4.00 Tequila shot, $4.00 Coronas"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "radici-farmers-branch-pasta-hour",
+   "brand": "Radici",
+   "offer": "Pasta Hour, Tuesday to Friday 5 to 6 pm: three courses for $30 a person",
+   "days": [
+    "tue",
+    "wed",
+    "thu",
+    "fri"
+   ],
+   "places": [
+    {
+     "name": "Radici Wood-Fired Grill",
+     "address": "12990 Bee St, Farmers Branch, TX 75234",
+     "lat": 32.922856,
+     "lon": -96.895271
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "5-6 pm",
+   "price": 30,
+   "summary": "$30 three courses",
+   "link": "https://www.radiciwoodfiredgrill.com/farmers-branch",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.radiciwoodfiredgrill.com/farmers-branch",
+     "find": [
+      "Our Pasta Hour (Tuesday through Friday, 5-6pm, $30 per person for three courses)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ramen-tatsuya-happy-hour",
+   "brand": "Ramen Tatsu-ya",
+   "offer": "Happy hour Monday to Friday, 3 to 5 pm: $5 munchies, $4 Guavaritos, beer and non-alcoholic cans",
+   "days": [
+    "weekdays"
+   ],
+   "places": [
+    {
+     "name": "Ramen Tatsu-ya North Austin",
+     "address": "8557 Research Blvd #126, Austin, TX 78758",
+     "lat": 30.361271,
+     "lon": -97.716656
+    },
+    {
+     "name": "Ramen Tatsu-ya Round Rock",
+     "address": "2132 N Mays St #960, Round Rock, TX 78664",
+     "lat": 30.531092,
+     "lon": -97.689335
+    },
+    {
+     "name": "Ramen Tatsu-ya South Austin",
+     "address": "1234 S Lamar Blvd, Austin, TX 78704",
+     "lat": 30.254136,
+     "lon": -97.762736
+    },
+    {
+     "name": "Ramen Tatsu-ya Lakeline",
+     "address": "14028 N US Hwy 183, Bldg G, Austin, TX 78717",
+     "lat": 30.476496,
+     "lon": -97.801079
+    },
+    {
+     "name": "Ramen Tatsu-ya Oaks at Slaughter",
+     "address": "8601 S Congress Ave, Austin, TX 78745",
+     "lat": 30.172881,
+     "lon": -97.785229
+    },
+    {
+     "name": "Ramen Tatsu-ya East Austin",
+     "address": "1600 E 6th St, Austin, TX 78702",
+     "lat": 30.2631,
+     "lon": -97.726451
+    },
+    {
+     "name": "Ramen Tatsu-ya Montrose",
+     "address": "1722 California St, Houston, TX 77006",
+     "lat": 29.743443,
+     "lon": -95.397627
+    },
+    {
+     "name": "Ramen Tatsu-ya Memorial City",
+     "address": "600 W Sam Houston Pkwy N #605, Houston, TX 77024",
+     "lat": 29.774773,
+     "lon": -95.561868
+    },
+    {
+     "name": "Ramen Tatsu-ya Bellaire",
+     "address": "4672 Beechnut St, Houston, TX 77096",
+     "lat": 29.689214,
+     "lon": -95.457569
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "3-5 pm",
+   "price": 4,
+   "summary": "from $4",
+   "link": "https://www.ramen-tatsuya.com/happy-hour",
+   "conditions": [
+    "excludes karaage"
+   ],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.ramen-tatsuya.com/happy-hour",
+     "find": [
+      "HAPPY HOUR MON-FRI 3-5PM",
+      "(Excludes Karaage) $4 Guavarito, Beer, NA Cans/Bottles"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the-branch-happy-hour",
+   "brand": "The Branch",
+   "offer": "Happy hour Thursday to Sunday, 4 to 6 pm: a $7 menu with skyline views",
+   "days": [
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ],
+   "places": [
+    {
+     "name": "The Branch at The Forme",
+     "address": "5501 La Branch St, Houston, TX 77004",
+     "lat": 29.723976,
+     "lon": -95.384615
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "4-6 pm",
+   "price": 7,
+   "summary": "$7 menu",
+   "link": "https://www.branchhtx.com/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.branchhtx.com/",
+     "find": [
+      "Thursday - Sunday",
+      "4-6 PM",
+      "$7 Happy Hour menu with skyline views"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bori-happy-hour",
+   "brand": "Bori",
+   "offer": "Happy hour Monday to Friday, 11 am to 1:30 pm and 5 to 6 pm: $1 to $3 off dishes, such as four Korean dumplings for $11 instead of $13",
+   "days": [
+    "weekdays"
+   ],
+   "places": [
+    {
+     "name": "Bori (Spring Branch)",
+     "address": "1453 Witte Rd, Houston, TX 77080",
+     "lat": 29.796533,
+     "lon": -95.540249
+    },
+    {
+     "name": "Bori (Montrose)",
+     "address": "501 Lovett Blvd, Houston, TX 77006",
+     "lat": 29.743403,
+     "lon": -95.387285
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "11 am - 1:30 pm and 5-6 pm",
+   "summary": "up to $3 off dishes",
+   "link": "https://borirestaurant.com/food-menu",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://borirestaurant.com/food-menu",
+     "find": [
+      "HAPPY HOUR Monday to Friday: 11 AM - 1:30 PM | 5 PM - 6 PM",
+      "Korean Dumplings 4 pc $13.00 | Happy Hour $11.00"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "latuli-happy-hour",
+   "brand": "Latuli",
+   "offer": "Happy hour every day, 3 to 6 pm in the bar: $2 oysters, $4 burger sliders and $10 Margherita pizza",
+   "days": [
+    "daily"
+   ],
+   "places": [
+    {
+     "name": "Latuli",
+     "address": "8900 Gaylord Dr, Houston, TX 77024",
+     "lat": 29.782784,
+     "lon": -95.507314
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "3-6 pm",
+   "price": 2,
+   "summary": "from $2",
+   "link": "https://www.latuli.com/news-item/come-on-get-happy/",
+   "conditions": [
+    "in the bar, dine-in only"
+   ],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.latuli.com/news-item/come-on-get-happy/",
+     "find": [
+      "oysters ($2 each), burger sliders ($4) and Margherita pizza ($10)",
+      "It's all available in the bar daily from 3 to 6 p.m."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "brennans-houston-happy-hour",
+   "brand": "Brennan's of Houston",
+   "offer": "Happy hour Monday to Friday, 2 to 6 pm: $8 cocktails",
+   "days": [
+    "weekdays"
+   ],
+   "places": [
+    {
+     "name": "Brennan's of Houston",
+     "address": "3300 Smith St, Houston, TX 77006",
+     "lat": 29.742981,
+     "lon": -95.381136
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "2-6 pm",
+   "price": 8,
+   "summary": "$8 cocktails",
+   "link": "https://www.brennanshouston.com/menu/happy-hour/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.brennanshouston.com/menu/happy-hour/",
+     "find": [
+      "Happy Hour Monday - Friday: 2pm - 6pm $8 Cocktails"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "feges-spring-branch-happy-hour",
+   "brand": "Feges BBQ",
+   "offer": "Happy hour food Tuesday to Saturday, 3 to 6 pm: $10 chopped brisket or pulled pork sandwiches, 10 smoked wings for $15",
+   "days": [
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat"
+   ],
+   "places": [
+    {
+     "name": "Feges BBQ (Spring Branch)",
+     "address": "8217 Long Point Rd, Houston, TX 77055",
+     "lat": 29.802906,
+     "lon": -95.492551
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "3-6 pm",
+   "price": 10,
+   "summary": "$10 sandwiches",
+   "link": "https://fegesbbq.com/locations/spring-branch/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://fegesbbq.com/locations/spring-branch/",
+     "find": [
+      "HH Food Specials Tuesday-Saturday, 3pm-6pm",
+      "Chopped Brisket Sandwich $10 Pulled Pork Sandwich $10 Smoked Chicken Wings 10 for $15"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "feges-spring-branch-happy-hour-drinks",
+   "brand": "Feges BBQ",
+   "offer": "Happy hour drinks Tuesday to Saturday, 3 to 7 pm: $5 frozen margaritas and half off select wines by the glass",
+   "days": [
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat"
+   ],
+   "places": [
+    {
+     "name": "Feges BBQ (Spring Branch)",
+     "address": "8217 Long Point Rd, Houston, TX 77055",
+     "lat": 29.802906,
+     "lon": -95.492551
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "3-7 pm",
+   "price": 5,
+   "summary": "$5 frozen margs",
+   "link": "https://fegesbbq.com/locations/spring-branch/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://fegesbbq.com/locations/spring-branch/",
+     "find": [
+      "HH Beverage Specials Tuesday - Saturday 3pm-7pm + all day Sunday",
+      "Frozen Margs $5 Select Wines By the Glass 1/2 OFF"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "feges-spring-branch-sunday-drinks",
+   "brand": "Feges BBQ",
+   "offer": "Happy hour drinks all day Sunday: $5 frozen margaritas and half off select wines by the glass",
+   "days": [
+    "sun"
+   ],
+   "places": [
+    {
+     "name": "Feges BBQ (Spring Branch)",
+     "address": "8217 Long Point Rd, Houston, TX 77055",
+     "lat": 29.802906,
+     "lon": -95.492551
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "price": 5,
+   "summary": "$5 frozen margs",
+   "link": "https://fegesbbq.com/locations/spring-branch/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://fegesbbq.com/locations/spring-branch/",
+     "find": [
+      "HH Beverage Specials Tuesday - Saturday 3pm-7pm + all day Sunday",
+      "Frozen Margs $5 Select Wines By the Glass 1/2 OFF"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fieldings-wood-grill-happy-hour",
+   "brand": "Fielding's Wood Grill",
+   "offer": "Happy hour every day, 3 to 6 pm: half off Fielding's craft cocktails and $3 off all beer and wine",
+   "days": [
+    "daily"
+   ],
+   "places": [
+    {
+     "name": "Fielding's Wood Grill",
+     "address": "1699 Research Forest Dr, The Woodlands, TX 77380",
+     "lat": 30.176965,
+     "lon": -95.461341
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "3-6 pm",
+   "pct": 50,
+   "link": "https://www.fieldingswoodgrill.com/happy-hour",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.fieldingswoodgrill.com/happy-hour",
+     "find": [
+      "half off on Fielding's craft cocktails and $3 off all beer and wine during our lively Happy Hour from 3-6 PM every day of the week"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "yuma-wednesday-steak-night",
+   "brand": "Yuma",
+   "offer": "Wednesday Steak Night from 4 pm: smoked picanha with crispy yuca frita, mustard greens and chimichurri, all for $25",
+   "days": [
+    "wed"
+   ],
+   "places": [
+    {
+     "name": "Yuma",
+     "address": "4219 Washington Ave, Houston, TX 77007",
+     "lat": 29.770157,
+     "lon": -95.40326
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "4 pm - close",
+   "price": 25,
+   "summary": "$25 steak plate",
+   "link": "https://www.eatyuma.com/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.eatyuma.com/",
+     "find": [
+      "Wednesday Steak Night",
+      "Smoked picanha, crispy yuca frita, mustard greens, and house-made chimichurri. All for $25."
+     ]
+    }
+   ]
   }
  ]
 }
