@@ -178,3 +178,26 @@ def test_a_redirect_to_a_site_whose_robots_txt_is_unread_does_not_wait_on_itself
             return [r.status for r in got], e.reason
         return [r.status for r in got], ""
     assert asyncio.run(both()) == ([200, 200], "redirected to a page robots.txt disallows")
+
+
+def test_a_robots_txt_that_redirects_to_the_home_page_is_read_once(tmp_path):
+    # Runs 213 and 214 (Dec 16, 2026) failed reading shops' own sites: a shop's robots.txt redirected to its home page,
+    # the redirect check read that site's robots.txt to judge the redirect, whose redirect it judged by reading
+    # robots.txt again, until Python's recursion limit ended the build.
+    import httpx
+    from slomp.config import Settings
+    from slomp.db import Store
+    from slomp.http import PoliteClient
+    asked = []
+
+    def answer(request):
+        asked.append(request.url.path)
+        if request.url.path == "/robots.txt":
+            return httpx.Response(301, headers={"location": "https://shop.example/"})
+        return httpx.Response(200, json={"products": []})
+
+    client = PoliteClient(Store(tmp_path / "c.db"), Settings(cache_dir=tmp_path, assistant=False))
+    client._client = httpx.AsyncClient(transport=httpx.MockTransport(answer), follow_redirects=True,
+                                       event_hooks={"request": [client._redirect_allowed]})
+    r = asyncio.run(asyncio.wait_for(client.get("https://shop.example/products.json", ttl_s=60), timeout=10))
+    assert r.status == 200 and asked.count("/robots.txt") == 1

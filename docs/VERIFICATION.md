@@ -2275,3 +2275,16 @@ Private.coffee's stays second, for when it is back. The map is kept a week, so o
 The environment's network gained overpass.private.coffee, wiki.openstreetmap.org, maps.vk.com and ovp.dresel.systems
 to check them. The owner asked on Dec 16 for pull requests to be merged without asking once the tests pass; the rule
 is in `CLAUDE.md`.
+
+### Runs 213 and 214 failed on a robots.txt that redirects (Dec 16)
+
+The two builds after the map moved, runs 213 and 214, read the map again and failed while reading the shops' own sites,
+with "RecursionError: maximum recursion depth exceeded" 161 redirect checks deep. Nothing was published; the site kept
+run 212's files. A shop's robots.txt redirected to its home page. The redirect check (Dec 15) reads an unread site's
+robots.txt to judge where a redirect goes; it judged the home page that the robots.txt read was sent to by reading
+robots.txt again, which redirected again. Run 212 had no map, so no shop was read and this never came up.
+
+A robots.txt read now carries a mark that its redirects keep (httpx carries a request's extensions to them), and the
+redirect check lets marked requests through: RFC 9309 has a robots.txt's redirects followed. A unit test of a shop
+whose robots.txt redirects to its home page hit the same RecursionError before the change and reads robots.txt once
+after it. 351 unit tests pass.

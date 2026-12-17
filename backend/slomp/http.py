@@ -35,6 +35,12 @@ _WALL = re.compile(r"captcha-delivery|px-captcha|perimeterx|robot or human|verif
                    r"api-services-support@amazon\.com|/errors/validateCaptcha|request is being verified", re.I)
 
 
+# Marks a robots.txt read, and the redirects it follows (httpx carries a request's extensions to its redirects), so the
+# redirect check lets them through: a robots.txt that redirects to the site's home page had the check read robots.txt
+# again to judge that redirect, and again, until Python's recursion limit ended the build (runs 213-214, Dec 16, 2026).
+_ROBOTS_READ = "slomp_robots_read"
+
+
 class FetchError(Exception):
     """The source could not be read. `reason` is short and user-facing."""
 
@@ -135,14 +141,15 @@ class PoliteClient:
         the same host. Read through get(), two such requests held both places of a shop's queue and each waited for
         a third (run 211, Dec 15, 2026: the build hung until its time ran out)."""
         url = str(request.url)
-        if url.endswith("/robots.txt"):
-            return
+        if url.endswith("/robots.txt") or request.extensions.get(_ROBOTS_READ):
+            return                                  # a robots.txt read and its redirects, which RFC 9309 has followed
         parts = urlsplit(url)
         origin = f"{parts.scheme}://{parts.netloc}"
         if origin not in self._robots:
             parser: Optional[urllib.robotparser.RobotFileParser] = None
             try:
-                r = await self._http().get(origin + "/robots.txt", timeout=httpx.Timeout(15.0, connect=10.0))
+                r = await self._http().get(origin + "/robots.txt", timeout=httpx.Timeout(15.0, connect=10.0),
+                                           extensions={_ROBOTS_READ: True})
                 if r.status_code == 200:
                     parser = urllib.robotparser.RobotFileParser()
                     parser.parse(r.text.splitlines())
@@ -257,7 +264,8 @@ class PoliteClient:
             async with st.sem:
                 try:
                     r = await self._http().get(url, params=params, headers=headers,
-                                               timeout=httpx.Timeout(min(timeout_s, remaining), connect=10.0))
+                                               timeout=httpx.Timeout(min(timeout_s, remaining), connect=10.0),
+                                               extensions={_ROBOTS_READ: True} if url.endswith("/robots.txt") else None)
                     self._count(host, "requests")
                 except httpx.TooManyRedirects:
                     self._count(host, "errors")
