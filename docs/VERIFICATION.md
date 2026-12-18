@@ -2450,3 +2450,42 @@ HT Seafood replaced, and the pin uses it.
   address, Snoopy's Pier and El Camino (Water Street Market's site) did not answer.
 
 The environment's allowed hosts took Corpus Christi's 24 sites in place of El Paso's unused ones. 351 unit tests pass.
+
+## Arlington's own happy hours (Dec 18): from each place's own website
+
+The owner asked for Arlington's local happy hours. A search of 2026 local listings (Visit Arlington's happy-hour post,
+Downtown Arlington's guides, Dallas Observer, CultureMap and The Infatuation, with Grand Prairie, Mansfield and
+Pantego next door) gave 30 places with a website of their own, after the two Arlington places the Fort Worth pass had
+read. The rule is the same (DESIGN-regular-deals.md 4.3).
+
+**Added: 14 entries at 8 places**, each confirmed by Slomp's evidence check on Dec 18:
+
+| Place | Days and hours | Offer |
+|---|---|---|
+| 4 Kahunas Tiki Lounge (Downtown) | Mon-Thu, 4-7 pm | $10 tiki cocktails |
+| The Social House | Mon lunch; Tue; Thu | $4 mimosas; $5 Tito's; $3 drafts, $6 margaritas |
+| Rodeo & Rye (Downtown) | weekdays, 1-6 pm | $8 cocktails, $2 featured pints, $4 wells |
+| Mercado Juarez (Arlington and Fort Worth) | weekdays, 3-6 pm | $1.50 off margaritas, beer and wine |
+| The Vandy (Caravan Court) | Mon-Thu, 5-7 pm, bar | $2 oysters, $2 off beer and wine |
+| Cane Rosso | weekdays, 3-6 pm, dine-in | $10 Margherita pizza, $4 beers, $6 wine |
+| Grease Monkey (Downtown) | Wed; Fri; weekday lunch 11 am-4 pm | $1 off whiskey; $4 shots; $7.50 burger and fries |
+| Fat Daddy's (Mansfield) | Mon-Thu 3-7 pm, Fri 11 am-7 pm, Sat-Sun 11 am-3 pm | $3.75 wells and drafts, $4 margaritas |
+
+Mercado Juarez's happy-hour page is the brand's, so the entry has both cafés its own page lists. The Social House's
+$10 Wednesday cheeseburgers are left out: its calendar names the day only by its date, which a weekly read can't
+match.
+
+**Left out: 22 places, with why.**
+
+- *The own site gives no days or no offer for it* (11): The Tipsy Oak, Big Ez, Rangers Republic, Troy's, Cooper's
+  and Poured (hours without an offer), Hearsay, Mavericks, Mama Cuca's, ilusión, Mariano's Hacienda.
+- *robots.txt turns away AI assistants* (2): Rodeo Goat, 1851 Club.
+- *Not readable from here* (7): J. Gilligan's and El Arroyo did not answer, Maria Cuca's and Blue Goose dropped the
+  connection, Shakertins, El Primo's and FireHouse Gastro Park redirect to other addresses.
+- *No place on the map* (1): The Finch in Grand Prairie (neither the Census geocoder nor OpenStreetMap knows 2955 S
+  State Hwy 161).
+- *A site not kept up* (1): Mr. B's Burger Pub's $3.25 drafts are on a page about four years old that no 2026 source
+  repeats.
+
+The environment's allowed hosts took Arlington's 29 sites in place of Corpus Christi's unused ones and five no longer
+needed. 351 unit tests pass.

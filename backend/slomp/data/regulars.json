@@ -6793,6 +6793,497 @@
      ]
     }
    ]
+  },
+  {
+   "id": "4-kahunas-happy-hour",
+   "brand": "4 Kahunas Tiki Lounge",
+   "offer": "Happy hour Monday to Thursday, 4 to 7 pm: Mai Tais, Hurricanes, Painkillers and other tiki cocktails $10 each",
+   "days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu"
+   ],
+   "places": [
+    {
+     "name": "4 Kahunas Tiki Lounge",
+     "address": "506 E Division St, Ste 160, Arlington, TX 76011",
+     "lat": 32.73883,
+     "lon": -97.102344
+    }
+   ],
+   "kind": "bar",
+   "industries": [
+    "dining"
+   ],
+   "time": "4-7 pm",
+   "price": 10,
+   "summary": "$10 tiki cocktails",
+   "link": "https://www.4kahunas.com/ourmenu",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.4kahunas.com/ourmenu",
+     "find": [
+      "Happy Hour Monday-Thursday 4-7 p.m.",
+      "Only $10 each!"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "social-house-arlington-mimosa-monday",
+   "brand": "The Social House",
+   "offer": "Mimosa Monday: $4 mimosas at lunch, 11 am to 4 pm",
+   "days": [
+    "mon"
+   ],
+   "places": [
+    {
+     "name": "The Social House (Arlington)",
+     "address": "1705 N Collins St, Ste 101, Arlington, TX 76011",
+     "lat": 32.761493,
+     "lon": -97.096961
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "11 am - 4 pm",
+   "price": 4,
+   "summary": "$4 mimosas",
+   "link": "https://socialhousearlington.com/arlington-the-social-house-arlington-happy-hours-specials",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://socialhousearlington.com/arlington-the-social-house-arlington-happy-hours-specials",
+     "find": [
+      "Mimosa Monday! $4 Mimosas during Lunch."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "social-house-arlington-titos-tuesday",
+   "brand": "The Social House",
+   "offer": "Tito's Tuesday: $5 Tito's vodka all day",
+   "days": [
+    "tue"
+   ],
+   "places": [
+    {
+     "name": "The Social House (Arlington)",
+     "address": "1705 N Collins St, Ste 101, Arlington, TX 76011",
+     "lat": 32.761493,
+     "lon": -97.096961
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "price": 5,
+   "summary": "$5 Tito's",
+   "link": "https://socialhousearlington.com/arlington-the-social-house-arlington-happy-hours-specials",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://socialhousearlington.com/arlington-the-social-house-arlington-happy-hours-specials",
+     "find": [
+      "Tito's Tuesday! $5 Tito's Handmade Vodka ALL DAY!"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "social-house-arlington-thirsty-thursday",
+   "brand": "The Social House",
+   "offer": "Thirsty Thursday: $3 select draft beers and $6 margaritas all day",
+   "days": [
+    "thu"
+   ],
+   "places": [
+    {
+     "name": "The Social House (Arlington)",
+     "address": "1705 N Collins St, Ste 101, Arlington, TX 76011",
+     "lat": 32.761493,
+     "lon": -97.096961
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "price": 3,
+   "summary": "$3 drafts",
+   "link": "https://socialhousearlington.com/arlington-the-social-house-arlington-happy-hours-specials",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://socialhousearlington.com/arlington-the-social-house-arlington-happy-hours-specials",
+     "find": [
+      "Thirsty Thursday! $3 Select Draft Beers + $6 Margaritas | ALL DAY!"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rodeo-and-rye-happy-hour",
+   "brand": "Rodeo & Rye",
+   "offer": "Happy hour Monday to Friday, 1 to 6 pm: $8 house cocktails, $2 featured pints, $1 off draft beer, $4 wells",
+   "days": [
+    "weekdays"
+   ],
+   "places": [
+    {
+     "name": "Rodeo & Rye",
+     "address": "213 E Front St, Arlington, TX 76011",
+     "lat": 32.737787,
+     "lon": -97.10556
+    }
+   ],
+   "kind": "bar",
+   "industries": [
+    "dining"
+   ],
+   "time": "1-6 pm",
+   "price": 2,
+   "summary": "from $2",
+   "link": "https://www.rodeoandrye.com/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.rodeoandrye.com/",
+     "find": [
+      "Happy Hour Monday to Friday, 1 to 6 PM $8 Cocktails House signature cocktails $2 Featured pints"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mercado-juarez-happy-hour",
+   "brand": "Mercado Juarez",
+   "offer": "Happy hour every weekday, 3 to 6 pm: $1.50 off margaritas, domestic beers and wines",
+   "days": [
+    "weekdays"
+   ],
+   "places": [
+    {
+     "name": "Mercado Juarez (Arlington)",
+     "address": "125 E Interstate 20, Arlington, TX 76018",
+     "lat": 32.679122,
+     "lon": -97.113611
+    },
+    {
+     "name": "Mercado Juarez (Fort Worth)",
+     "address": "1651 E Northside Dr, Fort Worth, TX 76102",
+     "lat": 32.784268,
+     "lon": -97.323936
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "3-6 pm",
+   "summary": "$1.50 off margaritas",
+   "link": "https://www.mercadojuarez.com/happy-hour/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.mercadojuarez.com/happy-hour/",
+     "find": [
+      "Every Weekday HAPPY HOUR 3-6 PM - $1.50 off Margaritas, Domestic Beers, and Wines"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the-vandy-happy-hour",
+   "brand": "The Vandy",
+   "offer": "Happy hour Monday to Thursday, 5 to 7 pm at the bar: $2 off beer and wine by the glass, $2 oysters, $12 select cocktails",
+   "days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu"
+   ],
+   "places": [
+    {
+     "name": "The Vandy",
+     "address": "205 N Collins St, Arlington, TX 76011",
+     "lat": 32.738249,
+     "lon": -97.097283
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "5-7 pm",
+   "price": 2,
+   "summary": "$2 oysters",
+   "link": "https://www.thevandy.com/",
+   "conditions": [
+    "bar only"
+   ],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.thevandy.com/",
+     "find": [
+      "At the bar only, Monday to Thursday, 5 to 7 pm: $2 off beer and wines by the glass, oysters on the half shell for $2 each"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cane-rosso-arlington-happy-hour",
+   "brand": "Cane Rosso",
+   "offer": "Happy hour Monday to Friday, 3 to 6 pm, dine-in: $2 off appetizers and house cocktails, $4 Peroni and Miller Lite, $6 house wines, $10 Margherita pizzas",
+   "days": [
+    "weekdays"
+   ],
+   "places": [
+    {
+     "name": "Cane Rosso (Arlington)",
+     "address": "200 N East St, Arlington, TX 76011",
+     "lat": 32.737715,
+     "lon": -97.103435
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "3-6 pm",
+   "price": 4,
+   "summary": "$10 Margherita pizza",
+   "link": "https://canerosso.com/arlington",
+   "conditions": [
+    "dine-in only"
+   ],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://canerosso.com/arlington",
+     "find": [
+      "HAPPY HOUR (dine-in only): Mon - Fri: 3 PM - 6 PM $2 off all apps & house cocktails, $4 Peroni & Miller Lite, $6 house wines, $10 Margherita pizzas"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "grease-monkey-arlington-whiskey-wednesday",
+   "brand": "Grease Monkey",
+   "offer": "Wednesdays: $1 off all whiskey",
+   "days": [
+    "wed"
+   ],
+   "places": [
+    {
+     "name": "Grease Monkey (Arlington)",
+     "address": "200 N Mesquite St, Arlington, TX 76011",
+     "lat": 32.737797,
+     "lon": -97.10582
+    }
+   ],
+   "kind": "bar",
+   "industries": [
+    "dining"
+   ],
+   "summary": "$1 off whiskey",
+   "link": "https://greasemonkeyburgers.com/specials/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://greasemonkeyburgers.com/specials/",
+     "find": [
+      "Wednesdays $1 off ALL Whiskey"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "grease-monkey-arlington-friday-shots",
+   "brand": "Grease Monkey",
+   "offer": "Fridays: $4 Jägermeister, Rumple Minze and Fireball",
+   "days": [
+    "fri"
+   ],
+   "places": [
+    {
+     "name": "Grease Monkey (Arlington)",
+     "address": "200 N Mesquite St, Arlington, TX 76011",
+     "lat": 32.737797,
+     "lon": -97.10582
+    }
+   ],
+   "kind": "bar",
+   "industries": [
+    "dining"
+   ],
+   "price": 4,
+   "summary": "$4 shots",
+   "link": "https://greasemonkeyburgers.com/specials/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://greasemonkeyburgers.com/specials/",
+     "find": [
+      "Fridays $4 - Jager / Rumple / Fireball"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "grease-monkey-arlington-lunch",
+   "brand": "Grease Monkey",
+   "offer": "Lunch special Monday to Friday, 11 am to 4 pm: burger and fries $7.50",
+   "days": [
+    "weekdays"
+   ],
+   "places": [
+    {
+     "name": "Grease Monkey (Arlington)",
+     "address": "200 N Mesquite St, Arlington, TX 76011",
+     "lat": 32.737797,
+     "lon": -97.10582
+    }
+   ],
+   "kind": "bar",
+   "industries": [
+    "dining"
+   ],
+   "time": "11 am - 4 pm",
+   "price": 7.5,
+   "summary": "$7.50 burger & fries",
+   "link": "https://greasemonkeyburgers.com/specials/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://greasemonkeyburgers.com/specials/",
+     "find": [
+      "Lunch Special, M-F 11-4 $7.50 Burger & Fries"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fat-daddys-happy-hour",
+   "brand": "Fat Daddy's Sports & Spirits Cafe",
+   "offer": "Happy hour Monday to Thursday, 3 to 7 pm: $3.75 wells and domestic drafts, $4 margaritas",
+   "days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu"
+   ],
+   "places": [
+    {
+     "name": "Fat Daddy's Sports & Spirits Cafe",
+     "address": "781 W Debbie Ln, Mansfield, TX 76063",
+     "lat": 32.591633,
+     "lon": -97.158357
+    }
+   ],
+   "kind": "bar",
+   "industries": [
+    "dining"
+   ],
+   "time": "3-7 pm",
+   "price": 3.75,
+   "summary": "from $3.75",
+   "link": "https://www.fatdaddyslive.com/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.fatdaddyslive.com/",
+     "find": [
+      "Happy Hour Monday thru THURSDAY 3pm-7pm Friday 11Am-7pm SATURDAY & SUNDAY 11Am-3pm $3.75 Wells & Domestic Drafts, $4 Margaritas"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fat-daddys-friday-happy-hour",
+   "brand": "Fat Daddy's Sports & Spirits Cafe",
+   "offer": "Happy hour on Fridays, 11 am to 7 pm: $3.75 wells and domestic drafts, $4 margaritas",
+   "days": [
+    "fri"
+   ],
+   "places": [
+    {
+     "name": "Fat Daddy's Sports & Spirits Cafe",
+     "address": "781 W Debbie Ln, Mansfield, TX 76063",
+     "lat": 32.591633,
+     "lon": -97.158357
+    }
+   ],
+   "kind": "bar",
+   "industries": [
+    "dining"
+   ],
+   "time": "11 am - 7 pm",
+   "price": 3.75,
+   "summary": "from $3.75",
+   "link": "https://www.fatdaddyslive.com/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.fatdaddyslive.com/",
+     "find": [
+      "Happy Hour Monday thru THURSDAY 3pm-7pm Friday 11Am-7pm SATURDAY & SUNDAY 11Am-3pm $3.75 Wells & Domestic Drafts, $4 Margaritas"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fat-daddys-weekend-happy-hour",
+   "brand": "Fat Daddy's Sports & Spirits Cafe",
+   "offer": "Happy hour Saturday and Sunday, 11 am to 3 pm: $3.75 wells and domestic drafts, $4 margaritas",
+   "days": [
+    "sat",
+    "sun"
+   ],
+   "places": [
+    {
+     "name": "Fat Daddy's Sports & Spirits Cafe",
+     "address": "781 W Debbie Ln, Mansfield, TX 76063",
+     "lat": 32.591633,
+     "lon": -97.158357
+    }
+   ],
+   "kind": "bar",
+   "industries": [
+    "dining"
+   ],
+   "time": "11 am - 3 pm",
+   "price": 3.75,
+   "summary": "from $3.75",
+   "link": "https://www.fatdaddyslive.com/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.fatdaddyslive.com/",
+     "find": [
+      "Happy Hour Monday thru THURSDAY 3pm-7pm Friday 11Am-7pm SATURDAY & SUNDAY 11Am-3pm $3.75 Wells & Domestic Drafts, $4 Margaritas"
+     ]
+    }
+   ]
   }
  ]
 }
