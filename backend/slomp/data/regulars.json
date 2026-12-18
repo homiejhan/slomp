@@ -6620,6 +6620,179 @@
      ]
     }
    ]
+  },
+  {
+   "id": "water-street-oyster-bar-happy-hour",
+   "brand": "Water Street Oyster Bar",
+   "offer": "Happy hour every day, 3 to 6 pm: $5 draft beer, half-price sushi rolls, oysters on the half shell and white wine, $7 house martinis",
+   "days": [
+    "daily"
+   ],
+   "places": [
+    {
+     "name": "Water Street Oyster Bar",
+     "address": "309 N Water St, Corpus Christi, TX 78401",
+     "lat": 27.794049,
+     "lon": -97.393466
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "3-6 pm",
+   "pct": 50,
+   "summary": "half-price oysters & sushi",
+   "link": "https://waterstreetoysterbar.com/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://waterstreetoysterbar.com/",
+     "find": [
+      "Happy Hour Daily from 3-6 PM $5 Draught Beer",
+      "1/2 Price Sushi All Rolls 1/2 Price Oysters On the Half Shell"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ht-seafood-padre-monday-oysters",
+   "brand": "HT Seafood Company",
+   "offer": "$1 Gulf Coast oysters on Mondays",
+   "days": [
+    "mon"
+   ],
+   "places": [
+    {
+     "name": "HT Seafood Company (Padre Island)",
+     "address": "14254 S Padre Island Dr, Corpus Christi, TX 78418",
+     "lat": 27.624595,
+     "lon": -97.220469
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "price": 1,
+   "summary": "$1 oysters",
+   "link": "https://htseafoodcompany.com/padre-location",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://htseafoodcompany.com/padre-location",
+     "find": [
+      "Mondays $1 Gulf Coast oysters, Wednesdays Crab Legs for $12"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ht-seafood-padre-wednesday-crab-legs",
+   "brand": "HT Seafood Company",
+   "offer": "Crab legs for $12 on Wednesdays",
+   "days": [
+    "wed"
+   ],
+   "places": [
+    {
+     "name": "HT Seafood Company (Padre Island)",
+     "address": "14254 S Padre Island Dr, Corpus Christi, TX 78418",
+     "lat": 27.624595,
+     "lon": -97.220469
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "price": 12,
+   "summary": "$12 crab legs",
+   "link": "https://htseafoodcompany.com/padre-location",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://htseafoodcompany.com/padre-location",
+     "find": [
+      "Mondays $1 Gulf Coast oysters, Wednesdays Crab Legs for $12"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rockits-happy-hour",
+   "brand": "Rockit's Whiskey Bar & Saloon",
+   "offer": "Happy hour Tuesday to Friday, 4 to 7 pm: $2 beer, well drinks and wine",
+   "days": [
+    "tue",
+    "wed",
+    "thu",
+    "fri"
+   ],
+   "places": [
+    {
+     "name": "Rockit's Whiskey Bar & Saloon",
+     "address": "709 N Chaparral St, Corpus Christi, TX 78401",
+     "lat": 27.797943,
+     "lon": -97.393868
+    }
+   ],
+   "kind": "bar",
+   "industries": [
+    "dining"
+   ],
+   "time": "4-7 pm",
+   "price": 2,
+   "summary": "$2 drinks",
+   "link": "https://www.rockitscc.com/drink/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.rockitscc.com/drink/",
+     "find": [
+      "$2 HAPPY HOUR, 4-7PM, TUESDAY - FRIDAY"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rockits-wednesday-thursday-specials",
+   "brand": "Rockit's Whiskey Bar & Saloon",
+   "offer": "Wednesdays and Thursdays: $3 Texas Ranger whiskey, Deep Eddy vodka and hard seltzers",
+   "days": [
+    "wed",
+    "thu"
+   ],
+   "places": [
+    {
+     "name": "Rockit's Whiskey Bar & Saloon",
+     "address": "709 N Chaparral St, Corpus Christi, TX 78401",
+     "lat": 27.797943,
+     "lon": -97.393868
+    }
+   ],
+   "kind": "bar",
+   "industries": [
+    "dining"
+   ],
+   "price": 3,
+   "summary": "$3 whiskey & vodka",
+   "link": "https://www.rockitscc.com/drink/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.rockitscc.com/drink/",
+     "find": [
+      "$3 TEXAS RANGER WHISKEY, DEEP EDDY VODKA & ALL HARD SELTZERS WEDNESDAYS",
+      "$3 TEXAS RANGER WHISKEY, DEEP EDDY VODKA & ALL HARD SELTZERS THURSDAYS"
+     ]
+    }
+   ]
   }
  ]
 }

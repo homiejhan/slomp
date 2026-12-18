@@ -189,7 +189,8 @@ Hudson House, The Libertine, Oddfellows and The Reserve at The Highland in Dalla
 Ramen Tatsu-ya (all nine of its Austin and Houston restaurants) in Houston. Fort Worth's, San Antonio's and El
 Paso's (Dec 18) brought it to 200, on 128 pages of 120 sites: 45 entries at 26 places, among them Thompson's
 Bookstore, Buffalo Bros, Meraki and LOT 12 in Fort Worth, Pink Shark, Double Standard, Liberty Bar and River North
-Icehouse in San Antonio, and Cabo Joe's, Angry Owl and Wing Kings in El Paso.
+Icehouse in San Antonio, and Cabo Joe's, Angry Owl and Wing Kings in El Paso. Corpus Christi's (Dec 18) brought it
+to 205, on 131 pages of 123 sites: Water Street Oyster Bar, HT Seafood on Padre Island and Rockit's.
 
 Left out, as the rules require: deals whose only evidence was older than 180 days (Kohl's 60+ Wednesdays, Studio
 Movie Grill $5 Tuesdays), pages behind bot checks with no dated article to stand in (Alamo Drafthouse, Santikos,
@@ -511,9 +512,9 @@ error or a test bug, fixed with a regression test, and re-run. Results go to `do
 - **Local coverage.** The first run's independent list had 9 well-known local deals Slomp lacked; local places are
   where recall is weakest, and each one is added by hand today. Austin's own happy hours were added on Dec 16 (20
   at 13 places, from about 40 that local roundups list), Dallas's and Houston's on Dec 17 (27 at 19 places, from
-  76 with a website), Fort Worth's, San Antonio's and El Paso's on Dec 18 (45 at 26 places, from 106). Most places
-  listed in roundups give no days or prices on their own sites, or answer with a bot check, so about one in four
-  can be added. Each place's own page is read again every build, so a place that
+  76 with a website), Fort Worth's, San Antonio's and El Paso's on Dec 18 (45 at 26 places, from 106), Corpus
+  Christi's the same day (5 at 3, from 25). Most places listed in roundups give no days or prices on their own
+  sites, or answer with a bot check, so about one in four can be added, and in El Paso and Corpus Christi fewer. Each place's own page is read again every build, so a place that
   drops its happy hour drops out by itself.
 - **A registry kept up without an AI assistant** would be free to use the pages ruled out in 2.2.
 - **A form on the web page** for adding your own entries, and sharing them between users.
