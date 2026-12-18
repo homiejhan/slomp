@@ -2347,3 +2347,74 @@ nearest one, Korean dumplings at $11 instead of $13.
 The environment's allowed hosts are capped at their current number (about 150): additions beyond it were refused
 until the Austin sites left out on Dec 16, four map and wiki hosts no longer used, and the unused www or bare twin of
 six confirmed Austin sites were removed. 351 unit tests pass.
+
+## Fort Worth's, San Antonio's and El Paso's own happy hours (Dec 18): from each place's own website
+
+The owner asked for the local happy hours of San Antonio, Fort Worth and El Paso, as for Austin, Dallas and Houston.
+Three searches of 2026 local roundups (Fort Worth: PaperCity, CultureMap, Fort Worth Report, The Fort Worth Guide;
+San Antonio: San Antonio Current, Express-News, CultureMap, The Infatuation; El Paso: El Paso Times, El Paso Inc.,
+KTSM, Visit El Paso) listed 40, 33 and 33 places, each with its own website. The rule is the same
+(DESIGN-regular-deals.md 4.3): an entry goes in only when the place's own page states the offer with its days, in
+phrases copied word for word.
+
+**Added: 45 entries at 26 places**, each confirmed by Slomp's evidence check on Dec 18:
+
+| Place | Days and hours | Offer |
+|---|---|---|
+| Grace (Fort Worth) | every day, 4-6 pm | half-price bubbles by the glass |
+| Buffalo Bros (Sundance Square) | weekdays 3-6 pm; Mon; Wed | $2.50 pints, 75-cent wings; half-price pizzas; 10 wings $8 |
+| Thompson's Bookstore | Mon all day; Tue-Fri and Sun 3-8 pm; Wed | $7.50 cocktails and wine; 30% off whiskey |
+| The Dirdie Birdie | weekdays, 3-6 pm | from $5 |
+| Terra Mediterranean | weekdays, 4-6 pm | $12 lamb burger and fries |
+| Birdie's Social Club | Tue-Fri, 3-7 pm | $4 beers, $5 wells, 20% off cocktails |
+| Hudson House (Fort Worth) | weekdays, 3-6 pm, bar | half-price martinis and wine, $3 oysters |
+| Le Margot | Mondays | half-price wine bottles |
+| Meraki | Wed-Sat 4:30-5:30 pm; Fri-Sat 10-11 pm | half off food and drinks |
+| LOT 12 Rooftop Bar | Wed all day; Thu 4-6 pm | $3 drafts and birria tacos; $3 beer, half-price ranch water |
+| Sidesaddle Saloon (Stockyards) | weekdays, 3-6 pm | $3.50 beer, $8 ranch water |
+| Jue Let (Pearl) | weekdays, 4-6 pm | $5 cocktails, wine, drafts, snacks |
+| Best Quality Daughter | weekdays, 3-6 pm | half-price wine and house cocktails |
+| Ladino | weekdays, 5-6:30 pm | $5 off cocktails and wine |
+| Down on Grayson | weekdays, 3-6 pm | $5 frozens, half-price appetizers |
+| Double Standard | every day, 11:30 am-6 pm | $1.50 oysters, $2 drafts |
+| Pink Shark | every day, 3-8 pm | 99-cent oysters, $9 martini flights |
+| River North Icehouse | Mon-Thu 4-7 pm, Fri 2-7 pm; Mon; Tue; Wed | $2 off cocktails; $1 wings; $1.50 tacos; $20 steak |
+| Costa Pacifica Margarita Garden | Wednesdays | $1 oysters, $5 margaritas |
+| Rosario's (Southtown) | Tue-Thu, 3-6 pm, main bar | $2 off cocktails and appetizers |
+| Pharm Table | Thu and Sun, 5-7 pm | half-price wine bottles |
+| Liberty Bar | Mon; Thu; Sat | half-price wine bottles; margaritas; mimosas |
+| Angry Owl (El Paso) | Tue; Wed; Fri | 2 tacos $5; $7 nachos; $2 off margaritas |
+| El Paso Biergarten | Mon; Wed | $3 Mexican beers; $1 wings |
+| Cabo Joe's | Mon, Tue, Wed, Fri, Sat | $1 tacos, 5 wings $5, BOGO tacos, half-price burritos |
+| Wing Kings (Trawood, Montwood) | Wednesdays | 10 wings $10 |
+
+Little Red Wasp's only statement is a 2015 post whose prices differ from this year's roundups, so it is left out;
+Grace's 2014 post matches them and stays. Ladino's hours are in its page's heading, too far from the offer for one
+passage, so its entry quotes the offer and "every week day". The Census geocoder put 611 S Presa St on North Presa
+until given the ZIP. It knows neither 2422 N Loop 1604 W (Muck & Fuss) nor 12880 Eastlake Blvd (Wing Kings in
+Horizon City), and neither does OpenStreetMap, so Muck & Fuss is left out and Wing Kings has two of its three
+locations.
+
+**Left out: 80 places, with why.**
+
+- *The own site gives no days or no offer for it* (56). Fort Worth: Annex, Buonissimo (prices without days), 61
+  Osteria, Acre Distilling, Curfew, Salsa Limón, Waters, The Bearded Lady, Walloon's, Maggie's R&R, Dos Mares,
+  Little Tavern, Tokyo Cafe, The Mont, Gemelle, Crystal Springs Hideaway, Quince, HG Sply, Pacific Table (a PDF),
+  Maria's, Oishii, Provender Hall (prices without hours), Dal Pocha, Cafe Americana. San Antonio: Hanzo (hours
+  without prices), Barbaro, Southerleigh, Mezquite, Boiler House, Anacacho, Oro, Merci Jones, Haute South, Katerina,
+  The Hoppy Monk (a PDF), Vino Grotta, The Dodging Duck, Cape Bottle Room. El Paso: Unbranded, Taft-Díaz, Oak &
+  Antler, The Garrison, Tibor's, The Tiki Room, The District, L&J Cafe, Bye Bye Dear, King's X (hours without an
+  offer), Game Day, Union Draft House, Brew Sports Pub (prices without days), Gomez, Yvonne's, Soggy Peso, Well Made,
+  Thirty 5ive.
+- *Bot checks* (6): Wabi House; Bistr09; Park Tavern, Mesa Street Grill, 787, NEEP Collective.
+- *robots.txt turns away AI assistants* (1): Ácenar.
+- *Not readable from here* (15). Fort Worth: Clay Pigeon's happy-hour page is gone, Blackland Distillery and Piranha
+  Killer Sushi did not answer. San Antonio: La Gloria, Dorrego's and Tokyo Cowboy redirect to other sites, the Hyatt
+  answered "too many requests" for Q Kitchen, Paradise Unknown dropped the connection. El Paso: The Reagan and The
+  Hoppy Monk's menu are gone (404), Proof & Press's certificate did not verify, Craft and Social, Whiskey Dick's,
+  Chiquita's and Hope and Anchor could not be reached.
+- *Older than this year's roundups* (1): Little Red Wasp.
+- *No place on the map* (1): Muck & Fuss.
+
+The environment's allowed hosts stay capped at about 150, so each city's sites were swapped in for the previous
+city's unused ones before reading. 351 unit tests pass.

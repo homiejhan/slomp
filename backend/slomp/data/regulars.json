@@ -5050,6 +5050,1576 @@
      ]
     }
    ]
+  },
+  {
+   "id": "grace-fort-worth-bubble-hour",
+   "brand": "Grace",
+   "offer": "Bubble hour every day, 4 to 6 pm: half-off bubbles by the glass",
+   "days": [
+    "daily"
+   ],
+   "places": [
+    {
+     "name": "Grace",
+     "address": "777 Main St, Fort Worth, TX 76102",
+     "lat": 32.752856,
+     "lon": -97.32995
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "4-6 pm",
+   "pct": 50,
+   "link": "https://gracefortworth.com/events/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://gracefortworth.com/events/",
+     "find": [
+      "Join us every day from 4pm - 6pm for half-off bubbles by the glass!"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "buffalo-bros-sundance-happy-hour",
+   "brand": "Buffalo Bros",
+   "offer": "Happy hour Monday to Friday, 3 to 6 pm: $2.50 domestic pints, $3 wells, $4 house wine, 75-cent boneless wings and half-off pizza slices",
+   "days": [
+    "weekdays"
+   ],
+   "places": [
+    {
+     "name": "Buffalo Bros (Sundance Square)",
+     "address": "415 Throckmorton St, Fort Worth, TX 76102",
+     "lat": 32.754269,
+     "lon": -97.332982
+    }
+   ],
+   "kind": "bar",
+   "industries": [
+    "dining"
+   ],
+   "time": "3-6 pm",
+   "price": 2.5,
+   "summary": "from $2.50",
+   "link": "https://www.buffalobrostexas.com/sundance-square-daily-specials/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.buffalobrostexas.com/sundance-square-daily-specials/",
+     "find": [
+      "HAPPY HOUR MONDAY - FRIDAY DRINK SPECIALS $2.50 BUD LIGHT, MILLER LITE & COORS LIGHT PINTS, $3 WELLS $4 HOUSE WINE",
+      "BONELESS WINGS $0.75, HALF OFF SLICES OF PIZZA WEEKDAYS 3 -6 PM"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "buffalo-bros-sundance-mega-deal-monday",
+   "brand": "Buffalo Bros",
+   "offer": "Mega Deal Monday: half off all pizzas",
+   "days": [
+    "mon"
+   ],
+   "places": [
+    {
+     "name": "Buffalo Bros (Sundance Square)",
+     "address": "415 Throckmorton St, Fort Worth, TX 76102",
+     "lat": 32.754269,
+     "lon": -97.332982
+    }
+   ],
+   "kind": "bar",
+   "industries": [
+    "dining"
+   ],
+   "pct": 50,
+   "link": "https://www.buffalobrostexas.com/sundance-square-daily-specials/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.buffalobrostexas.com/sundance-square-daily-specials/",
+     "find": [
+      "MEGA DEAL MONDAY - HALF OFF ALL PIZZAS"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "buffalo-bros-sundance-wingin-wednesday",
+   "brand": "Buffalo Bros",
+   "offer": "Wingin' Wednesday: 10 wings for $8 or 5 for $5",
+   "days": [
+    "wed"
+   ],
+   "places": [
+    {
+     "name": "Buffalo Bros (Sundance Square)",
+     "address": "415 Throckmorton St, Fort Worth, TX 76102",
+     "lat": 32.754269,
+     "lon": -97.332982
+    }
+   ],
+   "kind": "bar",
+   "industries": [
+    "dining"
+   ],
+   "price": 5,
+   "summary": "10 wings $8",
+   "link": "https://www.buffalobrostexas.com/sundance-square-daily-specials/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.buffalobrostexas.com/sundance-square-daily-specials/",
+     "find": [
+      "Wingin' Wednesday - Pick 10 Wings for $8 or 5 for $5"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "thompsons-bookstore-happy-hour-monday",
+   "brand": "Thompson's Bookstore",
+   "offer": "Happy hour all day Monday: classic cocktails and wines $7.50",
+   "days": [
+    "mon"
+   ],
+   "places": [
+    {
+     "name": "Thompson's Bookstore",
+     "address": "900 Houston St, Fort Worth, TX 76102",
+     "lat": 32.751602,
+     "lon": -97.330279
+    }
+   ],
+   "kind": "bar",
+   "industries": [
+    "dining"
+   ],
+   "price": 7.5,
+   "summary": "$7.50 cocktails & wine",
+   "link": "https://www.thompsons-bookstore.com/about-3",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.thompsons-bookstore.com/about-3",
+     "find": [
+      "From Monday, when it's Happy Hour all day long, to Tuesday through Friday and Sunday, 3 pm to 8 pm",
+      "Enjoy classic cocktails and wines for just $7.50"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "thompsons-bookstore-happy-hour",
+   "brand": "Thompson's Bookstore",
+   "offer": "Happy hour Tuesday to Friday and Sunday, 3 to 8 pm: classic cocktails and wines $7.50",
+   "days": [
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sun"
+   ],
+   "places": [
+    {
+     "name": "Thompson's Bookstore",
+     "address": "900 Houston St, Fort Worth, TX 76102",
+     "lat": 32.751602,
+     "lon": -97.330279
+    }
+   ],
+   "kind": "bar",
+   "industries": [
+    "dining"
+   ],
+   "time": "3-8 pm",
+   "price": 7.5,
+   "summary": "$7.50 cocktails & wine",
+   "link": "https://www.thompsons-bookstore.com/about-3",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.thompsons-bookstore.com/about-3",
+     "find": [
+      "From Monday, when it's Happy Hour all day long, to Tuesday through Friday and Sunday, 3 pm to 8 pm",
+      "Enjoy classic cocktails and wines for just $7.50"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "thompsons-bookstore-whiskey-wednesday",
+   "brand": "Thompson's Bookstore",
+   "offer": "Whiskey Wednesday: 30% off whiskey all day",
+   "days": [
+    "wed"
+   ],
+   "places": [
+    {
+     "name": "Thompson's Bookstore",
+     "address": "900 Houston St, Fort Worth, TX 76102",
+     "lat": 32.751602,
+     "lon": -97.330279
+    }
+   ],
+   "kind": "bar",
+   "industries": [
+    "dining"
+   ],
+   "pct": 30,
+   "link": "https://www.thompsons-bookstore.com/about-3",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.thompsons-bookstore.com/about-3",
+     "find": [
+      "Cheers to making your Wednesday wonderful with us!",
+      "30% OFF WHISKEY ALL DAY LONG"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dirdie-birdie-fort-worth-happy-hour",
+   "brand": "The Dirdie Birdie",
+   "offer": "Happy hour Monday to Friday, 3 to 6 pm: $5 draft beer, $6 wine, $7 margaritas, $8 frozen drinks and queso",
+   "days": [
+    "weekdays"
+   ],
+   "places": [
+    {
+     "name": "The Dirdie Birdie",
+     "address": "2821 Morton St, Fort Worth, TX 76107",
+     "lat": 32.749178,
+     "lon": -97.356915
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "3-6 pm",
+   "price": 5,
+   "summary": "from $5",
+   "link": "https://dirdiebirdie.club/fort-worth-tx/menu/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://dirdiebirdie.club/fort-worth-tx/menu/",
+     "find": [
+      "Happy Hour Monday - Friday | 3 - 6 PM $5 all draft beers $6 all wines $7 Caddy's Classic Margarita"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "terra-mediterranean-happy-hour",
+   "brand": "Terra Mediterranean",
+   "offer": "Happy hour Monday to Friday, 4 to 6 pm: a lamb burger and fries for $12 from the happy-hour bites menu",
+   "days": [
+    "weekdays"
+   ],
+   "places": [
+    {
+     "name": "Terra Mediterranean",
+     "address": "2932 Crockett St, Fort Worth, TX 76107",
+     "lat": 32.750235,
+     "lon": -97.359551
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "4-6 pm",
+   "price": 12,
+   "summary": "$12 lamb burger",
+   "link": "https://terramediterranean.com/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://terramediterranean.com/",
+     "find": [
+      "Join us Monday through Friday from 4-6 PM for our new Happy Hour Bites menu, featuring our Lamb Burger + Fries for just $12"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "birdies-social-club-happy-hour",
+   "brand": "Birdie's Social Club",
+   "offer": "Happy hour Tuesday to Friday, 3 to 7 pm: $4 beers, $5 wells and 20% off signature cocktails",
+   "days": [
+    "tue",
+    "wed",
+    "thu",
+    "fri"
+   ],
+   "places": [
+    {
+     "name": "Birdie's Social Club",
+     "address": "2737 W 5th St, Fort Worth, TX 76107",
+     "lat": 32.75294,
+     "lon": -97.355333
+    }
+   ],
+   "kind": "bar",
+   "industries": [
+    "dining"
+   ],
+   "time": "3-7 pm",
+   "price": 4,
+   "summary": "from $4",
+   "link": "https://www.birdiessocialclub.com/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.birdiessocialclub.com/",
+     "find": [
+      "$4 Beers, $5 Wells, & 20% off Signature Cocktails Every Tuesday-Friday 3PM-7PM"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hudson-house-fort-worth-happy-hour",
+   "brand": "Hudson House",
+   "offer": "Happy hour Monday to Friday, 3 to 6 pm at the bar: half-price martinis, Bellinis and wine by the glass, $3 East Coast oysters and $10 cheeseburgers",
+   "days": [
+    "weekdays"
+   ],
+   "places": [
+    {
+     "name": "Hudson House (Fort Worth)",
+     "address": "4600 Dexter Ave, Fort Worth, TX 76107",
+     "lat": 32.740616,
+     "lon": -97.387715
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "3-6 pm",
+   "pct": 50,
+   "link": "https://www.hudsonhouse.com/location/forth-worth-tx/",
+   "conditions": [
+    "bar only"
+   ],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.hudsonhouse.com/location/forth-worth-tx/",
+     "find": [
+      "HAPPY HOUR Weekdays: 3 PM to 6 PM, Bar only",
+      "Half Price Martinis & Bellinis, Wine by the Glass",
+      "$3 East Coast Oysters, $10 Cheeseburgers"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "le-margot-wine-mondays",
+   "brand": "Le Margot",
+   "offer": "Wine Mondays: half-price wine bottles all day",
+   "days": [
+    "mon"
+   ],
+   "places": [
+    {
+     "name": "Le Margot",
+     "address": "3150 S Hulen St, Fort Worth, TX 76109",
+     "lat": 32.70497,
+     "lon": -97.388914
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "pct": 50,
+   "link": "https://www.lemargottx.com/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.lemargottx.com/",
+     "find": [
+      "Wine Mondays Half Price Wine Bottles All Day Monday!"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "meraki-fort-worth-happy-hour",
+   "brand": "Meraki",
+   "offer": "Happy hour Wednesday to Saturday, 4:30 to 5:30 pm in the bar and lounge: half off all food and drinks",
+   "days": [
+    "wed",
+    "thu",
+    "fri",
+    "sat"
+   ],
+   "places": [
+    {
+     "name": "Meraki",
+     "address": "1615 Rogers Rd, Fort Worth, TX 76107",
+     "lat": 32.727774,
+     "lon": -97.3648
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "4:30-5:30 pm",
+   "pct": 50,
+   "link": "https://www.merakifortworth.com/menus",
+   "conditions": [
+    "bar and lounge only"
+   ],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.merakifortworth.com/menus",
+     "find": [
+      "HAPPY HOUR Wednesday-Saturday | 4:30PM-5:30PM Enjoy half off all food & beverages",
+      "Only available in the Bar & Lounge"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "meraki-fort-worth-reverse-happy-hour",
+   "brand": "Meraki",
+   "offer": "Reverse happy hour Friday and Saturday, 10 to 11 pm: half off all food and drinks",
+   "days": [
+    "fri",
+    "sat"
+   ],
+   "places": [
+    {
+     "name": "Meraki",
+     "address": "1615 Rogers Rd, Fort Worth, TX 76107",
+     "lat": 32.727774,
+     "lon": -97.3648
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "10-11 pm",
+   "pct": 50,
+   "link": "https://www.merakifortworth.com/menus",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.merakifortworth.com/menus",
+     "find": [
+      "REVERSE HAPPY HOUR Friday & Saturday | 10PM-11PM Keep the night going with half off all food"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lot-12-wednesday-happy-hour",
+   "brand": "LOT 12 Rooftop Bar",
+   "offer": "Happy hour all day Wednesday: $3 select draft beer, $3 birria tacos, $6 well drinks",
+   "days": [
+    "wed"
+   ],
+   "places": [
+    {
+     "name": "LOT 12 Rooftop Bar",
+     "address": "2512 W Berry St, Fort Worth, TX 76109",
+     "lat": 32.706105,
+     "lon": -97.353563
+    }
+   ],
+   "kind": "bar",
+   "industries": [
+    "dining"
+   ],
+   "price": 3,
+   "summary": "from $3",
+   "link": "https://www.lot12tcu.com/happenings",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.lot12tcu.com/happenings",
+     "find": [
+      "Wednesday Happy Hour | all day $3 select draft beer, $3 birria tacos, $6 well liquors"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lot-12-spurs-on-thursday",
+   "brand": "LOT 12 Rooftop Bar",
+   "offer": "Spurs on Thursday, 4 to 6 pm: $3 Texas canned beer and half off ranch water and cowboy queso",
+   "days": [
+    "thu"
+   ],
+   "places": [
+    {
+     "name": "LOT 12 Rooftop Bar",
+     "address": "2512 W Berry St, Fort Worth, TX 76109",
+     "lat": 32.706105,
+     "lon": -97.353563
+    }
+   ],
+   "kind": "bar",
+   "industries": [
+    "dining"
+   ],
+   "time": "4-6 pm",
+   "price": 3,
+   "summary": "from $3",
+   "link": "https://www.lot12tcu.com/happenings",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.lot12tcu.com/happenings",
+     "find": [
+      "Spurs on Thursday | 4:00 PM-6:00 PM $3 texas canned beer, 1/2 off ranch water & cowboy queso"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sidesaddle-saloon-happy-hour",
+   "brand": "Sidesaddle Saloon",
+   "offer": "Happy hour Monday to Friday, 3 to 6 pm: $3.50 domestic beer, $8 ranch water and old fashioneds",
+   "days": [
+    "weekdays"
+   ],
+   "places": [
+    {
+     "name": "Sidesaddle Saloon",
+     "address": "122 E Exchange Ave, Suite 240, Fort Worth, TX 76164",
+     "lat": 32.788833,
+     "lon": -97.347955
+    }
+   ],
+   "kind": "bar",
+   "industries": [
+    "dining"
+   ],
+   "time": "3-6 pm",
+   "price": 3.5,
+   "summary": "from $3.50",
+   "link": "https://www.sidessaddlesaloon.com/happy-hour",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.sidessaddlesaloon.com/happy-hour",
+     "find": [
+      "Happy Hour Monday-Friday 3:00-6:00PM RANCH WATER $8 OLD FASHIONED $8 DOMESTIC BEER $3.5"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "jue-let-happy-hour",
+   "brand": "Jue Let",
+   "offer": "Happy hour Monday to Friday, 4 to 6 pm: $5 cocktails, house wines, drafts and snacks",
+   "days": [
+    "weekdays"
+   ],
+   "places": [
+    {
+     "name": "Jue Let",
+     "address": "312 Pearl Pkwy, Bldg 2, Ste 2107, San Antonio, TX 78215",
+     "lat": 29.442348,
+     "lon": -98.479976
+    }
+   ],
+   "kind": "bar",
+   "industries": [
+    "dining"
+   ],
+   "time": "4-6 pm",
+   "price": 5,
+   "summary": "$5 drinks & snacks",
+   "link": "https://www.juelet.com/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.juelet.com/",
+     "find": [
+      "Happy Hour Monday-Friday 4pm-6pm $5 Cocktails $5 House Wines + Drafts $5 Snacks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "best-quality-daughter-happy-hour",
+   "brand": "Best Quality Daughter",
+   "offer": "Happy hour Monday to Friday, 3 to 6 pm: half off wines by the glass and house cocktails",
+   "days": [
+    "weekdays"
+   ],
+   "places": [
+    {
+     "name": "Best Quality Daughter",
+     "address": "602 Avenue A, San Antonio, TX 78215",
+     "lat": 29.440962,
+     "lon": -98.479526
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "3-6 pm",
+   "pct": 50,
+   "link": "https://www.bestqualitydaughter.com/menu/happy-hour",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.bestqualitydaughter.com/menu/happy-hour",
+     "find": [
+      "Monday-Friday, 3pm-6pm HALF OFF ALL WINES BY THE GLASS",
+      "HALF OFF ALL HOUSE COCKTAILS"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ladino-happy-hour",
+   "brand": "Ladino",
+   "offer": "Happy hour Monday to Friday, 5 to 6:30 pm in the upstairs bar: $5 off house cocktails and wines by the glass, $2 off beer",
+   "days": [
+    "weekdays"
+   ],
+   "places": [
+    {
+     "name": "Ladino",
+     "address": "200 E Grayson St #100, San Antonio, TX 78215",
+     "lat": 29.444243,
+     "lon": -98.480379
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "5-6:30 pm",
+   "summary": "$5 off cocktails",
+   "link": "https://ladinosatx.com/menus/happy-hour-menu",
+   "conditions": [
+    "in the upstairs bar"
+   ],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://ladinosatx.com/menus/happy-hour-menu",
+     "find": [
+      "HAPPY HOUR SPECIALS $5 OFF HOUSE COCKTAILS & WINES BY THE GLASS $2 OFF BEER",
+      "Join us upstairs in the Ladino bar for Happy Hour every week day!"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "down-on-grayson-happy-hour",
+   "brand": "Down on Grayson",
+   "offer": "Happy hour Monday to Friday, 3 to 6 pm: $5 frozen drinks, $6 draft beer, wells and select wines, half-price appetizers",
+   "days": [
+    "weekdays"
+   ],
+   "places": [
+    {
+     "name": "Down on Grayson",
+     "address": "303 E Grayson St, San Antonio, TX 78215",
+     "lat": 29.443975,
+     "lon": -98.478459
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "3-6 pm",
+   "price": 5,
+   "summary": "from $5",
+   "link": "https://www.downongrayson.com/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.downongrayson.com/",
+     "find": [
+      "HAPPY HOUR Monday-Friday | 3-6pm $5 Frozens $6 Draft Beer & Wells $8 Spicy Margaritas $6 Select Wines 1/2 OFF Appetizers"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "double-standard-happy-hour",
+   "brand": "Double Standard",
+   "offer": "Happy hour every day, 11:30 am to 6 pm: $1.50 Texas oysters, $2 select drafts, $4 double wells, $7 select cocktails",
+   "days": [
+    "daily"
+   ],
+   "places": [
+    {
+     "name": "Double Standard",
+     "address": "114 E Houston St, San Antonio, TX 78205",
+     "lat": 29.426365,
+     "lon": -98.493251
+    }
+   ],
+   "kind": "bar",
+   "industries": [
+    "dining"
+   ],
+   "time": "11:30 am - 6 pm",
+   "price": 1.5,
+   "summary": "$1.50 oysters",
+   "link": "https://www.doublestandardsatx.com/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.doublestandardsatx.com/",
+     "find": [
+      "Join Us for Happy Hour Daily from 11:30am to 6pm: $1.50 Texas oysters, $2 select draft beers, $4 double well drinks, and $7 select cocktails"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pink-shark-shark-hour",
+   "brand": "Pink Shark",
+   "offer": "Shark Hour every day, 3 to 8 pm: 99-cent oysters while they last and $9 martini flights",
+   "days": [
+    "daily"
+   ],
+   "places": [
+    {
+     "name": "Pink Shark",
+     "address": "203 N Presa St, San Antonio, TX 78205",
+     "lat": 29.423396,
+     "lon": -98.489366
+    }
+   ],
+   "kind": "bar",
+   "industries": [
+    "dining"
+   ],
+   "time": "3-8 pm",
+   "price": 0.99,
+   "summary": "99¢ oysters",
+   "link": "https://www.pinksharkbar.com/post/best-happy-hour-in-downtown-san-antonio-pink-shark-s-complete-shark-hour-guide",
+   "conditions": [
+    "oysters while they last"
+   ],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.pinksharkbar.com/post/best-happy-hour-in-downtown-san-antonio-pink-shark-s-complete-shark-hour-guide",
+     "find": [
+      "Pink Shark's Shark Hour is 3 pm to 8 pm daily in downtown San Antonio",
+      "$0.99 oysters until 8 pm or until they sell out",
+      "$9 martini flights the whole time"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "river-north-icehouse-happy-hour",
+   "brand": "River North Icehouse",
+   "offer": "Happy hour Monday to Thursday, 4 to 7 pm: $2 off house cocktails, $5 frozen drinks, $1 off drafts",
+   "days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu"
+   ],
+   "places": [
+    {
+     "name": "River North Icehouse",
+     "address": "317 W Jones Ave, San Antonio, TX 78215",
+     "lat": 29.437597,
+     "lon": -98.482966
+    }
+   ],
+   "kind": "bar",
+   "industries": [
+    "dining"
+   ],
+   "time": "4-7 pm",
+   "price": 5,
+   "summary": "$2 off cocktails",
+   "link": "https://rivernorthicehouse.com/specials",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://rivernorthicehouse.com/specials",
+     "find": [
+      "Monday Happy Hour!",
+      "$2.00 Off House Cocktails",
+      "$5.00 Frozen Drinks",
+      "$1.00 Off All Drafts 04:00 PM - 07:00 PM"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "river-north-icehouse-friday-happy-hour",
+   "brand": "River North Icehouse",
+   "offer": "Happy hour on Fridays, 2 to 7 pm: $2 off house cocktails, $5 frozen drinks, $1 off drafts",
+   "days": [
+    "fri"
+   ],
+   "places": [
+    {
+     "name": "River North Icehouse",
+     "address": "317 W Jones Ave, San Antonio, TX 78215",
+     "lat": 29.437597,
+     "lon": -98.482966
+    }
+   ],
+   "kind": "bar",
+   "industries": [
+    "dining"
+   ],
+   "time": "2-7 pm",
+   "price": 5,
+   "summary": "$2 off cocktails",
+   "link": "https://rivernorthicehouse.com/specials",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://rivernorthicehouse.com/specials",
+     "find": [
+      "Friday Happy Hour!",
+      "$1.00 Off All Drafts 02:00 PM - 07:00 PM"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "river-north-icehouse-monday-wings",
+   "brand": "River North Icehouse",
+   "offer": "$1 wings on Mondays, 5 to 11 pm, while they last",
+   "days": [
+    "mon"
+   ],
+   "places": [
+    {
+     "name": "River North Icehouse",
+     "address": "317 W Jones Ave, San Antonio, TX 78215",
+     "lat": 29.437597,
+     "lon": -98.482966
+    }
+   ],
+   "kind": "bar",
+   "industries": [
+    "dining"
+   ],
+   "time": "5-11 pm",
+   "price": 1,
+   "summary": "$1 wings",
+   "link": "https://rivernorthicehouse.com/specials",
+   "conditions": [
+    "while they last"
+   ],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://rivernorthicehouse.com/specials",
+     "find": [
+      "Monday Happy Hour!",
+      "$1 Wings! (Until Sold Out) 05:00 PM - 11:00 PM"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "river-north-icehouse-tuesday-tacos",
+   "brand": "River North Icehouse",
+   "offer": "$1.50 tacos, $3 hot dogs and $3 fries on Tuesdays, 5 to 11 pm, while they last",
+   "days": [
+    "tue"
+   ],
+   "places": [
+    {
+     "name": "River North Icehouse",
+     "address": "317 W Jones Ave, San Antonio, TX 78215",
+     "lat": 29.437597,
+     "lon": -98.482966
+    }
+   ],
+   "kind": "bar",
+   "industries": [
+    "dining"
+   ],
+   "time": "5-11 pm",
+   "price": 1.5,
+   "summary": "$1.50 tacos",
+   "link": "https://rivernorthicehouse.com/specials",
+   "conditions": [
+    "while they last"
+   ],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://rivernorthicehouse.com/specials",
+     "find": [
+      "Tuesday Happy Hour!",
+      "$1.50 Tacos • $3 Hot Dogs • $3 Basket of Fries (Until Sold Out) 05:00 PM - 11:00 PM"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "river-north-icehouse-steak-night",
+   "brand": "River North Icehouse",
+   "offer": "Wednesday Steak Night, 7 to 11 pm: a $20 steak with potato, while they last",
+   "days": [
+    "wed"
+   ],
+   "places": [
+    {
+     "name": "River North Icehouse",
+     "address": "317 W Jones Ave, San Antonio, TX 78215",
+     "lat": 29.437597,
+     "lon": -98.482966
+    }
+   ],
+   "kind": "bar",
+   "industries": [
+    "dining"
+   ],
+   "time": "7-11 pm",
+   "price": 20,
+   "summary": "$20 steak",
+   "link": "https://rivernorthicehouse.com/specials",
+   "conditions": [
+    "while they last"
+   ],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://rivernorthicehouse.com/specials",
+     "find": [
+      "Wednesday Happy Hour!",
+      "Steak Night! $20 Steak served with Potato (Until Sold Out) 07:00 PM - 11:00 PM"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "costa-pacifica-oyster-wednesday",
+   "brand": "Costa Pacifica Margarita Garden",
+   "offer": "Oyster Wednesdays: $1 oysters and $5 margaritas",
+   "days": [
+    "wed"
+   ],
+   "places": [
+    {
+     "name": "Costa Pacifica Margarita Garden",
+     "address": "875 E Ashby Pl, Bldg 3, San Antonio, TX 78212",
+     "lat": 29.446894,
+     "lon": -98.482239
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "price": 1,
+   "summary": "$1 oysters",
+   "link": "https://www.costapacificamargaritagarden.com/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.costapacificamargaritagarden.com/",
+     "find": [
+      "Oyster Wednesdays",
+      "$1 oysters + $5 margs"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rosarios-happy-hour",
+   "brand": "Rosario's ComidaMex & Bar",
+   "offer": "Happy hour Tuesday to Thursday, 3 to 6 pm at the main bar: $2 off select cocktails and appetizers, $8 house margaritas",
+   "days": [
+    "tue",
+    "wed",
+    "thu"
+   ],
+   "places": [
+    {
+     "name": "Rosario's ComidaMex & Bar",
+     "address": "722 S St Marys St, San Antonio, TX 78205",
+     "lat": 29.417557,
+     "lon": -98.490102
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "3-6 pm",
+   "summary": "$2 off cocktails & apps",
+   "link": "https://www.rosariossa.com/happy-hour/",
+   "conditions": [
+    "main bar only"
+   ],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.rosariossa.com/happy-hour/",
+     "find": [
+      "Main Bar Happy Hour $2 Off Select Cocktails and Appetizers Tuesday - Thursday | 3PM - 6PM | Inside Rosario's Main Bar"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pharm-table-happy-hour",
+   "brand": "Pharm Table",
+   "offer": "Happy hour Thursday and Sunday, 5 to 7 pm: half off bottles of wine under $100",
+   "days": [
+    "thu",
+    "sun"
+   ],
+   "places": [
+    {
+     "name": "Pharm Table",
+     "address": "611 S Presa St, Suite 106, San Antonio, TX 78210",
+     "lat": 29.415304,
+     "lon": -98.488726
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "5-7 pm",
+   "pct": 50,
+   "link": "https://www.pharmtable.com/faqs",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.pharmtable.com/faqs",
+     "find": [
+      "we run a happy hour Thursday & Sunday from 5:00 PM - 7:00 PM. We offer 50% off bottles of wine under $100"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "liberty-bar-monday-wine",
+   "brand": "Liberty Bar",
+   "offer": "Half-price wine on Mondays, all day, every bottle",
+   "days": [
+    "mon"
+   ],
+   "places": [
+    {
+     "name": "Liberty Bar",
+     "address": "1111 S Alamo St, San Antonio, TX 78210",
+     "lat": 29.412532,
+     "lon": -98.491974
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "pct": 50,
+   "link": "https://www.liberty-bar.com/menu",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.liberty-bar.com/menu",
+     "find": [
+      "Mondays: Half-Price Wine, all day, all bottles."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "liberty-bar-thursday-margaritas",
+   "brand": "Liberty Bar",
+   "offer": "Half-price house margaritas on Thursdays",
+   "days": [
+    "thu"
+   ],
+   "places": [
+    {
+     "name": "Liberty Bar",
+     "address": "1111 S Alamo St, San Antonio, TX 78210",
+     "lat": 29.412532,
+     "lon": -98.491974
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "pct": 50,
+   "link": "https://www.liberty-bar.com/menu",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.liberty-bar.com/menu",
+     "find": [
+      "Thursdays: Half-Price House Margaritas."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "liberty-bar-saturday-mimosas",
+   "brand": "Liberty Bar",
+   "offer": "Half-price orange juice mimosas on Saturdays",
+   "days": [
+    "sat"
+   ],
+   "places": [
+    {
+     "name": "Liberty Bar",
+     "address": "1111 S Alamo St, San Antonio, TX 78210",
+     "lat": 29.412532,
+     "lon": -98.491974
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "pct": 50,
+   "link": "https://www.liberty-bar.com/menu",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.liberty-bar.com/menu",
+     "find": [
+      "Saturdays: Half-Price OJ Mimosas"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "angry-owl-taco-tuesday",
+   "brand": "Angry Owl Southwest Grill & Cantina",
+   "offer": "Tuesdays: 2 tacos for $5 (picadillo or carnitas) and $2.50 Tecates",
+   "days": [
+    "tue"
+   ],
+   "places": [
+    {
+     "name": "Angry Owl Southwest Grill & Cantina",
+     "address": "4799 N Mesa St, El Paso, TX 79912",
+     "lat": 31.806693,
+     "lon": -106.509451
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "price": 2.5,
+   "summary": "2 tacos $5",
+   "link": "https://angryowlgrill.com/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://angryowlgrill.com/",
+     "find": [
+      "TUESDAY 2 Tacos for $5 (picadillo or carnitas)",
+      "$2.50 Tecates"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "angry-owl-nacho-wednesday",
+   "brand": "Angry Owl Southwest Grill & Cantina",
+   "offer": "Wednesdays: $7 classic nachos",
+   "days": [
+    "wed"
+   ],
+   "places": [
+    {
+     "name": "Angry Owl Southwest Grill & Cantina",
+     "address": "4799 N Mesa St, El Paso, TX 79912",
+     "lat": 31.806693,
+     "lon": -106.509451
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "price": 7,
+   "summary": "$7 nachos",
+   "link": "https://angryowlgrill.com/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://angryowlgrill.com/",
+     "find": [
+      "WEDNESDAY $7 Classic Nachos"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "angry-owl-friday-margaritas",
+   "brand": "Angry Owl Southwest Grill & Cantina",
+   "offer": "Fridays: $2 off margaritas",
+   "days": [
+    "fri"
+   ],
+   "places": [
+    {
+     "name": "Angry Owl Southwest Grill & Cantina",
+     "address": "4799 N Mesa St, El Paso, TX 79912",
+     "lat": 31.806693,
+     "lon": -106.509451
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "summary": "$2 off margaritas",
+   "link": "https://angryowlgrill.com/",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://angryowlgrill.com/",
+     "find": [
+      "FRIDAY $2 OFF Margaritas"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "el-paso-biergarten-poutine-monday",
+   "brand": "El Paso Biergarten",
+   "offer": "Mondays: $7 poutine fries and $3 Mexican bottled beer",
+   "days": [
+    "mon"
+   ],
+   "places": [
+    {
+     "name": "El Paso Biergarten",
+     "address": "5200 Doniphan Dr, El Paso, TX 79932",
+     "lat": 31.84912,
+     "lon": -106.582736
+    }
+   ],
+   "kind": "bar",
+   "industries": [
+    "dining"
+   ],
+   "price": 3,
+   "summary": "$3 beers",
+   "link": "https://elpasobiergarten.com/daily-and-events",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://elpasobiergarten.com/daily-and-events",
+     "find": [
+      "Monday: $7 Poutine Fries $3 Mexican Bottle"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "el-paso-biergarten-western-wednesday",
+   "brand": "El Paso Biergarten",
+   "offer": "Western Wednesday: $1 chicken wings (5 or more) and $2.50 Lone Star",
+   "days": [
+    "wed"
+   ],
+   "places": [
+    {
+     "name": "El Paso Biergarten",
+     "address": "5200 Doniphan Dr, El Paso, TX 79932",
+     "lat": 31.84912,
+     "lon": -106.582736
+    }
+   ],
+   "kind": "bar",
+   "industries": [
+    "dining"
+   ],
+   "price": 1,
+   "summary": "$1 wings",
+   "link": "https://elpasobiergarten.com/daily-and-events",
+   "conditions": [
+    "5 wings or more"
+   ],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://elpasobiergarten.com/daily-and-events",
+     "find": [
+      "Wednesday: Western Wednesday $1 Chicken Wings (when you buy 5 or more) $2.50 Lonestar beer"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cabo-joes-monday",
+   "brand": "Cabo Joe's",
+   "offer": "Mondays: $1 rolled tacos, $2.50 mini beers and $5.99 Corona-Ritas",
+   "days": [
+    "mon"
+   ],
+   "places": [
+    {
+     "name": "Cabo Joe's",
+     "address": "7942 Gateway Blvd E, El Paso, TX 79915",
+     "lat": 31.752989,
+     "lon": -106.346689
+    }
+   ],
+   "kind": "bar",
+   "industries": [
+    "dining"
+   ],
+   "price": 1,
+   "summary": "$1 rolled tacos",
+   "link": "https://cabojoesep.com/",
+   "conditions": [
+    "food specials with the purchase of a drink"
+   ],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://cabojoesep.com/",
+     "find": [
+      "Monday Specials $1 Rolled Tacos $2.50 Mini Beers $5.99 Corona-Rita's",
+      "All food specials are valid with purchase of beverage"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cabo-joes-tuesday",
+   "brand": "Cabo Joe's",
+   "offer": "Tuesdays: $1 tacos al pastor",
+   "days": [
+    "tue"
+   ],
+   "places": [
+    {
+     "name": "Cabo Joe's",
+     "address": "7942 Gateway Blvd E, El Paso, TX 79915",
+     "lat": 31.752989,
+     "lon": -106.346689
+    }
+   ],
+   "kind": "bar",
+   "industries": [
+    "dining"
+   ],
+   "price": 1,
+   "summary": "$1 tacos",
+   "link": "https://cabojoesep.com/",
+   "conditions": [
+    "food specials with the purchase of a drink"
+   ],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://cabojoesep.com/",
+     "find": [
+      "Tuesday Specials $1 Tacos al Pastor",
+      "All food specials are valid with purchase of beverage"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cabo-joes-wednesday",
+   "brand": "Cabo Joe's",
+   "offer": "Wednesdays: 5 wings for $5, $4.99 Mexican pints and $4 select whiskeys",
+   "days": [
+    "wed"
+   ],
+   "places": [
+    {
+     "name": "Cabo Joe's",
+     "address": "7942 Gateway Blvd E, El Paso, TX 79915",
+     "lat": 31.752989,
+     "lon": -106.346689
+    }
+   ],
+   "kind": "bar",
+   "industries": [
+    "dining"
+   ],
+   "price": 4,
+   "summary": "5 wings $5",
+   "link": "https://cabojoesep.com/",
+   "conditions": [
+    "food specials with the purchase of a drink"
+   ],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://cabojoesep.com/",
+     "find": [
+      "Wednesday Specials 5 Wings for $5 $4.99 Mexican Pints $4 Select Whiskeys",
+      "All food specials are valid with purchase of beverage"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cabo-joes-friday",
+   "brand": "Cabo Joe's",
+   "offer": "Fridays: buy-one-get-one tacos, $1 Modelitos while they last, $5 house margaritas",
+   "days": [
+    "fri"
+   ],
+   "places": [
+    {
+     "name": "Cabo Joe's",
+     "address": "7942 Gateway Blvd E, El Paso, TX 79915",
+     "lat": 31.752989,
+     "lon": -106.346689
+    }
+   ],
+   "kind": "bar",
+   "industries": [
+    "dining"
+   ],
+   "price": 1,
+   "summary": "BOGO tacos",
+   "link": "https://cabojoesep.com/",
+   "conditions": [
+    "food specials with the purchase of a drink"
+   ],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://cabojoesep.com/",
+     "find": [
+      "Friday Specials BOGO Tacos $1 Modelitos (while they last) $5 House Margaritas",
+      "All food specials are valid with purchase of beverage"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cabo-joes-saturday",
+   "brand": "Cabo Joe's",
+   "offer": "Saturdays: half-off burritos, $5 tea shots and $5 tall Hoop Tea",
+   "days": [
+    "sat"
+   ],
+   "places": [
+    {
+     "name": "Cabo Joe's",
+     "address": "7942 Gateway Blvd E, El Paso, TX 79915",
+     "lat": 31.752989,
+     "lon": -106.346689
+    }
+   ],
+   "kind": "bar",
+   "industries": [
+    "dining"
+   ],
+   "pct": 50,
+   "summary": "half-off burritos",
+   "link": "https://cabojoesep.com/",
+   "conditions": [
+    "food specials with the purchase of a drink"
+   ],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://cabojoesep.com/",
+     "find": [
+      "Saturday Specials Half-off Burritos $5 Tea Shots $5 Tall Hoop Tea",
+      "All food specials are valid with purchase of beverage"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wing-kings-wing-wednesday",
+   "brand": "Wing Kings",
+   "offer": "Wing Wednesday: 10 bone-in wings for $10, all day, dine-in or to go",
+   "days": [
+    "wed"
+   ],
+   "places": [
+    {
+     "name": "Wing Kings (Trawood)",
+     "address": "3150 Trawood Dr, El Paso, TX 79936",
+     "lat": 31.766522,
+     "lon": -106.298041
+    },
+    {
+     "name": "Wing Kings (Montwood)",
+     "address": "9640 Montwood Dr, El Paso, TX 79925",
+     "lat": 31.773,
+     "lon": -106.356675
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "price": 10,
+   "summary": "10 wings $10",
+   "link": "https://wingkings.com/specials",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://wingkings.com/specials",
+     "find": [
+      "Wing Wednesdays 10 for $10 Ten bone-in wings for ten dollars, all day every Wednesday"
+     ]
+    }
+   ]
   }
  ]
 }
