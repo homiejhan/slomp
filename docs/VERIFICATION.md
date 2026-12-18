@@ -2418,3 +2418,35 @@ locations.
 
 The environment's allowed hosts stay capped at about 150, so each city's sites were swapped in for the previous
 city's unused ones before reading. 351 unit tests pass.
+
+## Corpus Christi's own happy hours (Dec 18): from each place's own website
+
+The owner asked for Corpus Christi's local happy hours. A search of 2026 local roundups (Visit Corpus Christi, The
+Bend Magazine's happy-hour list and Local's List, Downtown Corpus Christi's listings; the Caller-Times turns away AI
+crawlers, and no 2026 TV station list turned up) gave 25 places with a website of their own; a dozen more had none.
+The rule is the same (DESIGN-regular-deals.md 4.3).
+
+**Added: 5 entries at 3 places**, each confirmed by Slomp's evidence check on Dec 18:
+
+| Place | Days and hours | Offer |
+|---|---|---|
+| Water Street Oyster Bar (Downtown) | every day, 3-6 pm | $5 drafts, half-price sushi rolls, oysters and white wine |
+| HT Seafood Company (Padre Island) | Mondays; Wednesdays | $1 Gulf oysters; $12 crab legs |
+| Rockit's Whiskey Bar & Saloon (Downtown) | Tue-Fri 4-7 pm; Wed and Thu | $2 beer, wells and wine; $3 whiskey and vodka |
+
+The Census geocoder doesn't know 14254 S Padre Island Dr; OpenStreetMap has the building under Scuttlebutt's, which
+HT Seafood replaced, and the pin uses it.
+
+**Left out: 22 places, with why.**
+
+- *The own site gives no days or no offer for it* (13): Brewster Street Icehouse (hours without an offer),
+  Executive Surf Club, Doc's, Pier 99, Padre Island Burger Co., BKK Thai, Tannins, The Exchange, Bar Under the Sun,
+  Katz 21, Dokyo Dauntaun, Ridley's, Lazy Beach. HT Seafood's weekday happy hour is likewise hours without an
+  offer, so only its two day specials are in.
+- *robots.txt turns away AI assistants* (4): The Post at Lamar Park, Nueces Brewing, Harrison's Landing and The
+  Mariner.
+- *Bot check* (1): Caller & Critic, on the Omni's site.
+- *Not readable from here* (4): House of Rock's happy-hour page is gone (410), Gallery 41 redirects to another
+  address, Snoopy's Pier and El Camino (Water Street Market's site) did not answer.
+
+The environment's allowed hosts took Corpus Christi's 24 sites in place of El Paso's unused ones. 351 unit tests pass.
