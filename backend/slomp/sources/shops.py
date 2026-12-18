@@ -21,6 +21,7 @@ included, so it is not asked again by every build; a store waiting its turn keep
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import hashlib
 import html as htmllib
 import json
@@ -64,6 +65,10 @@ PRODUCTS_FAILED_TTL = 7 * DAY   # a shop platform whose product listing is close
 # and remembered each as a closed listing for a week: half the shops' deals left the site. A 429 says nothing about
 # the shop. After a few in one build, the platform's other shops keep what they have and wait for the next build.
 SLOW_AFTER = 3
+# Run 218 brought those shops back to be looked at again, and Shopify turned their home pages away too: a home page's
+# 429 is counted with the platform's (the platform is not known yet; Shopify is the one that limits) and not remembered.
+# And Shopify's shops are read a few at a time, so a build asks less of it at once.
+SHOPIFY_AT_ONCE = 4
 _SLOW_DOWN = re.compile(r"\(HTTP 429\)")
 ITEMS_TTL = DAY              # what it has on sale
 SITES_PER_BUILD = 600        # sites read over the network in one build, at most
@@ -391,6 +396,7 @@ class ShopSites:
         self.http = http
         self.budget = SITES_PER_BUILD
         self._slowed: Counter = Counter()          # HTTP 429s from each platform in this build
+        self._gates: dict[str, asyncio.Semaphore] = {}
 
     async def directory(self) -> tuple[dict[str, ShopSite], str]:
         """The shops on the map that give a website, by site, and "" or why the map could not be read: each Overpass
@@ -460,8 +466,8 @@ class ShopSites:
         rec = self._cached(site.url)
         platform, api, note = _record(rec) if rec else ("", "", "")
         if rec is None or (fetch and platform not in PLATFORMS and (not rec.fresh or _SLOW_DOWN.search(note))):
-            if not fetch:
-                out.note = NOT_YET
+            if not fetch or self._slowed["shopify"] >= SLOW_AFTER:
+                out.note = NOT_YET                 # its turn, or the build was asked to slow down: a later build
                 return out
             rec, platform, note = await self._look(site, out)
             api = ""
@@ -475,20 +481,21 @@ class ShopSites:
         if fetch and self._slowed[platform] >= SLOW_AFTER:
             fetch = False                          # the platform asked this build to slow down: keep what is kept
         failed, slowed, passing = "", False, False
-        for url, key, size, pages, extra, parse, kept, count in self._products(site, rec, platform, api):
-            got = SiteRead()
-            got.items = await self._pages(got, url, key, size, pages, extra, parse, kept, count, fetch)
-            slowed, passing = slowed or got.slowed, passing or got.passing
-            out.fetched += got.fetched
-            out.charged = out.charged or got.charged
-            if got.read_at:
-                out.items, out.read_at, out.note = got.items, got.read_at, ""
-                path = urlsplit(url).path
-                if got.charged and (path != api and platform == "woocommerce" or rec.expires_at - time.time() < 7 * DAY):
-                    # the listing answered: the site is what the record says, for another while
-                    self._remember(site, f"the site runs on {platform} {path}".strip(), RECORD_TTL, rec.final_url)
-                return out
-            failed = got.note if failed in ("", NOT_YET) else failed
+        async with (self._gates.get(platform) if fetch else None) or contextlib.nullcontext():
+            for url, key, size, pages, extra, parse, kept, count in self._products(site, rec, platform, api):
+                got = SiteRead()
+                got.items = await self._pages(got, url, key, size, pages, extra, parse, kept, count, fetch)
+                slowed, passing = slowed or got.slowed, passing or got.passing
+                out.fetched += got.fetched
+                out.charged = out.charged or got.charged
+                if got.read_at:
+                    out.items, out.read_at, out.note = got.items, got.read_at, ""
+                    path = urlsplit(url).path
+                    if got.charged and (path != api and platform == "woocommerce" or rec.expires_at - time.time() < 7 * DAY):
+                        # the listing answered: the site is what the record says, for another while
+                        self._remember(site, f"the site runs on {platform} {path}".strip(), RECORD_TTL, rec.final_url)
+                    return out
+                failed = got.note if failed in ("", NOT_YET) else failed
         out.note, out.slowed = failed, slowed
         if slowed:
             self._slowed[platform] += 1
@@ -510,6 +517,10 @@ class ShopSites:
                 return None, "", e.reason
             note, ttl = e.reason, FAILED_TTL
         except FetchError as e:
+            if e.status == 429:                   # asked to slow down: nothing learned about the site
+                out.slowed = True
+                self._slowed["shopify"] += 1
+                return None, "", f"the site could not be read ({e.reason})"
             note, ttl = f"the site could not be read ({e.reason})", ERROR_TTL
         else:
             out.fetched += 1
@@ -575,6 +586,7 @@ class ShopSites:
         products have fallen due, then sites never read, then second looks; the rest use what is kept."""
         self.budget = SITES_PER_BUILD if budget is None else budget
         self._slowed = Counter()
+        self._gates = {"shopify": asyncio.Semaphore(SHOPIFY_AT_ONCE)}
         order = sorted(sites, key=lambda s: (self.need(s), hashlib.sha1(s.host.encode()).hexdigest()))
         fetch = {s.host for s in [s for s in order if self.need(s)][:max(0, self.budget)]}
         self.budget -= len(fetch)

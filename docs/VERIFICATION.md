@@ -2504,3 +2504,14 @@ deals and wait for the next build instead of being turned away one by one. A sho
 due again at once, so the ~200 of run 217 come back at the next build, and a shop whose server fails (5xx, no answer)
 is looked at again in three days rather than seven. The build log now keeps an HTTP status in its summary of shops
 not read, so the next such drop says what it was. Three unit tests; 354 pass.
+
+### Run 218: the shops came back to be looked at, and their home pages were turned away too (Dec 18)
+
+Run 218 published Corpus Christi's and Arlington's happy hours (305 regular deals, up 19) and still read 178 Shopify
+shops. Its log, which now keeps the HTTP status, said why: "the site could not be read (HTTP 429) 217". The fix above
+made run 217's shops due again, but their records had lost the platform, so each was looked at from its home page
+first, and Shopify answered those with 429 as well; the home-page read still remembered a 429 for three days.
+
+Now a home page's 429 is not remembered either, and counts toward the same limit: after three in a build, shops not
+yet known wait for the next build like the platform's known shops. And Shopify's shops are read four at a time, not
+24, so a build asks less of Shopify at once. Two more unit tests; 356 pass.
