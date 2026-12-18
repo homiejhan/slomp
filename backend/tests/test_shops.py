@@ -420,9 +420,10 @@ def test_a_platform_asking_to_slow_down_is_not_a_closed_listing(tmp_path):
     assert all(reads[h].note.startswith("not read yet") for h in waited)
     asked = [k for k in net.calls if "products.json" in k]
     assert len(asked) == SLOW_AFTER
-    # nothing was remembered against the shops: each is still a Shopify shop, due again at the next build
-    assert all(sh.need(s) == 1 for s in sites)
-    assert net.client.store.cache_get("https://shop0.example/").body == b"<!-- slomp: the site runs on shopify -->"
+    # nothing was remembered against the shops: each is a Shopify shop or not read yet, due again at the next build
+    assert all(sh.need(s) == (1 if s.host in slowed else 2) for s in sites)
+    assert all(net.client.store.cache_get(f"https://{h}/").body == b"<!-- slomp: the site runs on shopify -->"
+               for h in slowed)
     # the next build, not asked to slow down, reads them
     for i in range(8):
         pages[f"https://shop{i}.example/products.json?limit=250&page=1"] = SHOPIFY
@@ -455,3 +456,46 @@ def test_a_failing_shop_server_is_looked_at_again_sooner_than_a_closed_listing(t
     assert reads["shop1.example"].note == "the products could not be read (HTTP 503)"
     left = {h: net.client.store.cache_get(f"https://{h}/").expires_at - time.time() for h in reads}
     assert left["shop1.example"] <= ERROR_TTL * 2 < PRODUCTS_FAILED_TTL <= left["shop0.example"]
+
+
+def test_a_home_page_that_asks_to_slow_down_is_not_remembered_and_the_rest_wait(tmp_path):
+    # Run 218 (Dec 18, 2026): the shops brought back were looked at again, and Shopify turned their home pages away too;
+    # each was remembered for three days as a site that could not be read
+    from slomp.http import FetchError
+    from slomp.sources.shops import SLOW_AFTER
+    pages = {}
+    for i in range(6):
+        pages[f"https://new{i}.example/robots.txt"] = ""
+        pages[f"https://new{i}.example/"] = FetchError(f"https://new{i}.example/", "HTTP 429", 429)
+    net = _Net(tmp_path, pages)
+    sh = ShopSites(net.client)
+    sites = [_site(f"new{i}.example") for i in range(6)]
+    reads = asyncio.run(sh.read_all(sites, budget=10, at_once=1))
+    assert sum(r.slowed for r in reads.values()) == SLOW_AFTER
+    assert all(r.note.startswith("not read yet") for r in reads.values() if not r.slowed)
+    assert all(net.client.store.cache_get(f"https://new{i}.example/") is None for i in range(6))
+    assert all(sh.need(s) == 2 for s in sites)                 # still never read: first in line next time
+
+
+def test_shopify_shops_are_read_a_few_at_a_time(tmp_path):
+    from slomp.sources.shops import SHOPIFY_AT_ONCE
+    pages = _shopify_shops(12, lambda url: SHOPIFY)
+    net = _Net(tmp_path, pages)
+    plain = net.client._fetch
+    busy = {"now": 0, "most": 0}
+
+    async def fetch(url, params, headers, html, timeout_s):
+        if "products.json" not in url:
+            return await plain(url, params, headers, html, timeout_s)
+        busy["now"] += 1
+        busy["most"] = max(busy["most"], busy["now"])
+        await asyncio.sleep(0.01)
+        try:
+            return await plain(url, params, headers, html, timeout_s)
+        finally:
+            busy["now"] -= 1
+    net.client._fetch = fetch
+    sh = ShopSites(net.client)
+    reads = asyncio.run(sh.read_all([_site(f"shop{i}.example") for i in range(12)], budget=20, at_once=24))
+    assert all(len(r.items) == 2 for r in reads.values())
+    assert busy["most"] == SHOPIFY_AT_ONCE
