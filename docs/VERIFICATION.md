@@ -2489,3 +2489,18 @@ match.
 
 The environment's allowed hosts took Arlington's 29 sites in place of Corpus Christi's unused ones and five no longer
 needed. 351 unit tests pass.
+
+### Run 217 lost half the shops' deals to Shopify's "too many requests" (Dec 18)
+
+Run 217 published the new happy hours (286 regular deals, up 45) and read about half as many shop sites as the runs
+before it: 178 Shopify shops against 382, 133 sites with 1,169 deals against 260 with 2,422. The code that reads them
+had not changed; "the products could not be read" went from 114 shops to 318. Read from here the same morning, one of
+those shops answered HTTP 429, "too many requests", even for its robots.txt. Shopify limits how much one address may
+ask of all its shops together, and a build reads 24 shops at once from one GitHub machine. Each shop it turned away
+was remembered as a closed listing and left alone for a week.
+
+Now a 429 is not remembered against the shop. After three in one build, the platform's other shops keep their last
+deals and wait for the next build instead of being turned away one by one. A shop already remembered with a 429 is
+due again at once, so the ~200 of run 217 come back at the next build, and a shop whose server fails (5xx, no answer)
+is looked at again in three days rather than seven. The build log now keeps an HTTP status in its summary of shops
+not read, so the next such drop says what it was. Three unit tests; 354 pass.

@@ -59,6 +59,12 @@ RECORD_TTL = 30 * DAY        # which platform a shop's site runs on: looked at a
 FAILED_TTL = 14 * DAY        # a site behind a bot check or robots.txt, or with no page at its address: tried again then
 ERROR_TTL = 3 * DAY          # a site that did not answer, or answered with an error
 PRODUCTS_FAILED_TTL = 7 * DAY   # a shop platform whose product listing is closed
+# Shopify answers "too many requests" (HTTP 429) to an address that asks too much of it, across all its shops. Run
+# 217 (Dec 18, 2026) read 24 shops at once from one GitHub machine, was told to slow down by about 200 Shopify shops,
+# and remembered each as a closed listing for a week: half the shops' deals left the site. A 429 says nothing about
+# the shop. After a few in one build, the platform's other shops keep what they have and wait for the next build.
+SLOW_AFTER = 3
+_SLOW_DOWN = re.compile(r"\(HTTP 429\)")
 ITEMS_TTL = DAY              # what it has on sale
 SITES_PER_BUILD = 600        # sites read over the network in one build, at most
 PLATFORMS = ("shopify", "woocommerce")
@@ -259,6 +265,8 @@ class SiteRead:
     fetched: int = 0               # requests this read made over the network
     read_at: float = 0.0           # when what it states was read (the oldest of its product pages)
     charged: bool = False          # it was read over the network this time, not answered from what is kept
+    slowed: bool = False           # the platform asked Slomp to slow down (HTTP 429): nothing learned about the shop
+    passing: bool = False          # it failed in a way that passes (a server error, no answer): looked at again soon
 
 
 def _money(v) -> Optional[float]:
@@ -382,6 +390,7 @@ class ShopSites:
     def __init__(self, http: PoliteClient):
         self.http = http
         self.budget = SITES_PER_BUILD
+        self._slowed: Counter = Counter()          # HTTP 429s from each platform in this build
 
     async def directory(self) -> tuple[dict[str, ShopSite], str]:
         """The shops on the map that give a website, by site, and "" or why the map could not be read: each Overpass
@@ -437,12 +446,12 @@ class ShopSites:
         rec = self._cached(site.url)
         if rec is None:
             return 2
-        platform, api, _ = _record(rec)
+        platform, api, note = _record(rec)
         if platform in PLATFORMS:
             url, key, size, _, extra, *_ = self._products(site, rec, platform, api)[0]
             page = self._cached(url, {**(extra or {}), key: size, "page": 1})
             return 0 if page and page.fresh else 1
-        return 0 if rec.fresh else 3
+        return 0 if rec.fresh and not _SLOW_DOWN.search(note) else 3
 
     async def read(self, site: ShopSite, fetch: bool = True) -> SiteRead:
         """What the site has on sale. With `fetch` off, only what is kept is used, though it has fallen due: a store
@@ -450,7 +459,7 @@ class ShopSites:
         out = SiteRead()
         rec = self._cached(site.url)
         platform, api, note = _record(rec) if rec else ("", "", "")
-        if rec is None or (not rec.fresh and fetch and platform not in PLATFORMS):
+        if rec is None or (fetch and platform not in PLATFORMS and (not rec.fresh or _SLOW_DOWN.search(note))):
             if not fetch:
                 out.note = NOT_YET
                 return out
@@ -463,10 +472,13 @@ class ShopSites:
         if platform not in PLATFORMS:
             out.note = "the site runs on no platform Slomp reads"
             return out
-        failed = ""
+        if fetch and self._slowed[platform] >= SLOW_AFTER:
+            fetch = False                          # the platform asked this build to slow down: keep what is kept
+        failed, slowed, passing = "", False, False
         for url, key, size, pages, extra, parse, kept, count in self._products(site, rec, platform, api):
             got = SiteRead()
             got.items = await self._pages(got, url, key, size, pages, extra, parse, kept, count, fetch)
+            slowed, passing = slowed or got.slowed, passing or got.passing
             out.fetched += got.fetched
             out.charged = out.charged or got.charged
             if got.read_at:
@@ -477,10 +489,13 @@ class ShopSites:
                     self._remember(site, f"the site runs on {platform} {path}".strip(), RECORD_TTL, rec.final_url)
                 return out
             failed = got.note if failed in ("", NOT_YET) else failed
-        out.note = failed
-        if failed and failed != NOT_YET:
-            # No listing answers, and nothing is kept of one: the shop has closed it. Looked at again later.
-            self._remember(site, f"not read: {failed}", PRODUCTS_FAILED_TTL, rec.final_url)
+        out.note, out.slowed = failed, slowed
+        if slowed:
+            self._slowed[platform] += 1
+        elif failed and failed != NOT_YET:
+            # No listing answers, and nothing is kept of one: the shop has closed it, or its server is failing for
+            # now. Looked at again later, sooner for the second.
+            self._remember(site, f"not read: {failed}", ERROR_TTL if passing else PRODUCTS_FAILED_TTL, rec.final_url)
         return out
 
     async def _look(self, site: ShopSite, out: SiteRead) -> tuple[Optional[CachedResponse], str, str]:
@@ -539,6 +554,8 @@ class ShopSites:
                             (f"HTTP {r.status}" if r.status != 200 else "not JSON") + ")"
                 except FetchError as e:
                     out.note = f"the products could not be read ({e.reason})"
+                    out.slowed = e.status == 429
+                    out.passing = e.status >= 500 or e.status == 0 and not isinstance(e, (Blocked, Disallowed))
                 if data is None and good:          # it answered before: the last answer stands, and stays kept
                     self.http.store.cache_put(cache_key(url, params), good)
                     data, at, out.note = _json(good.body), good.fetched_at, ""
@@ -557,6 +574,7 @@ class ShopSites:
         """Every site's read. At most `budget` sites are read over the network: first the known shop platforms whose
         products have fallen due, then sites never read, then second looks; the rest use what is kept."""
         self.budget = SITES_PER_BUILD if budget is None else budget
+        self._slowed = Counter()
         order = sorted(sites, key=lambda s: (self.need(s), hashlib.sha1(s.host.encode()).hexdigest()))
         fetch = {s.host for s in [s for s in order if self.need(s)][:max(0, self.budget)]}
         self.budget -= len(fetch)

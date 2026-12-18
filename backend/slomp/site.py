@@ -360,7 +360,8 @@ async def site_ads(svc: SlompService, ads: Ads, anchor_list: list[City], log=pri
             placed.append(m.name)
     known = [r for r in reads.values() if r.note != NOT_YET]
     kinds = Counter(r.platform for r in known if r.platform in PLATFORMS and not r.note)
-    notes = Counter(re.sub(r" \(.*$", "", r.note) for r in known if r.note)
+    # an HTTP status stays in the summary ("the products could not be read (HTTP 429)"); other details go
+    notes = Counter(re.sub(r" \((?!HTTP \d{3}\)).*$", "", r.note) for r in known if r.note)
     ads.stats.update({"shop sites": len(sites), "shop sites read": len(known), "shop sites with deals": len(made),
                       "shop deals": sum(len(d) for _, d in made)})
     log(f"stores' own sites: {sum(len(s.locations) for s in sites.values())} shops on the map with a website, "
