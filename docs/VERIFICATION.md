@@ -2481,7 +2481,13 @@ match.
   and Poured (hours without an offer), Hearsay, Mavericks, Mama Cuca's, ilusión, Mariano's Hacienda.
 - *robots.txt turns away AI assistants* (2): Rodeo Goat, 1851 Club.
 - *Not readable from here* (7): J. Gilligan's and El Arroyo did not answer, Maria Cuca's and Blue Goose dropped the
-  connection, Shakertins, El Primo's and FireHouse Gastro Park redirect to other addresses.
+  connection, Shakertins, El Primo's and FireHouse Gastro Park redirect to other addresses. Read again on Dec 20, at
+  the owner's request: J. Gilligan's now answers with a bot check; El Arroyo's address cannot be reached at all;
+  Maria Cuca's and Blue Goose answer a bare "Slomp/1.0" but hang up on Slomp's usual user agent, a refusal Slomp
+  does not get around; Shakertins' address now redirects to an unrelated coffee shop; FireHouse Gastro Park moved to
+  fhgp.info, which shows no happy hour; and El Primo's moved to primosmansfield.com, which states a daily 2-6 pm
+  happy hour with drafts from $4.50, but neither the Census geocoder nor OpenStreetMap knows its address (2300
+  Matlock Rd, Mansfield), so it has no place on the map. None could be added.
 - *No place on the map* (1): The Finch in Grand Prairie (neither the Census geocoder nor OpenStreetMap knows 2955 S
   State Hwy 161).
 - *A site not kept up* (1): Mr. B's Burger Pub's $3.25 drafts are on a page about four years old that no 2026 source
