@@ -29,6 +29,10 @@ from .terms import conditions_of, hedge_of, is_storewide, pct, post_reference, t
 CONDITIONAL = ("coupon required", "promo code", "Subscribe & Save", "Prime members", "mail-in rebate",
                "discount applied in cart", "& more (price varies by option)", "price varies by size or color")
 MAX_AGE = timedelta(hours=72)        # a post older than this is stale unless it states a future end date
+# A deal the store's own page on a deal site still lists (DealCatcher's, feeds.DEALCATCHER_STORES) is shown for a week
+# after it was posted, like a store's sale with no end (sales.UNDATED_DAYS): the page keeps a deal for weeks (a Lowe's
+# deal 78 days, Dec 21, 2026), so its listing alone doesn't say the price still holds.
+LISTED_MAX_AGE = timedelta(days=7)
 COMPARE_PER_INDUSTRY = 10            # cross-site lookups for the leading candidates in each industry
 MIN_MARKET_SITES = 2                 # other sites needed before "vs other stores" becomes the discount basis
 PER_SELLER_CAP = 5                   # the most deals one seller can hold in an industry's list
@@ -96,6 +100,12 @@ def labelled_posts(posts) -> list[tuple[str, str, str, str]]:
     return out
 
 
+# DealCatcher's own categories (its store pages give them) that the keyword rules misread or don't know: "Men's Care"
+# reads as apparel, but it is razors and body wash ("Gillette Fusion5 Men's Shaving Razor Set", Walgreens, Dec 21, 2026).
+DEALCATCHER_CATEGORIES = {"Men's Care": "beauty", "Personal Care": "beauty", "Drinks": "grocery",
+                          "Paper Products": "grocery", "Pantry Staples": "grocery", "Wearable Technology": "tech"}
+
+
 def _classify_post(p: Post) -> ind.Classification:
     if p.source == "dealnews" and p.category:
         c = ind.from_dealnews(p.category, p.feed_industries)
@@ -111,7 +121,8 @@ def _classify_post(p: Post) -> ind.Classification:
         return ind.Classification(p.feed_industries + extra, f"feed:{','.join(p.feeds[:1])}" +
                                   (f"+{text.rule}" if extra else ""), p.category)
     if p.category and p.source == "dealcatcher":
-        cat = ind.from_text(p.category)
+        known = DEALCATCHER_CATEGORIES.get(p.category)
+        cat = ind.Classification([known], "") if known else ind.from_text(p.category)
         if cat.industries:
             return ind.Classification(cat.industries, f"dealcatcher:{p.category}", p.category)
     return text
@@ -169,6 +180,9 @@ class OnlineDeals:
                     have = posts[post.id]
                     have.feeds += [f for f in post.feeds if f not in have.feeds]
                     have.feed_industries += [i for i in post.feed_industries if i not in have.feed_industries]
+                    if post.listed and not have.listed:   # the store page's post says more than the feed's
+                        have.listed, have.category = True, post.category or have.category
+                        have.reference = have.reference or post.reference
                 else:
                     posts[post.id] = post
         if self.db:
@@ -234,10 +248,10 @@ class OnlineDeals:
         if re.search(r"\b(?:expired|sold out|dead deal|no longer available)\b", p.title, re.I):
             res.excluded["expired"] += 1
             return None
-        fresh = p.posted_at and now - p.posted_at <= MAX_AGE
+        fresh = p.posted_at and now - p.posted_at <= (LISTED_MAX_AGE if p.listed else MAX_AGE)
         future_end = p.expires_stated and p.expires_at and p.expires_at > now
         if not (fresh or future_end):
-            res.excluded["older than 72 hours"] += 1
+            res.excluded["on the store's page, posted over 7 days ago" if p.listed else "older than 72 hours"] += 1
             return None
         tprice, hedge = title_price(p.title)
         price = p.price or tprice
@@ -276,7 +290,7 @@ class OnlineDeals:
             basis_text=text, pct=pct(price, ref), product=ident, conditions=conditions, posted_at=p.posted_at,
             expires_at=p.expires_at if p.expires_stated else None, merchant_url=p.merchant_link,
             comparisons=posted_points,
-            image_url=p.image, raw={"feeds": p.feeds, "text": p.text[:1500], "links": p.links[:20]})
+            image_url=p.image, raw={"feeds": p.feeds, "text": p.text[:1500], "links": p.links[:20], "listed": p.listed})
 
     def _dedupe(self, deals: list[OnlineDeal], res: OnlineResult) -> list[OnlineDeal]:
         """The same product posted by several sites: keep the lowest price, remember the others."""

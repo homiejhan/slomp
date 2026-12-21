@@ -4,6 +4,7 @@
   Slickdeals   front page, popular, and keyword searches (community-vetted)
   Hip2Save     category feeds; titles carry "Only $X on <Store> (Reg. $Y)"
   Ben's Bargains, The Inventory, 9to5Toys, DealCatcher: general feeds, classified by keywords
+  DealCatcher store pages: the deals it lists for a big retailer (Target, Walmart, ...), past what its feed holds
 
 Every field is read defensively; a post without a parseable price is kept only so it can be counted as excluded.
 """
@@ -56,6 +57,14 @@ GENERAL_FEEDS = {
     "9to5toys": "https://9to5toys.com/feed/",
     "dealcatcher": "https://www.dealcatcher.com/rss",
 }
+# DealCatcher's feed holds its 50 newest posts: about six hours, nearly all Amazon (Dec 21, 2026). Its page for a store
+# lists that store's deals for weeks, the newest and best first, so a deal at Target the feed rolled past within hours
+# is still there: Target's $89.99 Beats Solo 4 (posted Dec 15, 2026) was on Target's page and in no feed Slomp read,
+# and Target has no weekly ad on Flipp. The stores: the big retailers whose page lists products (Best Buy, Costco and
+# Sam's Club have no page there). Only the page as served is read, its first 30 deals; the rest load in the browser.
+DEALCATCHER_STORES = ("target", "walmart-store", "kohls-store", "macys-store", "lowes", "walgreens", "newegg",
+                      "wayfair")
+DEALCATCHER_STORE_PAGE = "https://www.dealcatcher.com/coupons/{}"
 SOURCE_NAMES = {"dealnews": "dealnews", "slickdeals": "Slickdeals", "hip2save": "Hip2Save", "bensbargains": "Ben's Bargains",
                 "theinventory": "The Inventory", "9to5toys": "9to5Toys", "dealcatcher": "DealCatcher"}
 
@@ -82,6 +91,7 @@ class Post:
     image: str = ""
     links: list[str] = field(default_factory=list)       # every link in the post body
     others: list[tuple[str, float]] = field(default_factory=list)   # other stores' prices the post itself lists
+    listed: bool = False                # the store's own page on the source still lists the deal (DealCatcher's)
 
 
 def _plain(fragment: str) -> str:
@@ -494,9 +504,66 @@ def parse_dealcatcher(xml_bytes: bytes, feed: str, industries: list[str]) -> lis
     return out
 
 
+_DC_CATALOG = re.compile(r'<script[^>]*\bid="schema-org-graph"[^>]*>(.*?)</script>', re.S)
+_DC_CARD = re.compile(r'<article\b([^>]*\bid="deal-(\d+)"[^>]*)>(.*?)</article>', re.S)
+_DC_POST = re.compile(r'<h3\b[^>]*>\s*<a href="(/deals/[^"#?]+)"')
+_DC_WAS = re.compile(r'\bline-through\b[^>]*>(.*?)</span>', re.S)
+
+
+def _dc_time(raw: Optional[str]) -> Optional[datetime]:
+    """DealCatcher's times are UTC, with or without an offset ("2026-12-22T04:59:00" ends Dec 21 Eastern)."""
+    try:
+        d = datetime.fromisoformat(raw or "")
+    except ValueError:
+        return None
+    return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
+
+
+def parse_dealcatcher_store(body: bytes, feed: str, industries: list[str]) -> list[Post]:
+    """The product deals on DealCatcher's page for a store ("https://www.dealcatcher.com/coupons/target"), a post per
+    deal. The page's schema.org catalog gives each deal's name, price, store, category, when it was posted (validFrom)
+    and the end it states, if any (priceValidUntil); the deal's card gives its post (the same link the feed gives) and
+    the price it is marked down from. The page's coupons and store-wide sales carry no price and are left out, as is a
+    deal out of stock or whose card is marked expired. Every post is `listed`: the store's page still shows it."""
+    page = body.decode("utf-8", "replace")
+    m = _DC_CATALOG.search(page)
+    if not m:
+        raise ValueError("no deal catalog on the page")
+    nodes = json.loads(m.group(1)).get("@graph", [])
+    items = [li.get("item") or {} for n in nodes if n.get("@type") == "OfferCatalog" for li in n.get("itemListElement", [])]
+    cards = {i: (attrs, card) for attrs, i, card in _DC_CARD.findall(page)}
+    out = []
+    for it in items:
+        offer = it.get("offers") or {}
+        price = offer.get("price")
+        if it.get("@type") != "Product" or not isinstance(price, (int, float)) or price <= 0:
+            continue
+        if not str(offer.get("availability", "InStock")).endswith("InStock"):
+            continue
+        deal_id = str(it.get("@id", "")).rsplit("-", 1)[-1]
+        attrs, card = cards.get(deal_id, ("", ""))
+        if re.search(r'class="[^"]*\bexpired\b', attrs):
+            continue
+        link = _DC_POST.search(card)
+        url = f"https://www.dealcatcher.com{link.group(1)}" if link else str(offer.get("url") or it.get("url") or "")
+        if not url:
+            continue
+        was = _DC_WAS.search(card)
+        reference = money(_plain(was.group(1))) if was else None
+        ends = _dc_time(offer.get("priceValidUntil") or offer.get("validThrough"))
+        out.append(Post(source="dealcatcher", id=f"dealcatcher:{url.rstrip('/').rsplit('/', 1)[-1] if link else deal_id}",
+                        url=url, title=clean(it.get("name")), text=_plain(it.get("description")),
+                        posted_at=_dc_time(offer.get("validFrom")), expires_at=ends, expires_stated=ends is not None,
+                        price=float(price), reference=reference if reference and reference > price else None,
+                        seller=clean((offer.get("seller") or {}).get("name")),
+                        category=clean(it.get("category")),     # its own ("Tools & Home"), finer than the link's
+                        feeds=[feed], feed_industries=list(industries), image=_image(it.get("image")), listed=True))
+    return out
+
+
 PARSERS = {"dealnews": parse_dealnews, "slickdeals": parse_slickdeals, "slickdeals-page": parse_slickdeals_page, "hip2save": parse_hip2save,
            "bensbargains": parse_bensbargains, "theinventory": parse_theinventory, "9to5toys": parse_9to5toys,
-           "dealcatcher": parse_dealcatcher}
+           "dealcatcher": parse_dealcatcher, "dealcatcher-page": parse_dealcatcher_store}
 
 
 @dataclass
@@ -517,6 +584,8 @@ def plan(industries: list[str]) -> list[FeedPlan]:
             out.append(FeedPlan("hip2save", f"hip2save {slug}", f"https://hip2save.com/{slug}/feed/", [ind]))
     for name, url in GENERAL_FEEDS.items():
         out.append(FeedPlan(name.split("-")[0], name, url, []))
+    for slug in DEALCATCHER_STORES:
+        out.append(FeedPlan("dealcatcher-page", f"dealcatcher {slug}", DEALCATCHER_STORE_PAGE.format(slug), []))
     return out
 
 
@@ -573,7 +642,7 @@ class DealFeeds:
             return [], f"HTTP {r.status}"
         try:
             return PARSERS[p.source](r.body, p.name, p.industries), ""
-        except ET.ParseError as e:
+        except (ET.ParseError, ValueError) as e:          # ValueError: a page without what its reader reads
             return [], f"unreadable feed ({e})"
 
 

@@ -92,6 +92,7 @@ days, within two minutes, allowing for a clock change). It applies to both tabs.
 | Site | Slomp's reader | Verdict |
 |---|---|---|
 | RetailMeNot, Offers.com, Dealspotr, Knoji, DealCatcher coupons, TechBargains | Bot check | No |
+| DealCatcher store pages, read again Dec 21, 2026 | Readable to Slomp's client | **Their product deals only**, for the Online tab (DESIGN.md 2.2). Their coupons carry no dates or prices |
 | Slickdeals coupon pages | Bot check (HTTP 410) | No |
 | WSJ coupons | Disallowed by robots.txt | No |
 | Groupon coupons | Turns away AI assistants by name | No |

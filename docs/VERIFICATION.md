@@ -2532,3 +2532,50 @@ is how Slomp learns the platform, so they could not come back while Shopify refu
 A site remembered with a 429 is now read as the Shopify shop it was, straight from its product listing, and kept as
 a Shopify shop again when the listing answers. If no Shopify listing answers, it is looked at from its home page as
 before, and nothing is held against it. Two unit tests; 358 pass.
+
+## Target's cheaper Beats deal never reached Slomp (Dec 21)
+
+Searched for Beats, Slomp showed Best Buy's weekly-ad price for the Beats Solo 4, $99.99 (reg. $199.99). Target had
+sold the same headphones for $89.99 since Dec 15 (its own product page, and DealCatcher's post that day). Three things
+kept it out, each enough on its own:
+
+- **No Target ad.** Flipp has no Target flyer for Austin: 37 flyers at 78701, Best Buy's among them, none Target's,
+  and the published `data/ads/index.json` has none. Best Buy's ad is where the $99.99 came from.
+- **The one source that posted it rolled past it in hours.** Slomp read DealCatcher only through its feed, which holds
+  its 50 newest posts. On Dec 21 those spanned 5.9 hours and all 50 were Amazon's. There is no second page
+  (`?page=2` gives the same 50) and no feed per store or category (`/rss/target`, `/rss/electronics`: 404). The
+  dealnews and Hip2Save posts about Beats that week were Walmart's and Best Buy's.
+- **Too old once missed.** An online post older than 72 hours is dropped unless it states a later end; the Target
+  post was 5.8 days old.
+
+DealCatcher's page for a store (`/coupons/target`) lists that store's deals for weeks, newest and best first. The
+page as served carries a schema.org catalog of its first 30 offers: each one's name, price, store, category, when it
+was posted, and its end when one is stated. It also has a card per deal with the post's link (the same link the feed
+gives) and the price it is marked down from. The rest load in the browser and are not read. Its robots.txt allows
+everything but `/out/` and names no AI assistant. Slomp's own client reads the pages with no bot check; the sitemap
+gave curl's default agent a Cloudflare check and Slomp's agent the file.
+
+Slomp now reads eight stores' pages there: Target, Walmart, Kohl's, Macy's, Lowe's, Walgreens, Newegg and Wayfair.
+Best Buy, Costco and Sam's Club have no page there (404 or 410). The pages' coupons and store-wide sales carry no
+price and are left out, as are deals marked out of stock or expired.
+
+**How long a listed deal is shown.** The pages keep deals for weeks: Lowe's oldest was 78 days old and Wayfair's 77.
+Of the 204 products on the eight pages, 122 had been posted within seven days. A deal the store's page lists is now
+shown for a week after it was posted, like a store's sale with no stated end (`sales.UNDATED_DAYS`); a stated end
+still decides when there is one. The Beats deal, posted Dec 15 at 13:28 UTC, is shown through Dec 22.
+
+**Industry.** The category in a post's link ("household", "occasions") seldom says one. The catalog's own category
+("Tools & Home", "Kitchen & Appliances", "Toys & Hobbies") does, and it now decides first. A Bosch screw gun had gone
+to Tech by its title and a Disney toaster to Tech; both now go to Home. Six of DealCatcher's categories the keyword
+rules misread or don't know have a small table: "Men's Care" read as apparel, but it is razors and body wash.
+
+**Live, Dec 21.** `slomp online -q beats` now gives "55.0% $89.99 at Target · Beats Solo 4 Bluetooth Wireless On-Ear
+Headphones, vs $199.99 (the store's own regular price) · DealCatcher". All twelve online industries, read here
+without the other-site checks (Amazon and Newegg aren't reachable from this session), hold 140 deals. 93 of them come
+from the store pages: Walmart 28, Macy's 15, Kohl's 14, Target 13, Walgreens 10, Lowe's 7, Wayfair 4, Newegg 2. No
+store has more than five in an industry. The last published build had 9 in Tech; this run has 16. Store sales are
+unchanged at 154, none from the pages.
+
+Not yet seen is whether GitHub's build machine is served the same pages. A comment in `online.py` says DealCatcher's
+post pages were behind a bot wall there, which is why its posts are not rechecked. A bot check on a store page shows
+in the build log as that page's error and leaves every other source standing. Six unit tests; 364 pass.
