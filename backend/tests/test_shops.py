@@ -499,3 +499,35 @@ def test_shopify_shops_are_read_a_few_at_a_time(tmp_path):
     reads = asyncio.run(sh.read_all([_site(f"shop{i}.example") for i in range(12)], budget=20, at_once=24))
     assert all(len(r.items) == 2 for r in reads.values())
     assert busy["most"] == SHOPIFY_AT_ONCE
+
+
+def test_a_shop_shopify_turned_away_is_read_from_its_listing_not_its_home_page(tmp_path):
+    # Run 219 (Dec 18, 2026): about 200 shops had lost their "runs on Shopify" record to Shopify's 429s, and Shopify kept
+    # refusing their home pages to the build while its product listings answered
+    from slomp.http import FetchError
+    from slomp.sources.shops import ERROR_TTL
+    pages = _shopify_shops(1, lambda url: SHOPIFY)
+    pages["https://shop0.example/"] = FetchError("https://shop0.example/", "HTTP 429", 429)
+    net = _Net(tmp_path, pages)
+    sh = ShopSites(net.client)
+    shop = _site("shop0.example")
+    sh._remember(shop, "not read: the site could not be read (HTTP 429)", ERROR_TTL)
+    r = asyncio.run(sh.read_all([shop], budget=5))["shop0.example"]
+    assert r.platform == "shopify" and len(r.items) == 2 and r.note == ""
+    assert "https://shop0.example/" not in net.calls                    # the home page was not asked
+    assert net.client.store.cache_get("https://shop0.example/").body.startswith(b"<!-- slomp: the site runs on shopify")
+    assert sh.need(shop) == 0                                           # a known Shopify shop again, read for today
+
+
+def test_a_site_turned_away_that_is_not_a_shopify_shop_is_looked_at_the_usual_way(tmp_path):
+    from slomp.sources.shops import ERROR_TTL
+    pages = _pages()
+    pages["https://sofa-town.example/products.json?limit=250&page=1"] = 404
+    net = _Net(tmp_path, pages)
+    sh = ShopSites(net.client)
+    sofa = _site("sofa-town.example", "furniture", ("home",))
+    sh._remember(sofa, "not read: the site could not be read (HTTP 429)", ERROR_TTL)
+    r = asyncio.run(sh.read_all([sofa], budget=5))["sofa-town.example"]
+    assert r.platform == "woocommerce" and r.note.startswith("not read yet")
+    assert net.client.store.cache_get("https://sofa-town.example/").body == b"<!-- slomp: the site runs on woocommerce -->"
+    assert sh.need(sofa) == 1                                           # its products are read next time

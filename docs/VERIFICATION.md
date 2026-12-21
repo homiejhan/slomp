@@ -2521,3 +2521,14 @@ first, and Shopify answered those with 429 as well; the home-page read still rem
 Now a home page's 429 is not remembered either, and counts toward the same limit: after three in a build, shops not
 yet known wait for the next build like the platform's known shops. And Shopify's shops are read four at a time, not
 24, so a build asks less of Shopify at once. Two more unit tests; 356 pass.
+
+### Run 219: Shopify still refused the shops' home pages, so they are read from their listings (Dec 21)
+
+Run 219 (Dec 18) read the 178 Shopify shops Slomp still knew normally, through their product listings, and was turned
+away by the first home pages it asked for: "the site could not be read (HTTP 429) 4", then 273 shops waited, nothing
+held against them. About 200 shops had lost their "runs on Shopify" record in runs 217 and 218, and a home-page read
+is how Slomp learns the platform, so they could not come back while Shopify refused those pages to the build.
+
+A site remembered with a 429 is now read as the Shopify shop it was, straight from its product listing, and kept as
+a Shopify shop again when the listing answers. If no Shopify listing answers, it is looked at from its home page as
+before, and nothing is held against it. Two unit tests; 358 pass.
