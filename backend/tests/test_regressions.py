@@ -1,14 +1,19 @@
 """One test per bug the live verification found. The comment on each names the iteration and the failing test."""
+import asyncio
+import json
 import socket
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
 
 import pytest
 
 from slomp import cli, industries as ind
 from slomp.identity import identify, model_query
-from slomp.online import OnlineDeals, OnlineResult, exact_price, multi_qty
-from slomp.sources.feeds import Post, parse_9to5toys
+from slomp.online import OnlineDeals, OnlineResult, classify_post, exact_price, multi_qty
+from slomp.sources.feeds import (DealFeeds, FeedPlan, Post, parse_9to5toys, parse_dealcatcher, parse_dealcatcher_store,
+                                 plan)
 from slomp.terms import ad_terms, bogo_of, conditions_of, post_reference, title_price
+from slomp.verify import checks
 
 
 def test_it01_headline_percent_is_not_turned_into_a_regular_price():
@@ -1230,3 +1235,127 @@ def test_nov24_what_the_newly_named_posts_become():
                  text="This Ruggable Rug coupon doesn't come around often. Use promo code HIP15 to save.",
                  category="Deals, Home Deals & Tips, Product Reviews, Sponsored Posts")
     assert (s.store_name, s.name, s.offer, s.industries) == ("Ruggable", "Pre-Black Friday Sale", "Up to 40% off", ["home"])
+
+
+# --- Dec 21, 2026: Target's $89.99 Beats Solo 4 never reached Slomp --------------------------------------------------
+# Best Buy's weekly ad had it at $99.99; Target had it at $89.99 from Dec 15. Target has no weekly ad on Flipp, and
+# DealCatcher's feed, the one source that posted it, holds its 50 newest posts (about six hours, nearly all Amazon): the
+# post was gone from it within hours, and a post older than 72 hours is dropped anyway. DealCatcher's page for Target
+# still listed it, so Slomp reads the big retailers' pages there (feeds.DEALCATCHER_STORES).
+DEC21 = datetime(2026, 12, 21, 9, tzinfo=timezone.utc)
+
+
+def _dc_page(deals, coupons=("40% Off Pajamas",)):
+    """A DealCatcher store page as served: a schema.org catalog of the store's offers, and a card per deal."""
+    items = [{"@type": "ListItem", "position": n + 1, "item": {"@type": "Offer", "name": c}} for n, c in enumerate(coupons)]
+    cards = []
+    for d in deals:
+        offer = {"@type": "Offer", "url": f"https://www.dealcatcher.com/coupons/target?offer={d['id']}",
+                 "validFrom": d["posted"], "availability": f"https://schema.org/{d.get('stock', 'InStock')}",
+                 "seller": {"@type": "Organization", "name": d.get("store", "Target")}, "price": d["price"],
+                 "priceCurrency": "USD", **({"priceValidUntil": d["ends"]} if d.get("ends") else {})}
+        items.append({"@type": "ListItem", "position": len(items) + 1, "item": {
+            "@type": "Product", "@id": f"https://www.dealcatcher.com/coupons/target#product-{d['id']}", "name": d["name"],
+            "description": d.get("text", "No special codes or coupons are required."), "category": d["category"],
+            "image": f"https://images.dealcatcher.com/offers/{d['id']}.png", "offers": offer}})
+        cls = "relative flex flex-col bg-white" + (" expired" if d.get("expired") else "")
+        cards.append(f'<article class="{cls}" id="deal-{d["id"]}"><div><h3 class="text-gray-900" tabindex="0">'
+                     f'<a href="/deals/electronics/audio-video/{d["slug"]}-{d["id"]}" class="">{d["name"]}</a></h3>'
+                     f'<span class="text-slate-900"><!--[--><span><sup>$</sup>89<sup>99</sup></span><!--]--></span>'
+                     f'<!--[--><span class="text-gray-600 line-through text-sm font-normal"><!--[-->${d["was"]:,.2f}<!--]-->'
+                     f'</span><span>55% off </span><!--]--></div></article>')
+    graph = {"@context": "https://schema.org", "@graph": [
+        {"@type": "WebSite", "name": "dealcatcher"},
+        {"@type": "OfferCatalog", "name": "Target Coupons, Promo Codes & Deals", "itemListElement": items}]}
+    return (f'<html><head><script type="application/ld+json" id="schema-org-graph" data-hid="schema-org-graph">'
+            f'{json.dumps(graph)}</script></head><body>{"".join(cards)}</body></html>').encode()
+
+
+BEATS = {"id": 507527, "slug": "beats-solo-bluetooth-wireless-on-ear-headphones",
+         "name": "Beats Solo 4 Bluetooth Wireless On-Ear Headphones", "price": 89.99, "was": 199.99,
+         "posted": "2026-12-15T13:28:20.829938+00:00", "category": "Headphones & Audio"}
+
+
+def test_dec21_dealcatcher_store_page_gives_each_deal_with_its_post_and_regular_price():
+    page = _dc_page([BEATS,
+                     {**BEATS, "id": 496959, "slug": "gold-bond-plumping-collagen-body-face-oz", "price": 4.99, "was": 11.99,
+                      "name": "Gold Bond Plumping Collagen Body & Face Serum, 8 oz", "category": "Makeup & Skincare",
+                      "posted": "2026-12-07T16:45:08+00:00", "ends": "2026-12-22T04:59:00"},
+                     {**BEATS, "id": 1, "slug": "gone", "name": "Sold Out Speaker", "stock": "OutOfStock"},
+                     {**BEATS, "id": 2, "slug": "old", "name": "Expired Speaker", "expired": True}])
+    posts = parse_dealcatcher_store(page, "dealcatcher target", [])
+    assert [p.title for p in posts] == ["Beats Solo 4 Bluetooth Wireless On-Ear Headphones",
+                                        "Gold Bond Plumping Collagen Body & Face Serum, 8 oz"]   # no coupon, none gone
+    b, g = posts
+    # the same id and link as the feed's post, so the two merge
+    assert b.id == "dealcatcher:beats-solo-bluetooth-wireless-on-ear-headphones-507527"
+    assert b.url == "https://www.dealcatcher.com/deals/electronics/audio-video/beats-solo-bluetooth-wireless-on-ear-headphones-507527"
+    assert (b.price, b.reference, b.seller, b.category, b.listed) == (89.99, 199.99, "Target", "Headphones & Audio", True)
+    assert b.posted_at == datetime(2026, 12, 15, 13, 28, 20, 829938, tzinfo=timezone.utc) and not b.expires_stated
+    assert g.expires_stated and g.expires_at == datetime(2026, 12, 22, 4, 59, tzinfo=timezone.utc)   # UTC: Dec 21 Eastern
+
+
+def test_dec21_a_deal_the_store_page_lists_is_shown_for_a_week_after_it_was_posted():
+    beats = parse_dealcatcher_store(_dc_page([BEATS]), "dealcatcher target", [])[0]
+    res = OnlineResult(["tech"])
+    d = OnlineDeals(None, None)._deal(beats, DEC21, res)                        # posted 5.8 days before
+    assert (d.price, d.pct, d.basis, d.seller, d.industries) == (89.99, 55.0, "store_regular", "Target", ["tech"])
+    assert d.raw["listed"]
+    feed_post = Post(**{**beats.__dict__, "listed": False})                        # the same post from the feed alone
+    assert OnlineDeals(None, None)._deal(feed_post, DEC21, res) is None and res.excluded["older than 72 hours"] == 1
+    assert OnlineDeals(None, None)._deal(beats, DEC21 + timedelta(days=2), res) is None      # over a week
+    assert res.excluded["on the store's page, posted over 7 days ago"] == 1
+    beats.expires_at, beats.expires_stated = DEC21 + timedelta(days=5), True                  # a stated end still holds
+    assert OnlineDeals(None, None)._deal(beats, DEC21 + timedelta(days=2), res) is not None
+
+
+def test_dec21_the_feeds_post_takes_what_the_store_page_says_about_it():
+    rss = ("<rss><channel><item><title>Target - Beats Solo 4 Bluetooth Wireless On-Ear Headphones $89.99</title>"
+           "<link>https://www.dealcatcher.com/deals/electronics/audio-video/beats-solo-bluetooth-wireless-on-ear-headphones-507527</link>"
+           "<pubDate>Tue, 15 Dec 2026 13:28:20 +0000</pubDate><description>Get these while supplies last.</description>"
+           "</item></channel></rss>").encode()
+
+    class Feeds:
+        async def read(self, p):
+            if p.name == "dealcatcher":
+                return parse_dealcatcher(rss, p.name, []), ""
+            if p.name == "dealcatcher target":
+                return parse_dealcatcher_store(_dc_page([BEATS]), p.name, []), ""
+            return [], ""
+    res = asyncio.run(OnlineDeals(Feeds(), None).run(["tech"], now=DEC21, compare=False))
+    (d,) = res.deals["tech"]
+    assert (d.title, d.price, d.reference_price, d.category, d.raw["feeds"]) == (
+        "Beats Solo 4 Bluetooth Wireless On-Ear Headphones", 89.99, 199.99, "Headphones & Audio",
+        ["dealcatcher", "dealcatcher target"])
+
+
+def test_dec21_dealcatchers_own_categories_decide_the_industry():
+    def industries(title, category):
+        return classify_post(Post(source="dealcatcher", id="dealcatcher:x", url="", title=title, text="",
+                                  category=category, listed=True), learn=False).industries
+    assert industries("Bosch 18V Brushless Screw Gun Kit with 4Ah Battery and Charger", "Tools & Home") == ["home"]
+    assert industries("Disney Mickey Mouse 2-Slice Toaster (DCM-21BK)", "Kitchen & Appliances") == ["home"]
+    assert industries("Gillette Fusion5 Men's Shaving Razor Set with Blades", "Men's Care") == ["beauty"]  # not apparel
+    assert industries("Zebra 26-Pack Creative Travel Artist Markers", "Toys & Hobbies") == ["toys"]
+    assert industries("Apple Watch Series 11 GPS 46mm", "Wearable Technology") == ["tech"]
+
+
+def test_dec21_the_big_retailers_store_pages_are_read_and_a_changed_page_is_an_error_not_a_crash():
+    pages = {(p.name, p.url) for p in plan(["tech"]) if p.source == "dealcatcher-page"}
+    assert ("dealcatcher target", "https://www.dealcatcher.com/coupons/target") in pages and len(pages) == 8
+
+    class Http:
+        async def get(self, url, ttl_s=0, **kw):
+            assert kw.get("html")                                                 # a web page: bot checks count
+            return SimpleNamespace(status=200, body=b"<html><body>a new layout</body></html>")
+    posts, err = asyncio.run(DealFeeds(Http()).read(FeedPlan("dealcatcher-page", "dealcatcher target",
+                                                             "https://www.dealcatcher.com/coupons/target", [])))
+    assert posts == [] and err == "unreadable feed (no deal catalog on the page)"
+
+
+def test_dec21_the_verifier_allows_a_listed_deal_its_week():
+    d = OnlineDeals(None, None)._deal(parse_dealcatcher_store(_dc_page([BEATS]), "dealcatcher target", [])[0], DEC21,
+                                      OnlineResult(["tech"]))
+    assert not [i for i in checks.online_ranking(d, [d], DEC21)[1]["issues"] if "older" in i]
+    assert "post older than 168 hours with no future end date" in \
+        checks.online_ranking(d, [d], DEC21 + timedelta(days=2))[1]["issues"]

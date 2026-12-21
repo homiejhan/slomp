@@ -81,6 +81,7 @@ Each row was checked live on Oct 4, 2026. "Honest UA" means the source answers a
 | **dealnews category RSS** (`/c{id}/{name}/?rss=1`) | 20–50 items per category with editor comparisons: "You'd pay $65 elsewhere", "best price we could find by $2", "$419 off the $703 list price" | **Use**; categories map cleanly to industries (Electronics c142, Computers c39, Sports c211, Clothing c202, Home c196, Health c765, Beauty c759, Groceries c214, Pets c221, Baby c224, Toys c226, Automotive c238, Office c182, Restaurants c377) |
 | Hip2Save category feeds | "Only $X on <Store> (Reg. $Y)": groceries, beauty, baby, kids, toys, pets, office, home | **Use**; fills industries dealnews covers thinly |
 | Ben's Bargains, The Inventory, 9to5Toys, DealCatcher | General feeds; "$X at <Store>", "is now $36.27 (40% off)" | **Use**, classified by keywords |
+| DealCatcher store pages (`/coupons/target`) | A big retailer's deals for weeks: a schema.org catalog of the first 30 (price, store, category, posted, end) and a card per deal (its post, the regular price). Its feed holds six hours of posts, nearly all Amazon | **Use since Dec 21, 2026** for Target, Walmart, Kohl's, Macy's, Lowe's, Walgreens, Newegg and Wayfair; a listed deal is shown for a week after it was posted (VERIFICATION.md, "Target's cheaper Beats deal") |
 | Woot API, TechBargains, Brad's Deals, DealsPlus, Reddit JSON | Key required, Cloudflare, bot page, dead domain, 403 | **No** (Reddit RSS works but allows one request per 40 s) |
 
 ### 2.3 Cross-site prices (the "same product on other websites" part)

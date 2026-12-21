@@ -355,9 +355,10 @@ def online_ranking(d: OnlineDeal, lst: list[OnlineDeal], now: datetime) -> Verdi
             issues.append("percent doesn't follow from price and reference")
     if is_storewide(d.title):
         issues.append("storewide sale in the product list")
-    fresh = d.posted_at and (now - d.posted_at).total_seconds() <= 72 * 3600 + 3600
+    hours = 7 * 24 if d.raw.get("listed") else 72          # online.LISTED_MAX_AGE, online.MAX_AGE
+    fresh = d.posted_at and (now - d.posted_at).total_seconds() <= hours * 3600 + 3600
     if not fresh and not (d.expires_at and d.expires_at > now):
-        issues.append("post older than 72 hours with no future end date")
+        issues.append(f"post older than {hours} hours with no future end date")
     idx = lst.index(d)
     if idx > 0 and lst[idx - 1].score + 1e-6 < d.score:
         issues.append("ranked above a higher-scoring deal")
