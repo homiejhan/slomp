@@ -69,6 +69,10 @@ SLOW_AFTER = 3
 # 429 is counted with the platform's (the platform is not known yet; Shopify is the one that limits) and not remembered.
 # And Shopify's shops are read a few at a time, so a build asks less of it at once.
 SHOPIFY_AT_ONCE = 4
+# Run 219 (Dec 18) still could not bring about 200 of them back: their records had lost the platform, so each needed a
+# home-page read first, and Shopify keeps refusing its home pages to the build while its product listings answer. A
+# site remembered with a 429 is read as the Shopify shop it was, from its product listing; if no listing answers, it
+# is looked at the usual way.
 _SLOW_DOWN = re.compile(r"\(HTTP 429\)")
 ITEMS_TTL = DAY              # what it has on sale
 SITES_PER_BUILD = 600        # sites read over the network in one build, at most
@@ -465,12 +469,16 @@ class ShopSites:
         out = SiteRead()
         rec = self._cached(site.url)
         platform, api, note = _record(rec) if rec else ("", "", "")
+        guessed = False
         if rec is None or (fetch and platform not in PLATFORMS and (not rec.fresh or _SLOW_DOWN.search(note))):
             if not fetch or self._slowed["shopify"] >= SLOW_AFTER:
                 out.note = NOT_YET                 # its turn, or the build was asked to slow down: a later build
                 return out
-            rec, platform, note = await self._look(site, out)
-            api = ""
+            if rec is not None and _SLOW_DOWN.search(note):
+                platform, api, note, guessed = "shopify", "", "", True     # Shopify turned it away: its listing
+            else:
+                rec, platform, note = await self._look(site, out)
+                api = ""
         if note or rec is None:
             out.note = note
             return out
@@ -499,6 +507,11 @@ class ShopSites:
         out.note, out.slowed = failed, slowed
         if slowed:
             self._slowed[platform] += 1
+        elif guessed:
+            # no Shopify listing answers after all: the site is looked at the usual way, and nothing is held against it
+            rec, platform, note = await self._look(site, out)
+            out.platform = platform
+            out.note = note or (NOT_YET if platform in PLATFORMS else "the site runs on no platform Slomp reads")
         elif failed and failed != NOT_YET:
             # No listing answers, and nothing is kept of one: the shop has closed it, or its server is failing for
             # now. Looked at again later, sooner for the second.
