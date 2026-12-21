@@ -2579,3 +2579,18 @@ unchanged at 154, none from the pages.
 Not yet seen is whether GitHub's build machine is served the same pages. A comment in `online.py` says DealCatcher's
 post pages were behind a bot wall there, which is why its posts are not rechecked. A bot check on a store page shows
 in the build log as that page's error and leaves every other source standing. Six unit tests; 364 pass.
+
+### Run 229, the first build with the store pages (Dec 21)
+
+Run 229 (f3af3ed, 27 minutes) read all eight of DealCatcher's store pages from GitHub's machine: "dealcatcher-page
+204 from 8", no bot check, the same 204 deals read here. The published Tech list holds Target's $89.99 Beats Solo 4
+third, 55% off its $199.99. The online lists went from 89 deals in run 228 to 169: Tech 9 to 15, Fashion 12 to 26,
+Home 19 to 40, Toys 10 to 22, Grocery 10 to 21. 71 listed deals were left out as posted over a week before.
+
+Shopify has not come back. Runs 227, 228 and 229 all know 129 Shopify shops and show 105 sites with 908 deals. Run 229
+read 163 sites, far under its 600, and left 409 never-read sites "for a later build". That happens only once Shopify has
+answered "too many requests" three times in a build: from then on the build asks Shopify nothing more. The 93 sites
+remembered with a 429 since runs 217 and 218 still carry that note. They are last in line, behind the sites never
+read, so the listing reads of run 219's fix never got their turn. Shopify refuses GitHub's build machine within its
+first few reads, so the ~200 shops lost in runs 217 and 218 can't be learned again while it does. Pacing Shopify after
+a 429 (waiting as asked, then one shop at a time) might get through; it would cost build time and is not tried yet.
