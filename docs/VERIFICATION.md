@@ -2487,7 +2487,16 @@ match.
   does not get around; Shakertins' address now redirects to an unrelated coffee shop; FireHouse Gastro Park moved to
   fhgp.info, which shows no happy hour; and El Primo's moved to primosmansfield.com, which states a daily 2-6 pm
   happy hour with drafts from $4.50, but neither the Census geocoder nor OpenStreetMap knows its address (2300
-  Matlock Rd, Mansfield), so it has no place on the map. None could be added.
+  Matlock Rd, Mansfield), so it has no place on the map. None could be added. Read a third time on Dec 24, at the
+  owner's request, and still none could be added: J. Gilligan's security certificate now fails verification; El
+  Arroyo's address still cannot be reached (the proxy's connection fails, 502); Maria Cuca's and Blue Goose still hang
+  up on Slomp's user agent; Shakertins still redirects to the coffee shop; FireHouse Gastro Park's fhgp.info now
+  disallows the whole site to every agent in its robots.txt. El Primo's drink menu still states a daily 2-6 pm happy
+  hour, drafts $4.50 and $5.50 ("$4.50/HH"), and the place is still off the map. The Census geocoder knows no 2300
+  Matlock Rd, but it does match "2300 FM 157". OpenStreetMap shows Matlock Road carries no route number and runs about
+  2.5 km east of that point, so the match would be a different road. OpenStreetMap maps the neighbors, CVS at 2200
+  Matlock and Dunkin' at 2950, but not El Primo's or its shopping center, and a point guessed between them is not a
+  place.
 - *No place on the map* (1): The Finch in Grand Prairie (neither the Census geocoder nor OpenStreetMap knows 2955 S
   State Hwy 161).
 - *A site not kept up* (1): Mr. B's Burger Pub's $3.25 drafts are on a page about four years old that no 2026 source
