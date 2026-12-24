@@ -2622,3 +2622,25 @@ The build log now says how it went: how many 429s, how long the pauses were, how
 time were answered, and whether the build stopped asking. Pacing can add up to about 25 minutes to a build (run 229
 took 27). Whether Shopify lets a paced build through can only be seen in the next build, since Shopify's shops are not
 reachable from this session. Two new unit tests and two rewritten; 366 pass.
+
+### Run 237, the first paced build: every shop read, none waiting (Dec 24)
+
+The shops had begun to come back before pacing. From run 231 (Dec 22), Shopify answered most of what it had refused,
+and the listing reads of run 219's fix brought the lost shops back a batch at a time. Every build still stopped after
+its third 429 ("the products could not be read (HTTP 429) 3" in each), so each one left some for later:
+
+| Run | Date | Shopify shops | Sites with deals | Deals | Waiting for a later build |
+|---|---|---|---|---|---|
+| 229 | Dec 21 | 129 | 105 | 908 | 409 |
+| 231 | Dec 22 | 244 | 173 | 1,503 | 70 |
+| 233 | Dec 23 | 292 | 197 | 1,738 | 152 |
+| 235 | Dec 23 | 367 | 246 | 2,242 | 53 |
+| 236 | Dec 24 | 385 | 261 | 2,355 | 23 |
+| **237** | Dec 24 | **400** | **270** | **2,461** | **0** |
+
+Run 237 (efb3560) is the first build with pacing. Its log: "Shopify asked this build to slow down 3 times: 1 min of
+pauses, then 29 of 29 requests answered one at a time; it was asked to the end". The three 429s came from requests
+under way together and counted as one pause. After it, Shopify answered every request, and no site was left for a
+later build. The three refused shops kept the deals they had, which stand until they lapse. The whole build took 15
+minutes (run 229: 27), the shop sites 216 seconds. So run 229's conclusion, that the lost shops couldn't come back
+while Shopify refused the build machine, held for only a day.
