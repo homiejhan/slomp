@@ -74,6 +74,17 @@ SHOPIFY_AT_ONCE = 4
 # site remembered with a 429 is read as the Shopify shop it was, from its product listing; if no listing answers, it
 # is looked at the usual way.
 _SLOW_DOWN = re.compile(r"\(HTTP 429\)")
+# Run 229 (Dec 21) was still turned away within its first few Shopify reads, and the build then asked Shopify nothing
+# more: 409 sites never read and the 93 remembered with a 429 waited, and the shops lost in runs 217 and 218 could not
+# come back. A 429 asks for a pause, not for the rest of the build to go without. So after one, every request that may
+# reach Shopify (its shops' listings, and the home pages of sites not known yet) waits PAUSE_S and then goes one at a
+# time, PACED_GAP_S apart; each 429 after that doubles the pause. After GIVE_UP_AFTER in a row, or PACED_FOR_S after
+# the first, the build asks Shopify no more and the shops left wait for the next build, as before (_Pace). Another
+# platform's sites answer for themselves: SLOW_AFTER 429s from them still end its reads in a build.
+PAUSE_S = 60.0
+PACED_GAP_S = 2.0
+GIVE_UP_AFTER = 4            # pauses of 1, 2 and 4 minutes; the fourth refusal in a row ends it
+PACED_FOR_S = 25 * 60.0
 ITEMS_TTL = DAY              # what it has on sale
 SITES_PER_BUILD = 600        # sites read over the network in one build, at most
 PLATFORMS = ("shopify", "woocommerce")
@@ -278,6 +289,74 @@ class SiteRead:
     passing: bool = False          # it failed in a way that passes (a server error, no answer): looked at again soon
 
 
+class _Spent(FetchError):
+    """Not asked: the platform's turn in this build is over (_Pace)."""
+
+    def __init__(self, url: str):
+        super().__init__(url, "this build asks Shopify no more", 0)
+
+
+class _Pace:
+    """How a build asks a platform that limits Slomp's address across all its shops (Shopify). At once (the caller's
+    gate keeps it to a few at a time) until the first 429; then a pause, and one request at a time, PACED_GAP_S apart;
+    each 429 after a pause doubles the next one. Done after GIVE_UP_AFTER refusals in a row, or PACED_FOR_S after the
+    first. The 429s of requests already under way when a pause began count once, with the one that began it."""
+
+    def __init__(self, clock=time.monotonic, sleep=asyncio.sleep):
+        self.clock, self.sleep = clock, sleep
+        self.paced = False
+        self.done = False
+        self.refusals = 0          # 429s in this build
+        self.streak = 0            # 429s since the last answer, counted once a pause
+        self.paused_s = 0.0        # time spent in pauses
+        self.asked = 0             # requests made while paced
+        self.answered_paced = 0    # ...that were answered
+        self._resume_at = 0.0
+        self._last = 0.0
+        self._stop_at = float("inf")
+        self._lock = asyncio.Lock()
+
+    @contextlib.asynccontextmanager
+    async def turn(self):
+        """Yields whether to go ahead. While paced, the request is the only one under way until it is done."""
+        if not self.paced:
+            yield not self.done
+            return
+        async with self._lock:
+            if not self.done:
+                wait = max(self._resume_at, self._last + PACED_GAP_S) - self.clock()
+                if wait > 0:
+                    await self.sleep(min(wait, max(0.0, self._stop_at - self.clock())))
+                if self.clock() >= self._stop_at:
+                    self.done = True
+            go = not self.done
+            if go:
+                self.asked += 1
+            try:
+                yield go
+            finally:
+                self._last = self.clock()
+
+    def answered(self, paced: bool) -> None:
+        """An answer, not a 429. `paced`: the request took its turn one at a time."""
+        self.answered_paced += paced
+        self.streak = 0
+
+    def refused(self) -> None:
+        now = self.clock()
+        self.refusals += 1
+        if self.paced and now < self._resume_at:
+            return                             # under way before this pause began: the same "slow down"
+        if not self.paced:
+            self.paced, self._stop_at = True, now + PACED_FOR_S
+        self.streak += 1
+        pause = PAUSE_S * 2 ** (self.streak - 1)
+        self._resume_at = now + pause
+        self.paused_s += pause
+        if self.streak >= GIVE_UP_AFTER or self._resume_at >= self._stop_at:
+            self.done = True
+
+
 def _money(v) -> Optional[float]:
     try:
         x = float(str(v).replace(",", ""))
@@ -401,6 +480,8 @@ class ShopSites:
         self.budget = SITES_PER_BUILD
         self._slowed: Counter = Counter()          # HTTP 429s from each platform in this build
         self._gates: dict[str, asyncio.Semaphore] = {}
+        self.clock, self.sleep = time.monotonic, asyncio.sleep     # the pace's (tests replace them)
+        self.pace = _Pace(self.clock, self.sleep)
 
     async def directory(self) -> tuple[dict[str, ShopSite], str]:
         """The shops on the map that give a website, by site, and "" or why the map could not be read: each Overpass
@@ -471,8 +552,8 @@ class ShopSites:
         platform, api, note = _record(rec) if rec else ("", "", "")
         guessed = False
         if rec is None or (fetch and platform not in PLATFORMS and (not rec.fresh or _SLOW_DOWN.search(note))):
-            if not fetch or self._slowed["shopify"] >= SLOW_AFTER:
-                out.note = NOT_YET                 # its turn, or the build was asked to slow down: a later build
+            if not fetch or self.pace.done:
+                out.note = NOT_YET                 # its turn, or Shopify's turn in this build is over: a later build
                 return out
             if rec is not None and _SLOW_DOWN.search(note):
                 platform, api, note, guessed = "shopify", "", "", True     # Shopify turned it away: its listing
@@ -486,13 +567,14 @@ class ShopSites:
         if platform not in PLATFORMS:
             out.note = "the site runs on no platform Slomp reads"
             return out
-        if fetch and self._slowed[platform] >= SLOW_AFTER:
+        if fetch and (self.pace.done if platform == "shopify" else self._slowed[platform] >= SLOW_AFTER):
             fetch = False                          # the platform asked this build to slow down: keep what is kept
+        ask = self._ask if platform == "shopify" else self.http.get
         failed, slowed, passing = "", False, False
         async with (self._gates.get(platform) if fetch else None) or contextlib.nullcontext():
             for url, key, size, pages, extra, parse, kept, count in self._products(site, rec, platform, api):
                 got = SiteRead()
-                got.items = await self._pages(got, url, key, size, pages, extra, parse, kept, count, fetch)
+                got.items = await self._pages(got, url, key, size, pages, extra, parse, kept, count, fetch, ask)
                 slowed, passing = slowed or got.slowed, passing or got.passing
                 out.fetched += got.fetched
                 out.charged = out.charged or got.charged
@@ -520,9 +602,12 @@ class ShopSites:
 
     async def _look(self, site: ShopSite, out: SiteRead) -> tuple[Optional[CachedResponse], str, str]:
         """Read the site's home page for the platform it runs on, and keep the answer: (record, platform, why not)."""
-        out.charged = True
+        was, out.charged = out.charged, True
         try:
-            home = await self.http.get(site.url, ttl_s=RECORD_TTL, html=True, use_cache=False)
+            home = await self._ask(site.url, ttl_s=RECORD_TTL, html=True, use_cache=False)
+        except _Spent:
+            out.charged = was
+            return None, "", NOT_YET              # Shopify's turn in this build is over: nothing asked
         except Blocked:
             note, ttl = "the site answered with a bot check", FAILED_TTL
         except Disallowed as e:
@@ -547,8 +632,24 @@ class ShopSites:
         self._remember(site, f"not read: {note}", ttl)
         return None, "", note
 
+    async def _ask(self, url: str, params: Optional[dict] = None, **kw):
+        """A request that may reach Shopify: one of its shops' listings, or the home page of a site not known yet
+        (Shopify is the platform that limits by address). It takes its turn in the build's pace (_Pace)."""
+        paced = self.pace.paced                    # turn() takes the paced lane by the same test
+        async with self.pace.turn() as go:
+            if not go:
+                raise _Spent(url)
+            try:
+                r = await self.http.get(url, params, **kw)
+            except FetchError as e:
+                if e.status == 429:
+                    self.pace.refused()
+                raise
+            self.pace.answered(paced)
+            return r
+
     async def _pages(self, out: SiteRead, url: str, size_key: str, size: int, pages: int, extra: Optional[dict],
-                     parse, kept, count, fetch: bool) -> list[SiteItem]:
+                     parse, kept, count, fetch: bool, ask=None) -> list[SiteItem]:
         """A platform's product pages, in order, until one comes back short. `kept` is what the cache keeps of one.
         `out.read_at` is when the oldest page used was read; it stays 0, with `out.note`, when the first page gave
         nothing to go by."""
@@ -567,7 +668,7 @@ class ShopSites:
                 out.charged = True
                 data, at = None, 0.0
                 try:
-                    r = await self.http.get(url, params, ttl_s=ITEMS_TTL, robots=True, use_cache=False)
+                    r = await (ask or self.http.get)(url, params, ttl_s=ITEMS_TTL, robots=True, use_cache=False)
                     out.fetched += 1
                     fresh = _json(r.body) if r.status == 200 else None
                     if fresh is not None:
@@ -576,6 +677,9 @@ class ShopSites:
                     else:
                         out.note = "the products could not be read (" + \
                             (f"HTTP {r.status}" if r.status != 200 else "not JSON") + ")"
+                except _Spent:
+                    out.note = NOT_YET                 # Shopify's turn in this build is over: what is kept stands
+                    out.charged = out.fetched > 0
                 except FetchError as e:
                     out.note = f"the products could not be read ({e.reason})"
                     out.slowed = e.status == 429
@@ -600,6 +704,7 @@ class ShopSites:
         self.budget = SITES_PER_BUILD if budget is None else budget
         self._slowed = Counter()
         self._gates = {"shopify": asyncio.Semaphore(SHOPIFY_AT_ONCE)}
+        self.pace = _Pace(self.clock, self.sleep)
         order = sorted(sites, key=lambda s: (self.need(s), hashlib.sha1(s.host.encode()).hexdigest()))
         fetch = {s.host for s in [s for s in order if self.need(s)][:max(0, self.budget)]}
         self.budget -= len(fetch)

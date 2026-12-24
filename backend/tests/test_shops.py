@@ -394,6 +394,27 @@ def test_sites_read_on_one_day_do_not_all_fall_due_on_another():
     assert min(lives) >= 30.0 and max(lives) <= 45.0 and len(lives) > 100
 
 
+class _Clock:
+    """The pace's clock (shops._Pace): its pauses advance it at once, and are kept in `slept`."""
+
+    def __init__(self):
+        self.now, self.slept = 1000.0, []
+
+    def __call__(self):
+        return self.now
+
+    async def sleep(self, s):
+        self.slept.append(round(s, 3))
+        self.now += s
+        await asyncio.sleep(0)
+
+
+def _clocked(sh):
+    c = _Clock()
+    sh.clock, sh.sleep = c, c.sleep
+    return c
+
+
 def _shopify_shops(n, answer):
     """n Shopify shops whose product listings all give `answer` (a status, or an exception)."""
     pages = {}
@@ -408,22 +429,21 @@ def test_a_platform_asking_to_slow_down_is_not_a_closed_listing(tmp_path):
     # Run 217 (Dec 18, 2026): Shopify answered "too many requests" to about 200 of its shops in one build, and each was
     # remembered for a week as a shop whose listing had closed. Half the shops' deals left the site.
     from slomp.http import FetchError
-    from slomp.sources.shops import SLOW_AFTER
+    from slomp.sources.shops import PACED_GAP_S, PAUSE_S
     pages = _shopify_shops(8, lambda url: FetchError(url, "HTTP 429", 429))
     net = _Net(tmp_path, pages)
     sh = ShopSites(net.client)
+    clock = _clocked(sh)
     sites = [_site(f"shop{i}.example") for i in range(8)]
     reads = asyncio.run(sh.read_all(sites, budget=10, at_once=1))
-    slowed = [h for h, r in reads.items() if r.slowed]
-    waited = [h for h, r in reads.items() if not r.slowed]
-    assert len(slowed) == SLOW_AFTER                         # then the platform's other shops wait for the next build
-    assert all(reads[h].note.startswith("not read yet") for h in waited)
-    asked = [k for k in net.calls if "products.json" in k]
-    assert len(asked) == SLOW_AFTER
-    # nothing was remembered against the shops: each is a Shopify shop or not read yet, due again at the next build
-    assert all(sh.need(s) == (1 if s.host in slowed else 2) for s in sites)
-    assert all(net.client.store.cache_get(f"https://{h}/").body == b"<!-- slomp: the site runs on shopify -->"
-               for h in slowed)
+    # the home pages answer, so Shopify is still asked: each listing after a pause, one request at a time
+    assert all(r.slowed and r.note == "the products could not be read (HTTP 429)" for r in reads.values())
+    assert len([k for k in net.calls if "products.json" in k]) == 8 and not sh.pace.done
+    assert clock.slept == [PAUSE_S, PACED_GAP_S] * 7
+    # nothing was remembered against the shops: each is a Shopify shop, due again at the next build
+    assert all(sh.need(s) == 1 for s in sites)
+    assert all(net.client.store.cache_get(f"https://{s.host}/").body == b"<!-- slomp: the site runs on shopify -->"
+               for s in sites)
     # the next build, not asked to slow down, reads them
     for i in range(8):
         pages[f"https://shop{i}.example/products.json?limit=250&page=1"] = SHOPIFY
@@ -462,17 +482,21 @@ def test_a_home_page_that_asks_to_slow_down_is_not_remembered_and_the_rest_wait(
     # Run 218 (Dec 18, 2026): the shops brought back were looked at again, and Shopify turned their home pages away too;
     # each was remembered for three days as a site that could not be read
     from slomp.http import FetchError
-    from slomp.sources.shops import SLOW_AFTER
+    from slomp.sources.shops import GIVE_UP_AFTER, PAUSE_S
     pages = {}
     for i in range(6):
         pages[f"https://new{i}.example/robots.txt"] = ""
         pages[f"https://new{i}.example/"] = FetchError(f"https://new{i}.example/", "HTTP 429", 429)
     net = _Net(tmp_path, pages)
     sh = ShopSites(net.client)
+    clock = _clocked(sh)
     sites = [_site(f"new{i}.example") for i in range(6)]
     reads = asyncio.run(sh.read_all(sites, budget=10, at_once=1))
-    assert sum(r.slowed for r in reads.values()) == SLOW_AFTER
-    assert all(r.note.startswith("not read yet") for r in reads.values() if not r.slowed)
+    # every one refused: after pauses of 1, 2 and 4 minutes the build asks Shopify no more, and the rest wait
+    assert sum(r.slowed for r in reads.values()) == GIVE_UP_AFTER and sh.pace.done
+    assert clock.slept == [PAUSE_S, 2 * PAUSE_S, 4 * PAUSE_S]
+    assert all(r.note.startswith("not read yet") and not r.charged for r in reads.values() if not r.slowed)
+    assert len([k for k in net.calls if k.endswith(".example/")]) == GIVE_UP_AFTER
     assert all(net.client.store.cache_get(f"https://new{i}.example/") is None for i in range(6))
     assert all(sh.need(s) == 2 for s in sites)                 # still never read: first in line next time
 
@@ -499,6 +523,87 @@ def test_shopify_shops_are_read_a_few_at_a_time(tmp_path):
     reads = asyncio.run(sh.read_all([_site(f"shop{i}.example") for i in range(12)], budget=20, at_once=24))
     assert all(len(r.items) == 2 for r in reads.values())
     assert busy["most"] == SHOPIFY_AT_ONCE
+
+
+def test_after_shopify_asks_to_slow_down_its_shops_are_read_one_at_a_time_after_a_pause(tmp_path):
+    # Run 229 (Dec 21, 2026): Shopify said "too many requests" within the build's first few reads, and the build asked it
+    # nothing more; 409 sites never read waited for a later build, as they had in every build since run 217
+    from slomp.http import FetchError
+    from slomp.sources.shops import PACED_GAP_S, PAUSE_S, SHOPIFY_AT_ONCE
+    pages = _shopify_shops(12, lambda url: SHOPIFY)
+    pages.update({k: v for k, v in _pages().items() if "sofa-town" in k})
+    net = _Net(tmp_path, pages)
+    plain = net.client._fetch
+    sh = ShopSites(net.client)
+    clock = _clocked(sh)
+    busy, seen = {"now": 0, "most_paced": 0}, []
+
+    async def fetch(url, params, headers, html, timeout_s):
+        if "products.json" not in url:
+            return await plain(url, params, headers, html, timeout_s)
+        seen.append(clock.now)
+        first, paced = len(seen) == 1, sh.pace.paced
+        busy["now"] += paced                                       # the requests begun while paced, under way at once
+        busy["most_paced"] = max(busy["most_paced"], busy["now"])
+        try:
+            await asyncio.sleep(0.01)
+            if first:                                              # the first listing asked: "too many requests"
+                raise FetchError(url, "HTTP 429", 429)
+            return await plain(url, params, headers, html, timeout_s)
+        finally:
+            busy["now"] -= paced
+    net.client._fetch = fetch
+    for i in range(12):                                            # known Shopify shops, due for their products
+        sh._remember(_site(f"shop{i}.example"), "the site runs on shopify", 30 * 86400)
+    sh._remember(_site("sofa-town.example"), "the site runs on woocommerce", 30 * 86400)
+    sites = [_site(f"shop{i}.example") for i in range(12)] + [_site("sofa-town.example", "furniture", ("home",))]
+    reads = asyncio.run(sh.read_all(sites, budget=20, at_once=24))
+    read = [h for h, r in reads.items() if r.items]
+    assert len(read) == 12 and "sofa-town.example" in read         # 11 Shopify shops and the WooCommerce one
+    (refused,) = [h for h, r in reads.items() if r.slowed]
+    assert sh.need(_site(refused)) == 1                            # due again, nothing held against it
+    # the ones under way when Shopify said it went on; then a pause, and one request at a time, a gap apart
+    assert busy["most_paced"] == 1 and sh.pace.refusals == 1 and not sh.pace.done
+    after = [t for t in seen if t > seen[0]]
+    assert sh.pace.answered_paced == sh.pace.asked == len(after)              # each asked one at a time, answered
+    assert after[0] - seen[0] >= PAUSE_S and all(b - a >= PACED_GAP_S for a, b in zip(after, after[1:]))
+    assert len(seen) - len(after) <= SHOPIFY_AT_ONCE
+
+
+def test_the_pace_counts_one_slow_down_once_and_ends_when_its_time_is_spent():
+    from slomp.sources.shops import GIVE_UP_AFTER, PACED_FOR_S, PAUSE_S, _Pace
+    clock = _Clock()
+    pace = _Pace(clock, clock.sleep)
+
+    async def ask(answer):
+        async with pace.turn() as go:
+            if not go:
+                return "spent"
+            pace.answered(pace.paced) if answer else pace.refused()
+            return "asked"
+
+    async def run():
+        assert await ask(True) == "asked" and not pace.paced                 # at once, until told to slow down
+        for _ in range(3):                                                   # three under way at once, all refused
+            pace.refused()
+        assert pace.refusals == 3 and pace.streak == 1 and clock.slept == []
+        assert await ask(True) == "asked" and clock.slept == [PAUSE_S]       # one pause, then the next request
+        assert await ask(True) == "asked" and clock.slept[-1] == 2.0         # a gap apart
+        # refusals in a row double the pause, and the fourth ends the build's asking
+        for n in range(GIVE_UP_AFTER):
+            await ask(False)
+        assert clock.slept[-4:] == [2.0, PAUSE_S, 2 * PAUSE_S, 4 * PAUSE_S]
+        assert pace.done and await ask(True) == "spent"
+        # answered now and then, it goes on until its time is spent
+        clock2 = _Clock()
+        p2 = _Pace(clock2, clock2.sleep)
+        p2.refused()
+        while not p2.done:
+            async with p2.turn() as go:
+                if go:
+                    p2.refused() if p2.asked % 2 else p2.answered(True)
+        assert clock2.now - 1000.0 <= PACED_FOR_S + PAUSE_S and p2.streak < GIVE_UP_AFTER
+    asyncio.run(run())
 
 
 def test_a_shop_shopify_turned_away_is_read_from_its_listing_not_its_home_page(tmp_path):
