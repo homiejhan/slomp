@@ -371,6 +371,11 @@ async def site_ads(svc: SlompService, ads: Ads, anchor_list: list[City], log=pri
         f"{len(made)} sites with {sum(len(d) for _, d in made)} deals ({clock.time() - t0:.0f}s)")
     if notes:
         log("  no sales read: " + ", ".join(f"{k} {v}" for k, v in notes.most_common()))
+    pace = getattr(shops, "pace", None)
+    if pace and pace.refusals:                     # how Shopify's "too many requests" went (shops._Pace)
+        log(f"  Shopify asked this build to slow down {pace.refusals} times: {pace.paused_s / 60:.0f} min of pauses, "
+            f"then {pace.answered_paced} of {pace.asked} requests answered one at a time; "
+            + ("then the build asked Shopify no more" if pace.done else "it was asked to the end"))
     for s, deals in sorted(made, key=lambda x: -len(x[1]))[:6]:
         d = deals[0]
         log(f"  {d.merchant} ({s.host}, {reads[s.host].platform}): {len(deals)} deals, e.g. {d.title[:60]!r} "

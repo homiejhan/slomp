@@ -346,6 +346,9 @@ One client wraps every network call:
 - **Rate limits per host** (token bucket): Flipp 4/s, Overpass 1 concurrent, dealnews one request every 2 s (its robots.txt asks for `Crawl-delay: 2`), Slickdeals 1/s, Amazon 0.5/s,
   other retailers 1/s.
 - **Retries** on timeouts, 429 and 5xx: exponential backoff with jitter, max 3, honoring `Retry-After`.
+- **Shopify's limit is across all its shops**, by address. After its first 429 in a build, every request that may
+  reach it waits a minute and then goes one at a time, 2 s apart. Each further 429 doubles the pause. After four in a
+  row, or 25 minutes, the build asks Shopify no more and its shops wait for the next build (`shops._Pace`, Dec 24, 2026).
 - **Circuit breaker per host:** opens after 5 consecutive failures for 60 s, so one broken source cannot slow the rest
   (v0.2 had a single shared breaker; that bug is designed out).
 - **Hard deadline per request** (20 s) so a stalled connection can't hang a run.

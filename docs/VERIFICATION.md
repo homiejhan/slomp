@@ -2603,3 +2603,22 @@ remembered with a 429 since runs 217 and 218 still carry that note. They are las
 read, so the listing reads of run 219's fix never got their turn. Shopify refuses GitHub's build machine within its
 first few reads, so the ~200 shops lost in runs 217 and 218 can't be learned again while it does. Pacing Shopify after
 a 429 (waiting as asked, then one shop at a time) might get through; it would cost build time and is not tried yet.
+
+### Shopify asked again after a pause, one shop at a time (Dec 24)
+
+Until now, three 429s from Shopify ended its reads for the build (`SLOW_AFTER`). Run 229 reached three within its
+first few reads, and every build since run 217 had done the same: the sites never read and the shops remembered with
+a 429 waited each time, and Shopify stayed at 129 shops. The owner chose to try pacing.
+
+A 429 now pauses every request that may reach Shopify for a minute. That covers its shops' product listings and the
+home pages of sites whose platform isn't known yet; Shopify is the platform that limits by address. After the pause
+the requests go one at a time, 2 seconds apart. Each further 429 doubles the pause (1, 2, 4 minutes). The 429s of
+requests already under way when a pause began count once, with the one that began it. After four in a row, or 25
+minutes after the first, the build asks Shopify no more and the rest wait for the next build, as before. An answer in
+between starts the count again. A 429 is still held against no shop. WooCommerce sites answer for themselves and are
+not paced; three 429s from them still end their reads in a build.
+
+The build log now says how it went: how many 429s, how long the pauses were, how many of the requests made one at a
+time were answered, and whether the build stopped asking. Pacing can add up to about 25 minutes to a build (run 229
+took 27). Whether Shopify lets a paced build through can only be seen in the next build, since Shopify's shops are not
+reachable from this session. Two new unit tests and two rewritten; 366 pass.
