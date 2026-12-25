@@ -7284,6 +7284,130 @@
      ]
     }
    ]
+  },
+  {
+   "id": "holy-grail-pub-happy-hour",
+   "brand": "The Holy Grail Pub",
+   "offer": "Happy hour every day, 3 to 6 pm: $5 select drafts, $4 house drinks, $5 house wine by the glass, $7 small plates",
+   "days": [
+    "daily"
+   ],
+   "places": [
+    {
+     "name": "The Holy Grail Pub",
+     "address": "8240 Preston Rd, Suite 150, Plano, TX 75024",
+     "lat": 33.089388,
+     "lon": -96.805372
+    }
+   ],
+   "kind": "bar",
+   "industries": [
+    "dining"
+   ],
+   "time": "3-6 pm",
+   "price": 4,
+   "summary": "from $4",
+   "link": "https://www.holygrailpub.com/latest-news/2018/12/7/happy-hour-everyday",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.holygrailpub.com/latest-news/2018/12/7/happy-hour-everyday",
+     "find": [
+      "Happy Hour at the Holy Grail Pub is EVERY DAY 3-6 p.m. Enjoy $5 Select Drafts, $7 Small Plates, $4 House Drinks and $5 House Wine by the Glass"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "taverna-rossa-happy-hour",
+   "brand": "Taverna Rossa",
+   "offer": "Happy hour Monday to Friday, 2 to 6 pm: $6 house liquor, $2 off Union Bear drafts and all wine by the glass, $3 off signature cocktails, bar bites from $7",
+   "days": [
+    "weekdays"
+   ],
+   "places": [
+    {
+     "name": "Taverna Rossa (Plano)",
+     "address": "4005 Preston Rd, Suite 512, Plano, TX 75093",
+     "lat": 33.050543,
+     "lon": -96.794546
+    },
+    {
+     "name": "Taverna Rossa (Southlake)",
+     "address": "1151 E Southlake Blvd, Suite 300, Southlake, TX 76092",
+     "lat": 32.941035,
+     "lon": -97.134437
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "2-6 pm",
+   "price": 6,
+   "summary": "$6 house liquor",
+   "link": "https://www.tavernarossa.com/happy-hour",
+   "conditions": [],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://www.tavernarossa.com/happy-hour",
+     "find": [
+      "Drinks $2 off - Union Bear Drafts $6 House Liquor $2 off - All Wine Glasses $3 off - All Signature Cocktails Happy Hour Monday through Friday - 2pm to 6pm",
+      "Killer Queso Cup - $7"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bavarian-grill-stein-hour",
+   "brand": "Bavarian Grill",
+   "offer": "Stein Hour Tuesday to Friday, 4 to 7 pm, in the beer garden and at the bar: Bavarian snacks from $3.95, each with a German beer or a glass of wine",
+   "days": [
+    "tue",
+    "wed",
+    "thu",
+    "fri"
+   ],
+   "places": [
+    {
+     "name": "Bavarian Grill",
+     "address": "3425 Premier Dr, Plano, TX 75023",
+     "lat": 33.044103,
+     "lon": -96.70467
+    }
+   ],
+   "kind": "restaurant",
+   "industries": [
+    "dining"
+   ],
+   "time": "4-7 pm",
+   "price": 3.95,
+   "summary": "snacks from $3.95",
+   "link": "https://bavariangrill.com/stein_hour/",
+   "conditions": [
+    "each snack with a German beer or a glass of wine"
+   ],
+   "evidence": [
+    {
+     "kind": "official",
+     "url": "https://bavariangrill.com/stein_hour/",
+     "find": [
+      "from 4 pm until 7 pm in the Biergarten and at our Bar Tuesdays through Fridays",
+      "Happy Stein Hour"
+     ]
+    },
+    {
+     "kind": "official",
+     "url": "https://bavariangrill.com/stein_hour/",
+     "find": [
+      "These snacks are specially priced to go with one German Bier or a glass of Wein each",
+      "Stein Hour Menu",
+      "$3.95"
+     ]
+    }
+   ]
   }
  ]
 }

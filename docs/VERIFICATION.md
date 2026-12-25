@@ -2644,3 +2644,43 @@ under way together and counted as one pause. After it, Shopify answered every re
 later build. The three refused shops kept the deals they had, which stand until they lapse. The whole build took 15
 minutes (run 229: 27), the shop sites 216 seconds. So run 229's conclusion, that the lost shops couldn't come back
 while Shopify refused the build machine, held for only a day.
+
+## Plano's own happy hours (Dec 25): from each place's own website
+
+The owner asked for Plano's local happy hours. Visit Plano's happy-hour guides, Local Profile, CultureMap's 2026
+"where to drink" lists, Community Impact's Plano pages and OpenTable's Plano list gave 30 places, leaving out
+national chains (Earls, North Italia, Seasons 52, Bulla, Tommy Bahama, Ford's Garage, Truluck's, Twin Peaks) and a
+hotel bar on Marriott's site. The rule is the same as for the other cities (DESIGN-regular-deals.md 4.3).
+
+**Added: 3 entries at 3 places**, each confirmed by Slomp's evidence check on Dec 25:
+
+| Place | Days and hours | Offer |
+|---|---|---|
+| The Holy Grail Pub | every day, 3-6 pm | $5 select drafts, $4 house drinks, $5 house wine, $7 small plates |
+| Taverna Rossa (Plano, and Southlake) | weekdays, 2-6 pm | $6 house liquor, $2 off Union Bear drafts and wine, $3 off signature cocktails, bites from $7 |
+| Bavarian Grill | Tue-Fri, 4-7 pm, beer garden and bar | "Stein Hour": Bavarian snacks from $3.95, each with a German beer or a glass of wine |
+
+Taverna Rossa's happy-hour page is the brand's, so the entry has both restaurants; its "late night happy hour every
+night after 9pm" is left out, since no offer is stated for it. The Holy Grail Pub's page is titled "Happy Hour
+Saturdays and Sundays", but its text says every day, 3-6 p.m., which is what the entry follows. Bavarian Grill's site
+answered a burst of reads from here with a bot check, and the page again after a four-minute pause; a build reads it
+once every few hours. Its days and its prices sit just over 500 characters apart, so the entry checks the page in
+two passages. Bavarian Grill has moved to 3425 Premier Dr; older lists give 221 W Parker Rd.
+
+**Left out: 27 places, with why.**
+
+- *The own site gives no days, hours or offer* (10): Haywire (happy hour only as a use of its event rooms), Whiskey
+  Cake, Union Bear (named only in the page's description), Suburban Yacht Club ("our daily Happy Hour", no hours or
+  prices), Urban Crust, Urban Rio, Odd Muse, Twisted Root, Hanakin, and The Fillmore Pub (its happy-hour page shows
+  nothing without a browser).
+- *robots.txt turns away AI assistants* (2): Peppersmash, Pinstack.
+- *A bot check* (3): Victory Tap, Lockhart Smokehouse, Kenny's Burger Joint.
+- *A security certificate that can't be verified* (2): Legacy Hall, and Smoke (HTTP 526).
+- *Not reachable from here* (2): Mexican Sugar and Vickery Park (the proxy's connection fails, 502).
+- *No website of its own found* (5): Señor Locos, Big Mike's, DeEva Kitchen & Bar, Alexander's Mex Cuisine, and
+  Mexican Bar Company (mexicanbarcompany.com is an empty landing page).
+- *Closed or not in Plano* (3): Hub Streat and Flamant have closed (Aguasal's pop-up at Flamant ran two months
+  from August); Ida Claire is in Addison.
+
+The environment's allowed hosts took the Plano sites in place of Arlington's, read on Dec 18 and 24. 366 unit tests
+pass.
