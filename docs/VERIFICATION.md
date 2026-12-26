@@ -2722,3 +2722,33 @@ two passages. Bavarian Grill has moved to 3425 Premier Dr; older lists give 221 
 
 The environment's allowed hosts took the Plano sites in place of Arlington's, read on Dec 18 and 24. 366 unit tests
 pass.
+
+## Searching outward from a city's center (Dec 26): research, nothing changed
+
+The owner asked for a deep search of every method to find deals by starting at a city's center and working outwards.
+The report is `docs/RESEARCH-outward-search.md`. The notes behind it are in `docs/research/outward-search/`: what
+was measured, each researcher's findings, and how far each fact can be trusted (most outside prices and terms are
+what a search engine quoted from the official page, because the session's network could not open those pages).
+Nothing in Slomp was changed. What the measurements of Dec 25 and 26 found in Slomp as it stands:
+
+- **Two cities' centers are not where the city is.** Corpus Christi's Census point is in the bay, and Galveston's is
+  at the island's thinly built west end. Neither has a mapped store within 5 miles; they have 24 and 5 within 10.
+  Corpus Christi's weekly ads are read at Port Aransas's ZIP (78373). No other city of 20,000 or more has fewer than
+  5 mapped places within 5 miles of its point.
+- **Walking ZIP by ZIP adds no merchant.** Flipp was asked at 85 ZIP codes within 60 miles of Austin. The center's
+  ZIP has 19 of the 20 merchants found within 25 miles, and the twentieth (Ollie's Bargain Outlet) has no store
+  nearer than New Braunfels, 47 miles out. The other ZIP codes carry the same merchants' ads in other versions, which
+  are 84 to 100% the same items at the same prices. The anchors hold.
+- **The map undercounts a fast-growing chain.** Slomp's map has 19 Ollie's stores in Texas and the chain's own list
+  has 61 (AllThePlaces, run of Dec 19). OpenStreetMap itself has 19 to 21 today,
+  depending on how the name is matched, so rebuilding the map would not close it.
+- **Places' own sites, drawn at random.** 30 independent bars, cafes and restaurants within 2 miles of downtown
+  Austin were read on their own sites. 6 state a standing deal with its days and its offer, 5 of them new to the
+  registry; 3 give days without the offer; 10 have nothing of the kind; 10 could not be read; 1 turns AI assistants
+  away.
+- **robots.txt rules with `*` or `$` are not honored by the build's Python.** Python 3.12, which the build runs,
+  ignores them, and Python 3.13 honors them. On the live robots.txt of the 8 main sources and 5 of the sampled
+  sites, both versions give the same answer for all 28 kinds of address Slomp requests, so no request is known to be
+  wrong. The shop sites were not checked. Not fixed here.
+
+The environment's allowed hosts gained the 30 sampled sites and 9 addresses they redirect to. 366 unit tests pass.
