@@ -84,6 +84,7 @@ Each row was checked live on Oct 4, 2026. "Honest UA" means the source answers a
 | Ben's Bargains, The Inventory, 9to5Toys, DealCatcher | General feeds; "$X at <Store>", "is now $36.27 (40% off)" | **Use**, classified by keywords |
 | DealCatcher store pages (`/coupons/target`) | A big retailer's deals for weeks: a schema.org catalog of the first 30 (price, store, category, posted, end) and a card per deal (its post, the regular price). Its feed holds six hours of posts, nearly all Amazon | **Use since Dec 21, 2026** for Target, Walmart, Kohl's, Macy's, Lowe's, Walgreens, Newegg and Wayfair; a listed deal is shown for a week after it was posted (VERIFICATION.md, "Target's cheaper Beats deal") |
 | Woot API, TechBargains, Brad's Deals, DealsPlus, Reddit JSON | Key required, Cloudflare, bot page, dead domain, 403 | **No** (Reddit RSS works but allows one request per 40 s) |
+| Agent Reach (github.com/Panniantong/Agent-Reach, read Dec 26, 2026) | Reddit, X, Facebook, Instagram and XiaoHongShu through your own logged-in sessions (cookies taken from your Chrome into a dedicated browser); web pages through Jina Reader and Exa, third parties that fetch them for you under a browser's user agent. No robots.txt check anywhere in it | **No.** Logins and fetching around Slomp's robots.txt and bot-check rules are what its source rules rule out, and the build machine has no logged-in browser. Its no-login channels (GitHub, YouTube, V2EX, Bilibili) carry no Texas deals |
 
 ### 2.3 Cross-site prices (the "same product on other websites" part)
 
