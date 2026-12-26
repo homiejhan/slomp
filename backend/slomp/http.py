@@ -4,7 +4,8 @@
   * retries with exponential backoff and jitter on timeouts, 429 and 5xx, honoring Retry-After
   * a circuit breaker per host (one broken source can't slow the rest, and can't trip the others' breakers)
   * a hard deadline per request, retries included
-  * robots.txt honored for HTML pages; an honest User-Agent; bot walls detected and never worked around
+  * robots.txt honored for every request, by Slomp's own reading of its rules (robots.py); an honest User-Agent; bot
+    walls detected and never worked around
   * a SQLite response cache with per-source lifetimes, and stale-if-error when a source is down
 """
 from __future__ import annotations
@@ -15,7 +16,6 @@ import random
 import re
 import ssl
 import time
-import urllib.robotparser
 from dataclasses import dataclass
 from typing import Any, Optional
 from urllib.parse import urlencode, urlsplit
@@ -24,6 +24,7 @@ import httpx
 
 from .config import CONCURRENCY, DEFAULT_CONCURRENCY, DEFAULT_RATE, RATE_LIMITS, TTL, Settings
 from .db import CachedResponse, Store
+from .robots import Robots
 
 # The agents of the AI assistant that researches and maintains Slomp's hand-kept data (the regular-deals registry).
 # A site that turns these away by name is not read for that data, though the general rule would let Slomp's reader in.
@@ -105,7 +106,7 @@ class PoliteClient:
         self.settings = settings or Settings()
         self.store = store
         self._hosts: dict[str, _Host] = {}
-        self._robots: dict[str, Optional[urllib.robotparser.RobotFileParser]] = {}
+        self._robots: dict[str, Optional[Robots]] = {}
         self._client: Optional[httpx.AsyncClient] = None
         self.stats: dict[str, dict[str, int]] = {}
 
@@ -146,18 +147,17 @@ class PoliteClient:
         parts = urlsplit(url)
         origin = f"{parts.scheme}://{parts.netloc}"
         if origin not in self._robots:
-            parser: Optional[urllib.robotparser.RobotFileParser] = None
+            parser: Optional[Robots] = None
             try:
                 r = await self._http().get(origin + "/robots.txt", timeout=httpx.Timeout(15.0, connect=10.0),
                                            extensions={_ROBOTS_READ: True})
                 if r.status_code == 200:
-                    parser = urllib.robotparser.RobotFileParser()
-                    parser.parse(r.text.splitlines())
+                    parser = Robots(r.text)
             except (httpx.HTTPError, OSError):
                 parser = None                       # unreadable: no restrictions (RFC 9309), as in allowed()
             self._robots.setdefault(origin, parser)
         parser = self._robots[origin]
-        if parser is not None and not parser.can_fetch("Slomp", url):
+        if parser is not None and not parser.allows("Slomp", url):
             raise Disallowed(url, "redirected to a page robots.txt disallows")
 
     def _host(self, host: str) -> _Host:
@@ -175,28 +175,28 @@ class PoliteClient:
                 for h, st in self._hosts.items()}
 
     async def allowed(self, url: str) -> bool:
-        """robots.txt check for our User-Agent token. An unreadable robots.txt means no restrictions (RFC 9309)."""
+        """robots.txt check for our User-Agent token, by Slomp's own reading of the rules (slomp/robots.py), which is
+        the same on every Python. An unreadable robots.txt means no restrictions."""
         parts = urlsplit(url)
         origin = f"{parts.scheme}://{parts.netloc}"
         if origin not in self._robots:
-            parser: Optional[urllib.robotparser.RobotFileParser] = None
+            parser: Optional[Robots] = None
             try:
                 r = await self.get(origin + "/robots.txt", ttl_s=TTL["robots"], robots=False)
                 if r.status == 200:
-                    parser = urllib.robotparser.RobotFileParser()
-                    parser.parse(r.text.splitlines())
+                    parser = Robots(r.text)
             except FetchError:
                 parser = None
             self._robots[origin] = parser
         parser = self._robots[origin]
-        return parser is None or parser.can_fetch("Slomp", url)
+        return parser is None or parser.allows("Slomp", url)
 
     async def sitemaps(self, url: str) -> list[str]:
         """The sitemaps the site's robots.txt lists (its `Sitemap:` lines)."""
         await self.allowed(url)
         parts = urlsplit(url)
         parser = self._robots.get(f"{parts.scheme}://{parts.netloc}")
-        return list((parser.site_maps() if parser else None) or [])
+        return list(parser.sitemaps) if parser else []
 
     async def turns_away_ai(self, url: str) -> bool:
         """The site's robots.txt lets Slomp read this page but tells an AI assistant's agents, by name, to keep out."""
@@ -204,7 +204,7 @@ class PoliteClient:
             return False
         parts = urlsplit(url)
         parser = self._robots[f"{parts.scheme}://{parts.netloc}"]
-        return parser is not None and any(not parser.can_fetch(a, url) for a in AI_AGENTS)
+        return parser is not None and any(not parser.allows(a, url) for a in AI_AGENTS)
 
     async def get(self, url: str, params: Optional[dict] = None, *, ttl_s: float, html: bool = False,
                   robots: Optional[bool] = None, headers: Optional[dict] = None, use_cache: bool = True,
