@@ -50,7 +50,8 @@ them returning the same ads, because ads cover regions. Measured on the 104 ZIPs
 
 So the build reads a set of **anchor** ZIPs: every city of 50,000 people or more (79 of them, where most searches will
 be; they read their own ZIP's ads, exactly as the server does), then the largest city not yet within 20 mi of an
-anchor, until every Texas city is within 20 mi of one (303 anchors). A city uses its nearest anchor's ads; distances to
+anchor, until every Texas city is within 20 mi of one (302 anchors; 303 until Dec 26, 2026, when Corpus Christi's and
+Galveston's searches moved to where those cities are, DESIGN.md 4.1). A city uses its nearest anchor's ads; distances to
 stores are measured from the city itself, never from the anchor. When the anchor isn't the city, the page says whose
 ads it shows ("weekly ads as published for Georgetown, 10 mi away").
 
@@ -104,7 +105,7 @@ build. To make that possible the build reads one day further ahead than the serv
   Actions cache, so an ad's items are read once a day, an item's full record once, and an evidence page once a day.
   Entries past their lifetime are kept a few days so a source that is briefly down falls back to its last good answer,
   as the server does.
-- Per run: 303 ad lists from Flipp plus what changed (new ads, their searches and items), the deal feeds, the evidence
+- Per run: 302 ad lists from Flipp plus what changed (new ads, their searches and items), the deal feeds, the evidence
   pages due for a check, and the online price checks. Rate limits, robots.txt, the User-Agent and bot-wall handling are
   the server's, unchanged.
 - A run an AI assistant starts sets `SLOMP_ASSISTANT=1`, which skips every site whose robots.txt turns AI assistants
@@ -116,7 +117,7 @@ build. To make that possible the build reads one day further ahead than the serv
 | Decision | Gained | Given up |
 |---|---|---|
 | Static files, built on a schedule | No server, instant to open, free | Data up to ~6 hours old; a deal posted an hour ago may be missing |
-| Anchors instead of every ZIP | 303 requests per run instead of 1,256 | A city 10–20 mi from its anchor shares ~89% of its ads; a local grocer's own ad version can be missing |
+| Anchors instead of every ZIP | 302 requests per run instead of 1,256 | A city 10–20 mi from its anchor shares ~89% of its ads; a local grocer's own ad version can be missing |
 | One file per ad | Each ad stored once; nearby searches reuse loaded files | A search loads ~50 small files instead of one |
 | The page computes dates and distances | Correct for the moment and the city | A second implementation of that logic (in JavaScript) that must match the server's; section 7 tests it |
 

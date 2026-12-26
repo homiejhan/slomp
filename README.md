@@ -164,7 +164,7 @@ same in both places. [docs/DESIGN-static-site.md](docs/DESIGN-static-site.md) ha
 
 - **Data age.** Up to about 6 hours old. Dates still count from the moment you search, so a deal that ended an hour
   ago is gone. The page says when its data was read, and warns when that was more than a day ago.
-- **Weekly ads by area.** Flipp lists ads by ZIP code. The build reads the ads for 303 anchor cities: every city of
+- **Weekly ads by area.** Flipp lists ads by ZIP code. The build reads the ads for 302 anchor cities: every city of
   50,000 people or more, plus enough others that every Texas city is within 20 mi of one. A smaller city shows its
   nearest anchor's ads, with distances measured from the city itself, and the page names that anchor.
 - **Your own regular deals** (`~/.config/slomp/regulars.json`) stay on your computer and only show in `slomp serve`.
