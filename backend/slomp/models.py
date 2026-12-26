@@ -53,6 +53,10 @@ class City:
     tz: str
     geoid: str = ""
     state: str = "TX"
+    # lat and lon are where a search starts. That is the Census internal point, except where the point has next to
+    # nothing of the city around it; then it is where the city's mapped places are, and the Census point is kept here
+    # (scripts/build_texas_cities.py, "where a search starts").
+    census_point: Optional[list[float]] = None
 
     @property
     def label(self) -> str:
