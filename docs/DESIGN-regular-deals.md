@@ -192,8 +192,9 @@ Bookstore, Buffalo Bros, Meraki and LOT 12 in Fort Worth, Pink Shark, Double Sta
 Icehouse in San Antonio, and Cabo Joe's, Angry Owl and Wing Kings in El Paso. Corpus Christi's (Dec 18) brought it
 to 205, on 131 pages of 123 sites: Water Street Oyster Bar, HT Seafood on Padre Island and Rockit's. Arlington's
 (Dec 18) brought it to 219, on 139 pages of 131 sites: 14 entries at 8 places, among them Cane Rosso, The Vandy,
-Rodeo & Rye and Mercado Juarez, and Fat Daddy's in Mansfield. Plano's (Dec 25) brought it to 222, on 142 pages of
-134 sites: The Holy Grail Pub, Taverna Rossa (with its Southlake restaurant) and Bavarian Grill's Stein Hour.
+Rodeo & Rye and Mercado Juarez, and Fat Daddy's in Mansfield. Plano's (Dec 25) brought it to 221, on 141 pages of
+133 sites: The Holy Grail Pub and Taverna Rossa (with its Southlake restaurant). Bavarian Grill's Stein Hour came out
+again after the first build was served a bot check (run 242, VERIFICATION.md).
 
 Left out, as the rules require: deals whose only evidence was older than 180 days (Kohl's 60+ Wednesdays, Studio
 Movie Grill $5 Tuesdays), pages behind bot checks with no dated article to stand in (Alamo Drafthouse, Santikos,
@@ -516,7 +517,7 @@ error or a test bug, fixed with a regression test, and re-run. Results go to `do
   where recall is weakest, and each one is added by hand today. Austin's own happy hours were added on Dec 16 (20
   at 13 places, from about 40 that local roundups list), Dallas's and Houston's on Dec 17 (27 at 19 places, from
   76 with a website), Fort Worth's, San Antonio's and El Paso's on Dec 18 (45 at 26 places, from 106), Corpus
-  Christi's and Arlington's the same day (5 at 3, from 25; 14 at 8, from 30), Plano's on Dec 25 (3 at 3, from 30). Most places listed in roundups give no days or prices on their own
+  Christi's and Arlington's the same day (5 at 3, from 25; 14 at 8, from 30), Plano's on Dec 25 (2 at 2, from 30). Most places listed in roundups give no days or prices on their own
   sites, or answer with a bot check, so about one in four can be added, and in El Paso and Corpus Christi fewer. Each place's own page is read again every build, so a place that
   drops its happy hour drops out by itself.
 - **A registry kept up without an AI assistant** would be free to use the pages ruled out in 2.2.
