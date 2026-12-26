@@ -7359,55 +7359,6 @@
      ]
     }
    ]
-  },
-  {
-   "id": "bavarian-grill-stein-hour",
-   "brand": "Bavarian Grill",
-   "offer": "Stein Hour Tuesday to Friday, 4 to 7 pm, in the beer garden and at the bar: Bavarian snacks from $3.95, each with a German beer or a glass of wine",
-   "days": [
-    "tue",
-    "wed",
-    "thu",
-    "fri"
-   ],
-   "places": [
-    {
-     "name": "Bavarian Grill",
-     "address": "3425 Premier Dr, Plano, TX 75023",
-     "lat": 33.044103,
-     "lon": -96.70467
-    }
-   ],
-   "kind": "restaurant",
-   "industries": [
-    "dining"
-   ],
-   "time": "4-7 pm",
-   "price": 3.95,
-   "summary": "snacks from $3.95",
-   "link": "https://bavariangrill.com/stein_hour/",
-   "conditions": [
-    "each snack with a German beer or a glass of wine"
-   ],
-   "evidence": [
-    {
-     "kind": "official",
-     "url": "https://bavariangrill.com/stein_hour/",
-     "find": [
-      "from 4 pm until 7 pm in the Biergarten and at our Bar Tuesdays through Fridays",
-      "Happy Stein Hour"
-     ]
-    },
-    {
-     "kind": "official",
-     "url": "https://bavariangrill.com/stein_hour/",
-     "find": [
-      "These snacks are specially priced to go with one German Bier or a glass of Wein each",
-      "Stein Hour Menu",
-      "$3.95"
-     ]
-    }
-   ]
   }
  ]
 }

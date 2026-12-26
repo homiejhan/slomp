@@ -2824,3 +2824,15 @@ cities moved, and the other 1,253 rows of `texas_cities.json` are unchanged:
   Slomp does not read.
 
 380 unit tests pass on Python 3.12 and on 3.13 (366 before: 7 new for robots.txt, 7 for where a search starts).
+
+### Run 242, the first build with Plano's happy hours (Dec 26)
+
+Run 242 (2b55abb) confirmed The Holy Grail Pub and Taverna Rossa on their own pages: "regular deals: 299", up two from
+run 241's 297. Bavarian Grill's site answered the build machine's first read with a bot check ("evidence not read at
+bavariangrill.com: the site answered with a bot check"). Here it had answered only a burst of reads that way, so it
+turns the build machine away outright. Its Stein Hour is taken out of the registry, like the other Plano sites behind
+one, and Plano now has 2 entries at 2 places. The registry holds 221 entries on 141 pages of 133 sites.
+
+The count had already dropped from 305 to 297 in run 241 (Dec 25), before the Plano change. That build's list of
+evidence it could not read is the same as run 240's, so the eight deals that left came from the deal sites' roundup
+lists, not from the registry.
