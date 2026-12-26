@@ -606,6 +606,36 @@ def test_the_pace_counts_one_slow_down_once_and_ends_when_its_time_is_spent():
     asyncio.run(run())
 
 
+def test_a_second_look_at_a_site_that_was_not_a_shopify_shop_does_not_wait_in_shopifys_pace(tmp_path):
+    # Run 243 (Dec 26, 2026): once Shopify asked the build to slow down, 48 second looks at slow or dead sites went one at
+    # a time through Shopify's pace, each holding it for up to a minute; the shops took 25 minutes instead of 4 to 10
+    from slomp.http import FetchError
+    from slomp.sources.shops import PAUSE_S, _Pace
+    pages = {"https://dead.example/robots.txt": "", "https://dead.example/": FetchError("https://dead.example/", "no answer"),
+             "https://plain.example/robots.txt": "", "https://plain.example/": "<html>a shop on no platform</html>",
+             "https://new0.example/robots.txt": "", "https://new0.example/": '<link href="//cdn.shopify.com/x.css">',
+             "https://new1.example/robots.txt": "", "https://new1.example/": '<link href="//cdn.shopify.com/x.css">'}
+    net = _Net(tmp_path, pages)
+    sh = ShopSites(net.client)
+    clock = _Clock()
+    dead, plain, new0, new1 = (_site(h) for h in ("dead.example", "plain.example", "new0.example", "new1.example"))
+    sh._remember(dead, "not read: the site could not be read (no answer)", -1)        # due for another look
+    sh._remember(plain, "the site runs on", -1)
+
+    async def run():
+        sh.pace = _Pace(clock, clock.sleep)
+        sh.pace.refused()                                       # Shopify has asked this build to slow down
+        await sh.read(dead)
+        assert clock.slept == [] and "https://dead.example/" in net.calls                  # asked at once
+        await sh.read(new0)                                     # never read: it may be a Shopify shop
+        assert clock.slept[0] == PAUSE_S and "https://new0.example/" in net.calls          # its turn, after the pause
+        sh.pace.done, waited = True, len(clock.slept)           # Shopify's turn in this build is over
+        assert (await sh.read(plain)).note == "the site runs on no platform Slomp reads"   # still looked at
+        assert (await sh.read(new1)).note.startswith("not read yet") and "https://new1.example/" not in net.calls
+        assert len(clock.slept) == waited                                                  # nor waited for it
+    asyncio.run(run())
+
+
 def test_a_shop_shopify_turned_away_is_read_from_its_listing_not_its_home_page(tmp_path):
     # Run 219 (Dec 18, 2026): about 200 shops had lost their "runs on Shopify" record to Shopify's 429s, and Shopify kept
     # refusing their home pages to the build while its product listings answered

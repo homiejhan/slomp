@@ -552,13 +552,18 @@ class ShopSites:
         platform, api, note = _record(rec) if rec else ("", "", "")
         guessed = False
         if rec is None or (fetch and platform not in PLATFORMS and (not rec.fresh or _SLOW_DOWN.search(note))):
-            if not fetch or self.pace.done:
+            # A site never read, or one Shopify turned away, may be a Shopify shop: it takes its turn in Shopify's pace,
+            # and waits for a later build once that turn is over. A second look at a site that answered before without
+            # being one (no platform, an error, a bot check) does neither: run 243 (Dec 26) sent 48 such sites, slow or
+            # dead, one at a time through Shopify's pace, and the shops took 25 minutes instead of 4 to 10.
+            shopify = rec is None or bool(_SLOW_DOWN.search(note))
+            if not fetch or (self.pace.done and shopify):
                 out.note = NOT_YET                 # its turn, or Shopify's turn in this build is over: a later build
                 return out
             if rec is not None and _SLOW_DOWN.search(note):
                 platform, api, note, guessed = "shopify", "", "", True     # Shopify turned it away: its listing
             else:
-                rec, platform, note = await self._look(site, out)
+                rec, platform, note = await self._look(site, out, paced=shopify)
                 api = ""
         if note or rec is None:
             out.note = note
@@ -591,7 +596,7 @@ class ShopSites:
             self._slowed[platform] += 1
         elif guessed:
             # no Shopify listing answers after all: the site is looked at the usual way, and nothing is held against it
-            rec, platform, note = await self._look(site, out)
+            rec, platform, note = await self._look(site, out, paced=True)
             out.platform = platform
             out.note = note or (NOT_YET if platform in PLATFORMS else "the site runs on no platform Slomp reads")
         elif failed and failed != NOT_YET:
@@ -600,11 +605,12 @@ class ShopSites:
             self._remember(site, f"not read: {failed}", ERROR_TTL if passing else PRODUCTS_FAILED_TTL, rec.final_url)
         return out
 
-    async def _look(self, site: ShopSite, out: SiteRead) -> tuple[Optional[CachedResponse], str, str]:
-        """Read the site's home page for the platform it runs on, and keep the answer: (record, platform, why not)."""
+    async def _look(self, site: ShopSite, out: SiteRead, paced: bool = True) -> tuple[Optional[CachedResponse], str, str]:
+        """Read the site's home page for the platform it runs on, and keep the answer: (record, platform, why not).
+        `paced`: the site may be a Shopify shop, so its home page takes its turn in Shopify's pace (_ask)."""
         was, out.charged = out.charged, True
         try:
-            home = await self._ask(site.url, ttl_s=RECORD_TTL, html=True, use_cache=False)
+            home = await (self._ask if paced else self.http.get)(site.url, ttl_s=RECORD_TTL, html=True, use_cache=False)
         except _Spent:
             out.charged = was
             return None, "", NOT_YET              # Shopify's turn in this build is over: nothing asked
@@ -618,6 +624,8 @@ class ShopSites:
             if e.status == 429:                   # asked to slow down: nothing learned about the site
                 out.slowed = True
                 self._slowed["shopify"] += 1
+                if not paced:                     # a Shopify shop after all, perhaps: the pace hears of it too
+                    self.pace.refused()
                 return None, "", f"the site could not be read ({e.reason})"
             note, ttl = f"the site could not be read ({e.reason})", ERROR_TTL
         else:

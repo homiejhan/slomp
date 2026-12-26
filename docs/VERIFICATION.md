@@ -2836,3 +2836,18 @@ one, and Plano now has 2 entries at 2 places. The registry holds 221 entries on 
 The count had already dropped from 305 to 297 in run 241 (Dec 25), before the Plano change. That build's list of
 evidence it could not read is the same as run 240's, so the eight deals that left came from the deal sites' roundup
 lists, not from the registry.
+
+### Run 243: Shopify's pace held up second looks at sites that aren't Shopify's (Dec 26)
+
+Run 243 (1f6af7f) confirmed Bavarian Grill's removal: no line for it, The Holy Grail Pub and Taverna Rossa read, still
+299 regular deals. Its shop sites took 25 minutes (runs 237 and 242: 4 and 10), and the pace's line said "3 of 51
+requests answered one at a time". Shopify had asked it to slow down three times, at the start, and none after. But
+398 sites were due for reading, against 91 the build before, most of them second looks at sites that could not be
+read: slow or dead addresses. Every home page went through Shopify's pace once it was on, so 48 of those sites went
+one at a time, each holding the pace for up to a minute until its request gave up.
+
+Now only the requests that may reach Shopify take its turn: its shops' listings, and the home pages of sites never
+read or that Shopify turned away. A second look at a site that answered before without being a Shopify shop (no
+platform, an error, a bot check) goes at the usual pace, 24 at once. It no longer waits for a later build when
+Shopify's turn is over. If one of those sites answers with a 429 after all, the pace hears of it. One unit test;
+381 pass.
