@@ -46,8 +46,9 @@ choice (all verified live on **Oct 4, 2026**), the architecture, the trade-offs,
 - **Texas only, for testing.** The design is state-agnostic (city list and time zones are data), so other states are a
   data build, not a code change.
 - **Single process, single user.** One Python service with SQLite. Section 7 covers what changes at scale.
-- **"Vicinity"** = the merchant has a mapped store within the radius of the city's census internal point (default 25 mi,
-  options 10/25/50).
+- **"Vicinity"** = the merchant has a mapped store within the radius of where the city's search starts (default 25 mi,
+  options 10/25/50). That is the city's Census internal point, or, where the point has next to nothing of the city
+  around it, the spot where the city's mapped places are (4.1).
 - **"Next 7 days"** = the deal is valid at some moment in `[now, now + 7d]`. Deals starting later in the window are
   included and labelled ("starts Wed").
 - **Prices can change after publication.** Weekly ads are the retailer's published claim; every deal links to the
@@ -176,7 +177,7 @@ The previous build (in git history) taught rules this design keeps:
 
 ### 3.2 Data flow: Output 1 (near you, next 7 days)
 
-1. **Resolve the city** from `texas_cities.json`: internal point, representative ZIP, county, time zone (El Paso and
+1. **Resolve the city** from `texas_cities.json`: where its search starts, representative ZIP, county, time zone (El Paso and
    Hudspeth counties are Mountain time; the rest of Texas is Central).
 2. **Ads:** `GET /flyers?postal_code={zip}`. Keep ads whose window overlaps `[now, now+7d]`. Ads starting later in the
    window are kept and labelled.
@@ -313,6 +314,19 @@ SQLite is enough for one process; nothing here needs a server database yet.
 - Vintage 2025 population estimates (incorporated places, with county parts) and ACS 2024 5-year totals (CDPs);
 - 2026 ZCTA Gazetteer: the representative ZIP is the Texas ZCTA whose centroid is nearest the place's internal point.
 
+**Where a search starts.** A place's internal point is the middle of its limits, and for nearly every city that is the
+middle of town. Not where the limits take in a bay or run along an island: Corpus Christi's point is in Corpus Christi
+Bay and Galveston's at the island's west end. On Dec 25, 2026 neither had a mapped store within 5 miles, so a 10-mile
+search there was nearly empty, and Corpus Christi's weekly ads were read at Port Aransas's ZIP code. So the script
+applies one rule to every place. When fewer than 5 mapped places lie within 5 miles of the point, and the map has a
+place inside the city's limits, more than 5 miles from the point, with at least ten times as many mapped places within
+5 miles of it (and at least ten), the search starts at the one such place with the most around it, and that spot's ZIP
+code is the city's. "Inside the city's limits" is the Census geocoder's answer for the spot, so a town beside a big
+city is not moved into its neighbour, and how far the script looks depends on the city's area. The Census point stays
+in the row as `census_point`. Three cities start away from their point (Dec 26, 2026): Corpus Christi (13.5 miles),
+Galveston (9.6) and Port Isabel (5.1). `--recenter` runs this step alone, when the map has changed and the Census
+files have not; it asks the geocoder about each small city's area, about 500 questions, and remembers the answers.
+
 It keeps every incorporated place and CDPs with 10,000+ people (The Woodlands, Spring, Atascocita, …). Ids are slugs
 (`austin`; duplicates get the county, e.g. `reno-lamar-county`). One ZIP per city is a deliberate simplification:
 Houston ZIPs share ~90% of their ads, and the rest are store-specific versions of the same chains.
@@ -355,6 +369,12 @@ One client wraps every network call:
 - **robots.txt** is fetched and honored for every request, a feed's and an API's as much as a page's, and for every
   redirect on the way. Until Dec 14, 2026 it was checked for HTML pages only, and Slomp read 34 Slickdeals search feeds
   that Slickdeals' robots.txt disallows (`Disallow: /newsearch.php?*rss=*`), plus a forum feed that redirects to one.
+  The rules are matched by Slomp itself (`slomp/robots.py`), as RFC 9309 gives them: `*` stands for any run of
+  characters and a closing `$` for the end of the address, the longest rule that matches decides (an Allow wins a
+  tie), and every group that names the reader counts. Until Dec 26, 2026 Python's own parser did the matching, and
+  it differs by version: on 3.12, which the build runs, `*` and `$` were plain characters and the first rule that
+  matched decided, so the rule above passed its test on 3.13 and was not honored in a build, and `Allow: /` on a
+  file's first line opened every page below it.
 - **User-Agent:** `Mozilla/5.0 (compatible; Slomp/1.0)`, plus a contact from `SLOMP_CONTACT` if set.
 - **Cache:** SQLite with TTLs per source (below). Errors are cached briefly (2 min) to avoid hammering a failing host.
 
@@ -523,7 +543,7 @@ doubles as a canary (run a small daily sample; alert if fidelity < 98% or a sour
 | Local deal source | Flipp weekly ads | Scrape each retailer's weekly ad | One keyless source covers ~70 Texas merchants with structure and a product taxonomy; per-retailer scraping is brittle and often blocked |
 | Industry classification | Source taxonomy first, rules second | ML classifier | Flipp already labels items with Google's taxonomy; rules are auditable and testable; no training data yet |
 | Store locations | OSM Texas extract, built weekly into a local dataset | Live Overpass per request; AllThePlaces | Public Overpass servers blocked or timed out; stores change slowly; ATP is uneven run to run, so it serves as the independent check instead |
-| One ZIP per city | Nearest ZCTA to the city's internal point | Several ZIPs per large city | ~90% of ads are shared across a metro; several ZIPs would show near-duplicate store variants |
+| One ZIP per city | Nearest ZCTA to the city's internal point (for a city whose search starts elsewhere, that spot's ZIP code) | Several ZIPs per large city | ~90% of ads are shared across a metro; several ZIPs would show near-duplicate store variants |
 | Compute model | On demand + cache | Precompute all of Texas nightly | Testing phase; avoids ~3,000 daily requests we don't need yet |
 | Cross-site matching | Exact identifiers only | Fuzzy title similarity | Wrong comparisons destroy trust; v0.2 found accessories and size variants posing as matches |
 | Blocked retailers | Not used | Headless browsers or rotating proxies | Circumventing bot walls is off the table; coverage gaps are reported instead |
@@ -567,7 +587,7 @@ areas and an audit of every regular deal are in [VERIFICATION.md](VERIFICATION.m
 
 Slomp also runs as a static site on GitHub Pages, so it opens with nothing to install:
 [DESIGN-static-site.md](DESIGN-static-site.md). The pipelines are unchanged. A scheduled GitHub Actions job runs them
-for the whole state (weekly ads for 303 anchor ZIPs: every city of 50,000+ people, and every Texas city within 20 mi
+for the whole state (weekly ads for 302 anchor ZIPs: every city of 50,000+ people, and every Texas city within 20 mi
 of one) and writes data files;
 the page's `engine.js` does the per-search part (nearest store or branch, radius, the next 7 days in the city's own
 time zone, duplicates, order) and returns the server's `/api/v1/search` shape. A parity check

@@ -2752,3 +2752,75 @@ Nothing in Slomp was changed. What the measurements of Dec 25 and 26 found in Sl
   wrong. The shop sites were not checked. Not fixed here.
 
 The environment's allowed hosts gained the 30 sampled sites and 9 addresses they redirect to. 366 unit tests pass.
+
+## Where three cities' searches start, and robots.txt rules read the same on every Python (Dec 26)
+
+The owner chose the first two steps of the build order in `docs/RESEARCH-outward-search.md`.
+
+### Where a search starts
+
+A city's search started at its Census internal point, the middle of its limits. Corpus Christi's is in Corpus Christi
+Bay and Galveston's at the island's west end, with no mapped store within 5 miles of either. The rule is now general
+(DESIGN.md 4.1, `scripts/build_texas_cities.py`): when fewer than 5 mapped places lie within 5 miles of the point, and
+the map has a place inside the city's limits, more than 5 miles off, with at least ten times as many around it, the
+search starts there and that spot's ZIP code is the city's. The Census geocoder says whether a spot is inside the city.
+
+`--recenter` ran on the list as it stood. 566 cities have fewer than 5 mapped places within 5 miles of their point.
+For 98 of them no spot within 30 miles is any better. The geocoder was asked the area of the other 468, and then
+about 55 spots in the cities whose limits reach far enough: 523 questions through Slomp's reader, one a second. Three
+cities moved, and the other 1,253 rows of `texas_cities.json` are unchanged:
+
+| City | People | Moved | ZIP code | Mapped places within 5 / 10 / 25 mi, before | After |
+|---|---|---|---|---|---|
+| Corpus Christi | 317,247 | 13.5 mi | 78373 (Port Aransas) → 78415 | 0 / 24 / 294 | 196 / 216 / 323 |
+| Galveston | 53,636 | 9.6 mi | 77554 → 77551 | 0 / 5 / 222 | 59 / 59 / 243 |
+| Port Isabel | 5,302 | 5.1 mi | 78578, as before | 0 / 23 / 193 | 23 / 23 / 138 |
+
+- **Port Isabel was found by the rule**, not by the research, which had looked at cities of 20,000 or more. Its point
+  is 5 miles west of the town. Its 25-mile count falls because the edge of Brownsville is more than 25 miles from the
+  town itself.
+- **The other 563 stayed**: towns whose limits end before 5 miles, so nothing was asked about them beyond their area,
+  and towns with nothing better inside their limits. Hitchcock's point has no mapped place within 5 miles, and every
+  busier spot its limits could reach is in League City, Webster, Nassau Bay or Houston. Monahans has none within reach.
+- **The ad lists hardly change, which stores are in range does.** Flipp, read on Dec 26: Corpus Christi has 22 ads
+  from 14 merchants at 78373 and 23 from 15 at 78415 (Sprouts is new); Galveston 26 from 17 at 77554 and 27 from the
+  same 17 at 77551. But an ad shows only when the merchant has a mapped store within the radius. At 10 miles that was 4
+  of Corpus Christi's 14 merchants and is now 11 of 15; in Galveston 2 of 17, now 8 of 17. At 25 miles: Corpus Christi
+  10, now 12; Galveston 15, now 14 (one merchant's nearest store is on the mainland, over 25 miles from the city).
+- **Anchors: 302, were 303.** Around Corpus Christi the fill-in anchors changed (Sinton and Lake City in; Robstown,
+  Taft and Mathis out), and 16 cities have a different nearest anchor. Portland (20,833 people) now shows Corpus
+  Christi's ads, not Taft's.
+- A second run gave the same file in 6 seconds, from the answers the reader remembered.
+- **Not run here: the full build.** It downloads the Census files from www2.census.gov, which this environment cannot
+  reach. There the area comes from the Gazetteer file, not from the geocoder; if the file has no area column, the
+  geocoder is asked as it was here.
+
+### robots.txt
+
+- **What was wrong.** Slomp left the matching of robots.txt rules to Python's own parser, and that parser differs by
+  version. On Python 3.12, which the scheduled build runs, `*` and `$` are plain characters, the first rule that
+  matches decides (not the most specific), and only the first group that names the reader counts. Python 3.13 changed
+  all three, and the tests ran on 3.13.
+- **How it showed.** The test written on Dec 14 for Slickdeals' rule (`Disallow: /newsearch.php?*rss=*`) fails on 3.12:
+  1 failed, 365 passed. The build did not honor the rule the test said it honored. No request went wrong through this,
+  because the feeds that rule covers were dropped from the plan the same day.
+- **The fix.** `slomp/robots.py` matches the rules as RFC 9309 gives them, and `slomp/http.py` uses it for every check,
+  redirects included. Which groups name a reader is decided as before, so a site that named an AI assistant's agent
+  still does.
+- **Against real files.** 92 different robots.txt files (the 8 main sources, and the restaurant and shop sites read
+  during the research), 48,160 decisions:
+  - 40 differ from Python 3.13's parser, all in Slickdeals' file. 3.13 ranks a rule with `*` by how much of the address
+    it matched, not by the rule's length, and does not match a `=` in a rule that has no `?`. RFC 9309 and Google's
+    published examples read both as Slomp now does.
+  - 13,736 differ from Python 3.12's parser. For Slomp's reader, at the kinds of address Slomp requests: 4, and none
+    is a request Slomp makes today (a restaurant site whose first line, `Allow: /`, had opened the `/menu/` it
+    disallows two lines later; and three shop addresses tried against Slickdeals' file).
+  - The 52 registry evidence pages whose site's robots.txt was at hand: no decision changes.
+- **To watch in the next build's log:** "disallowed by robots.txt" among the shops' own sites (37 in run 241). The
+  2,400 shop sites could not be checked from here.
+- **Left as it is, for the owner to decide.** A robots.txt that cannot be fetched because of a server error is read
+  as "no restrictions"; RFC 9309 says to treat everything as disallowed then. Changing that would take a source out of
+  a build whenever its robots.txt has a bad moment. And Wix and Cloudflare now write `Content-Signal` lines, which
+  Slomp does not read.
+
+380 unit tests pass on Python 3.12 and on 3.13 (366 before: 7 new for robots.txt, 7 for where a search starts).
