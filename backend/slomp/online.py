@@ -106,6 +106,14 @@ DEALCATCHER_CATEGORIES = {"Men's Care": "beauty", "Personal Care": "beauty", "Dr
                           "Paper Products": "grocery", "Pantry Staples": "grocery", "Wearable Technology": "tech"}
 
 
+# Slickdeals' top categories, as its threads name them (feeds.slickdeals_details), each with its industry. The keyword
+# rules misread its sub-categories ("Tech & Electronics > Audio / Video > Sound Bars" read as candy bars, Dec 27, 2026),
+# so the top one decides; one that spans two industries ("Health & Beauty") is left to the sub-category and title.
+SLICKDEALS_TOP = {"Tech & Electronics": "tech", "Computers": "tech", "Video Games": "tech",
+                  "Clothing & Accessories": "fashion", "Grocery": "grocery", "Autos": "auto",
+                  "Home & Home Improvement": "home"}
+
+
 def _classify_post(p: Post) -> ind.Classification:
     if p.source == "dealnews" and p.category:
         c = ind.from_dealnews(p.category, p.feed_industries)
@@ -120,6 +128,12 @@ def _classify_post(p: Post) -> ind.Classification:
         extra = [i for i in text.industries if i not in p.feed_industries][:1] if text.industries else []
         return ind.Classification(p.feed_industries + extra, f"feed:{','.join(p.feeds[:1])}" +
                                   (f"+{text.rule}" if extra else ""), p.category)
+    if p.category and p.source == "slickdeals":
+        # Slickdeals' own category for a frontpage deal ("Computers > Laptops"), from its thread (feeds.slickdeals_details)
+        top = SLICKDEALS_TOP.get(p.category.split(" > ")[0].strip())
+        cat = ind.Classification([top], "") if top else ind.from_text(p.category)
+        if cat.industries:
+            return ind.Classification(cat.industries, f"slickdeals:{p.category}", p.category)
     if p.category and p.source == "dealcatcher":
         known = DEALCATCHER_CATEGORIES.get(p.category)
         cat = ind.Classification([known], "") if known else ind.from_text(p.category)
@@ -180,9 +194,10 @@ class OnlineDeals:
                     have = posts[post.id]
                     have.feeds += [f for f in post.feeds if f not in have.feeds]
                     have.feed_industries += [i for i in post.feed_industries if i not in have.feed_industries]
+                    if post.reference and not have.reference:     # one source's post states a price the other lacks
+                        have.reference, have.reference_basis = post.reference, post.reference_basis
                     if post.listed and not have.listed:   # the store page's post says more than the feed's
                         have.listed, have.category = True, post.category or have.category
-                        have.reference = have.reference or post.reference
                 else:
                     posts[post.id] = post
         if self.db:
@@ -265,7 +280,8 @@ class OnlineDeals:
             res.excluded["no industry"] += 1
             return None
         if p.reference and p.reference > price:
-            ref, basis, text = p.reference, "store_regular", f"Reg. ${p.reference:,.2f}"
+            ref, basis = p.reference, p.reference_basis or "store_regular"
+            text = f"{'List' if basis == 'list' else 'Reg.'} ${p.reference:,.2f}"
         elif p.pct_stated and 0 < p.pct_stated < 100:
             ref, basis, text = round(price / (1 - p.pct_stated / 100), 2), "store_regular", f"{p.pct_stated:g}% off"
         else:

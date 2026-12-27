@@ -3025,3 +3025,31 @@ Read from its log, as the project's rules ask after a merge. It ran on main at 1
   show as their turns come.
 - The same 120 feeds; 299 regular deals; 55 promotions; 180 store sales at 55 online stores (187 at 61 in build 242).
 - No error and no traceback. Nothing to fix.
+
+## Slickdeals' frontpage, from its own Bluesky account (Dec 27)
+
+At the owner's choice, Slomp reads Slickdeals' own Bluesky account (`@slickdeals.net`) through Bluesky's public API,
+which its robots.txt allows. Slickdeals posts its frontpage deals there, about 11 a day. That is the list Slickdeals'
+own robots.txt keeps programs away from on its site, which Slomp has not read since Dec 14. Of the account's last 100
+posts, 4 matched an online deal Slomp had published.
+
+A post gives the deal's title and price and links its thread on slickdeals.net, which Slomp already reads for
+restaurant promotions. For each post up to a week old, Slomp reads that thread's data block once. It takes the
+deal's own object and nothing else from the page's analytics data: the store, Slickdeals' category ("Computers >
+Laptops"), the final price, the list price, and whether the deal has expired. The list price is shown as one
+("List $499.99"), on the weaker `list` basis, until Slomp's own look at other sites finds a market price. Slickdeals'
+top category decides the industry: the keyword rules had read "Tech & Electronics > Audio / Video > Sound Bars" as
+candy bars, and put a Bose soundbar under Grocery. "Health & Beauty" spans two industries, so it is still decided by
+its sub-category and title. A deal at several stores shows them all ("Steam / Nintendo").
+
+**Live, Dec 27.** All twelve online industries, without the other-site checks, hold 152 deals; 22 are Slickdeals', 9
+of them in Tech and 6 in Fashion, at Amazon, Best Buy, Nike and others. Their threads first marked 9 as expired.
+
+**A store sale with one date.** Store sales share the feeds, and the first run showed Kohl's "Coupon Offer 40% Off
+(Valid 12/22 Only, Exclusions Apply)" on Dec 27. Slomp read dates such as "12/22 - 12/24" and "Dec 7 only", but not
+"12/22 Only", so the sale had no end and would have been shown for a week after it was posted. Two fixes:
+- "12/22 Only" now ends that day.
+- Threads are read for posts up to a week old (the store-sales window), not three days, so a deal its thread marks
+  expired drops out on that word too.
+
+The second run had no Kohl's coupon. Six unit tests; 409 pass.

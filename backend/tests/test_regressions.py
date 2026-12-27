@@ -10,8 +10,8 @@ import pytest
 from slomp import cli, industries as ind
 from slomp.identity import identify, model_query
 from slomp.online import OnlineDeals, OnlineResult, classify_post, exact_price, multi_qty
-from slomp.sources.feeds import (DealFeeds, FeedPlan, Post, parse_9to5toys, parse_dealcatcher, parse_dealcatcher_store,
-                                 plan)
+from slomp.sources.feeds import (DealFeeds, FeedPlan, Post, parse_9to5toys, parse_bluesky, parse_dealcatcher,
+                                 parse_dealcatcher_store, plan)
 from slomp.terms import ad_terms, bogo_of, conditions_of, post_reference, title_price
 from slomp.verify import checks
 
@@ -1359,3 +1359,101 @@ def test_dec21_the_verifier_allows_a_listed_deal_its_week():
     assert not [i for i in checks.online_ranking(d, [d], DEC21)[1]["issues"] if "older" in i]
     assert "post older than 168 hours with no future end date" in \
         checks.online_ranking(d, [d], DEC21 + timedelta(days=2))[1]["issues"]
+
+
+# --- Dec 27, 2026: Slickdeals' frontpage, from its own Bluesky account ------------------------------------------------
+# Slickdeals' robots.txt keeps programs away from its own feeds (Dec 14), and it posts the same frontpage deals to its
+# Bluesky account, whose API Bluesky's robots.txt allows. 4 of the account's last 100 posts matched an online deal Slomp
+# had published. The post gives the deal and its thread; the thread's data block gives the store and the prices.
+def _bsky_feed(now):
+    def post(n, text, uri, desc, hours, reason=None):
+        item = {"post": {"uri": f"at://did:plc:x/app.bsky.feed.post/{n}", "author": {"handle": "slickdeals.net"},
+                         "record": {"text": text, "createdAt": (now - timedelta(hours=hours)).isoformat()},
+                         "embed": {"external": {"uri": uri, "title": text, "description": desc,
+                                                "thumb": "https://cdn.bsky.app/img/feed_thumbnail/plain/x.jpg"}}}}
+        return {**item, "reason": reason} if reason else item
+    utm = "?utm_source=rss&utm_content=fp&utm_medium=RSS2&utm_source=bsky"
+    return json.dumps({"feed": [
+        post(1, "Lenovo IdeaPad Slim 3i Laptop: Intel N355, 15.6\" FHD, 8GB DDR5, 128GB UFS $300 + Free S&H *ad",
+             "https://slickdeals.net/f/20590962-299-99-lenovo-ideapad-slim-3i" + utm,
+             "Best Buy has Lenovo IdeaPad Slim 3i Laptop on sale for $299.99. Shipping is free.", 5),
+        post(2, "Nike Men's Air VaporMax Plus Shoes (Black/Gold) $120 + Free S&H *ad",
+             "https://slickdeals.net/f/20589297-nike-men-s-air-vapormax-plus-shoes" + utm,
+             "Nike has Men's Air VaporMax Plus Shoes for $119.97.", 220),                     # nine days ago
+        post(3, "someone else's post", "https://slickdeals.net/f/1-x", "", 1, reason={"$type": "repost"}),
+        post(4, "Our new blog post", "https://slickdeals.net/blog/x", "", 1)]}).encode()
+
+
+def _sd_thread(thread_id, store="Best Buy", final="299.99", listed="499.99", expired="No"):
+    deal = {"forum": "Hot Deals", "title": "Lenovo IdeaPad Slim 3i", "store": store, "category": "Laptops|Computers",
+            "categoryPaths": ["Computers > Laptops", "Computers"], "isExpiredDeal": expired, "threadId": thread_id,
+            "isFrontpageDeal": True, "finalPrice": final, "listPrice": listed}
+    return (f'<html><head><meta property="og:image" content="https://slickdeals.net/attachment/x.jpg"></head><body>'
+            f'<script>var dataLayer={{"visitor":{{"ipAddress":"203.0.113.9","isMachine":false}},"thread":'
+            f'{json.dumps(deal)}}};</script></body></html>')
+
+
+def test_dec27_slickdeals_frontpage_posts_on_bluesky_are_read_as_its_deals():
+    posts = parse_bluesky(_bsky_feed(DEC21), "bluesky slickdeals.net", [])
+    assert [p.id for p in posts] == ["slickdeals:20590962", "slickdeals:20589297"]       # no repost, no blog post
+    p = posts[0]
+    assert p.url == "https://slickdeals.net/f/20590962-299-99-lenovo-ideapad-slim-3i"     # no tracking query
+    assert p.title.endswith("$300 + Free S&H") and "*ad" not in p.title
+    assert (p.price, p.seller, p.source) == (300.0, "Best Buy", "slickdeals")
+    assert p.posted_at == DEC21 - timedelta(hours=5)
+
+
+def test_dec27_a_sale_valid_one_date_only_ends_that_day():
+    from slomp.sales import sale_dates
+    p = Post(source="slickdeals", id="slickdeals:20572326", url="", text="",
+             title="Kohl's Coupon Offer 40% Off (Valid 12/22 Only, Exclusions Apply)",
+             posted_at=datetime(2026, 12, 22, 21, tzinfo=timezone.utc))
+    _, ends, how = sale_dates(p, DEC21 + timedelta(days=6))
+    assert (ends.month, ends.day, ends.hour, how) == (12, 22, 23, "the post says “12/22 Only”")
+
+
+def test_dec27_a_slickdeals_thread_gives_the_store_category_and_prices():
+    from slomp.sources.feeds import slickdeals_details
+    p = parse_bluesky(_bsky_feed(DEC21), "bluesky slickdeals.net", [])[0]
+    p = slickdeals_details(p, _sd_thread(20590962), DEC21)
+    assert (p.seller, p.category, p.price, p.reference, p.reference_basis) == (
+        "Best Buy", "Computers > Laptops", 299.99, 499.99, "list")
+    assert p.image == "https://slickdeals.net/attachment/x.jpg" and "203.0.113.9" not in json.dumps(p.__dict__, default=str)
+    d = OnlineDeals(None, None)._deal(p, DEC21, OnlineResult(["tech"]))
+    assert (d.price, d.reference_price, d.pct, d.basis, d.basis_text, d.industries) == (
+        299.99, 499.99, 40.0, "list", "List $499.99", ["tech"])
+    gone = slickdeals_details(parse_bluesky(_bsky_feed(DEC21), "b", [])[0], _sd_thread(20590962, expired="Yes"), DEC21)
+    res = OnlineResult(["tech"])
+    assert OnlineDeals(None, None)._deal(gone, DEC21, res) is None and res.excluded["expired"] == 1
+    two = slickdeals_details(parse_bluesky(_bsky_feed(DEC21), "b", [])[0], _sd_thread(20590962, store="Steam|Nintendo"), DEC21)
+    assert two.seller == "Steam / Nintendo"
+    other = slickdeals_details(parse_bluesky(_bsky_feed(DEC21), "b", [])[0], _sd_thread(1), DEC21)   # another thread's data
+    assert (other.seller, other.reference) == ("Best Buy", None)
+
+
+def test_dec27_slickdeals_categories_decide_by_their_top_category():
+    def industries(category, title):
+        return classify_post(Post(source="slickdeals", id="slickdeals:1", url="", title=title, text="",
+                                  category=category), learn=False).industries
+    assert industries("Tech & Electronics > Audio / Video > Sound Bars", "Bose Smart Ultra Soundbar") == ["tech"]
+    assert industries("Health & Beauty > Protein Powder & Shakes", "12-Pk Orgain Protein Shake") == ["health"]
+    assert industries("Home & Home Improvement > Home Decor > Holiday", "6' Pre-Lit Christmas Tree") == ["home"]
+
+
+def test_dec27_the_feed_reads_threads_only_for_deals_recent_enough_to_show():
+    now = datetime.now(timezone.utc)
+    feed_url = next(p.url for p in plan(["tech"]) if p.name == "bluesky slickdeals.net")
+    pages = {feed_url: _bsky_feed(now),
+             "https://slickdeals.net/f/20590962-299-99-lenovo-ideapad-slim-3i": _sd_thread(20590962).encode()}
+    asked = []
+
+    class Http:
+        async def get(self, url, params=None, ttl_s=0, **kw):
+            asked.append(url)
+            body = pages.get(url)
+            return SimpleNamespace(status=200 if body else 404, body=body or b"",
+                                   text=(body or b"").decode() if body else "")
+    posts, err = asyncio.run(DealFeeds(Http()).read(FeedPlan("bluesky", "bluesky slickdeals.net", feed_url, [])))
+    assert err == "" and [p.seller for p in posts] == ["Best Buy", "Nike"]
+    assert posts[0].reference == 499.99 and posts[1].reference is None
+    assert asked == [feed_url, "https://slickdeals.net/f/20590962-299-99-lenovo-ideapad-slim-3i"]   # not the 9-day-old one
