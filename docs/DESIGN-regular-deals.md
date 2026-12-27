@@ -491,11 +491,15 @@ How the lines of a page belong together is most of the reading:
 - **Hours.** A happy hour needs its hours, unless the page says all day or all night. Hours on a line of their own
   belong to the line of days above them, or to the offer above them, which they end: on a page of cards, each offer
   with its hours under it, the next line begins another offer. Hours that differ by day, or that the page gives two
-  ways, are not guessed at.
+  ways, are not guessed at. Lines of nothing but days and hours, one under another, are a table (the hours a place is
+  open, as often as not), and no offer takes its days from the last row of one.
 - **Prices.** A price in a block of its own belongs to the item before it, as a menu sets it, unless the first such
   price comes straight after the deal's hours or the words "happy hour": then each price is on top of its item, for
   as long as the box of offers goes on.
 - **What is offered has to be said.** "$5" or "half price" with nothing to its name but the deal's own is not shown.
+- **Where an offer ends.** Items listed under a deal's name are its offer. An offer stated on the deal's own line
+  ("Happy hour Tue-Fri 4-7pm: $7 margaritas") goes on only over lines worded as offers: "Cocktails $10" under it is
+  the menu.
 - **One deal.** The same offer at the same hours on several days is one deal on those days.
 
 Not read: a line with a date or a holiday in it, points and sign-up offers, codes for ordering online, gift cards,
@@ -514,11 +518,18 @@ tavern.example".
 links its happy-hour menu as a file, is listed with the reason in `data/places-to-check.json`, for a person or an
 assistant session to read and write a registry entry from.
 
+**When the rules change.** What a site said is kept with the number of the rules it was read under (`RULES` in
+`places.py`, raised with any change to the reading). A deal read under older rules is not shown and its site is read
+again in the next build, outside the 150; a site that stated none is read again as its turn comes. So a wrong
+reading a build's log shows is gone from the page with the build after the fix.
+
 **Measured** (VERIFICATION.md, Dec 27). On 17 sites it had never read, where a person had found deals: 17 deals, 13
 right, 2 wrong, 2 of no use; the rules were then changed for the layouts behind the four. On 30 places drawn at
 random near downtown Austin: 3 deals, all right, of the 6 a careful reader found, and 3 more places listed for a
 person. On 17 sites a person had visited and written nothing for: none. Over the 74 registry sites it could reach it
-reads 58 of the 120 entries a person wrote: about half.
+reads 58 of the 120 entries a person wrote: about half. The first build with it (246) read 150 sites in 3 minutes
+and found 16 deals at 9; by their own lines 13 are right, 1 was wrong, 1 had lines of the menu added and 1 is in
+doubt, and the rules were changed for the wrong one and the menu.
 
 ---
 

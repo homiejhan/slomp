@@ -3014,6 +3014,48 @@ Each is a way of laying out a page, and the rule is about the layout, not the si
 
 23 new (`tests/test_places.py`), on short pages modelled on the cases above: 404 pass on Python 3.12 and 3.13.
 
+### Build 246 (Dec 27), the first with the reader
+
+Read from its log, as the project's rules ask after a merge. It ran on main at 307fae4 and took 931 seconds (721 in
+build 245); the reader's part was 180.
+
+- `places' own sites: 4162 independent places on the map with a site of their own; 150 known (150 read in this
+  build, the rest remembered), 4012 wait for a later build; 9 state a standing deal (16 deals), 24 name one without
+  its days or its offer`.
+- **No deal at the other 141:** 57 state none on the pages read, 24 name one without its days or its offer, 21
+  answered with a bot check, 10 serve several places, 7 could not be connected to, 5 answered HTTP 404, 5 lead to
+  another site, 3 are disallowed by robots.txt, 3 turn away AI assistants, 2 had a certificate that did not verify, 2
+  answered HTTP 202, 1 HTTP 409, 1 did not answer in 60 seconds.
+- **The 16 deals**, each judged by its own lines in the log, because this session cannot open the pages:
+
+  | | Deals |
+  |---|---|
+  | Read as a deal is stated: the day, the hours and the offer hang together | 13: Cedar Door (1), Cenote (2), Haymaker (7, a day at a time), Lamberts (1), Poke-Poke (1), Tenten (1) |
+  | Wrong | 1: School House Pub's happy hour shown on Sunday from 1 to 10 pm, which is the last row of the hours the place is open |
+  | Right, with lines of the menu added | 1: Mi Madre's happy hour, followed by "Cocktails $10" and a cocktail's ingredients |
+  | In doubt | 1: Lonesome Dove's happy hour on Saturday only, 5 to 6 pm |
+
+  That is the same rate as on the 17 unseen sites: about three in four.
+- **Fixed** (2 more tests; 406 pass on Python 3.12 and 3.13; every site read before reads the same):
+  - Lines of nothing but days and hours, one under another, are a table: the hours a place is open, or a deal's
+    hours that differ by day. No offer takes its days from the last row of one. This covers School House Pub, and
+    Lonesome Dove if its Saturday is the second of two such lines.
+  - An offer stated on the deal's own line ("Happy hour Tue-Fri 4-7pm: $7 margaritas") goes on only over lines
+    worded as offers. A line worded as a menu ("Cocktails $10", "Plates for sharing $15") is the menu's, and starts
+    no second deal under the same name.
+  - **A change of rules takes effect at once.** What a site said is kept with the number of the rules it was read
+    under (`RULES`). A deal read under older rules is not shown, and its site is read again in the next build,
+    outside the 150; a site that stated no deal is read again as its turn comes. So the next build reads these 9
+    sites again and lists what it finds in its log.
+  - The log gives a page and a reason one line, not one for each line of the page.
+- **Not fixed:** one site (Anthem) is two cities' site, Austin's and Omaha's, and the map has it once. The reader
+  followed its link to the Omaha happy hour. Nothing was read there as a deal, but a deal on such a page would be
+  given to the Austin place.
+- **The rest of the build is as it was.** Regular deals 315, which is build 245's 299 and these 16. Promotions 54
+  and 54; the same 14 lines of registry evidence not read; store sales 165 and 165. Weekly ads fell from 333 to 293
+  and their deals from 15,428 to 8,376 because Walgreens' week turned over on Sunday (46 ads, now 7); every other
+  large merchant has the ads it had. One feed more (121), from another change. No error and no traceback.
+
 ### Build 243 (Dec 26), the first after the centers and robots.txt change
 
 Read from its log, as the project's rules ask after a merge. It ran on main at 1f6af7f, and the build took 33 minutes.
