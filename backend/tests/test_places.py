@@ -179,6 +179,25 @@ def test_the_days_a_line_names_and_the_days_it_only_talks_of():
     assert deals(page) == [([2], "", "WHISKEY WEDNESDAY! Make it through the middle of the week with 1/2 price whiskey")]
 
 
+def test_what_the_first_build_showed_a_table_of_hours_and_a_menu_under_an_offer():
+    # Build 246 (Dec 27), the first with the reader, on sites it had not seen. The hours a place is open, a row for each
+    # run of days, stood right above its happy hour's line: the last row is not the happy hour's days.
+    page = """<p>Monday - Thursday 3pm - 12am</p><p>Friday 3pm - 2am</p><p>Sunday 1pm - 10pm</p>
+        <p>Happy Hour- $7 Fish n' Chips, $6 Rosé,</p><p>$6 Mule and $4 Select Draft</p><p>Plates for sharing $ 15</p>"""
+    assert deals(page) == [] and said(page) == ["its hours are not given, could not be read, or differ by day"]
+    # with its own days, the offer is read, and stops where the menu begins: "Plates for sharing $15" is the menu's
+    page = """<p>Happy Hour- $7 Fish n' Chips, $6 Rosé, Monday - Friday 3pm - 6pm</p><p>$6 Mule and $4 Select Draft</p>
+        <p>Plates for sharing $ 15</p><p>Fries tossed with braised beef $ 12</p>"""
+    assert deals(page) == [(WEEKDAYS, "3:00 pm - 6:00 pm",
+                            "Happy Hour- $7 Fish n' Chips, $6 Rosé, Monday - Friday 3pm - 6pm: $6 Mule and $4 Select Draft")]
+    page = """<p>Happy hour tues-fri 4pm-7pm: $7 margaritas, $6 micheladas</p><h3>Cocktails</h3><p>$ 10</p>
+        <p>El Jimador Reposado Tequila, orange liqueur</p>"""
+    assert deals(page) == [([1, 2, 3, 4], "4:00 pm - 7:00 pm", "Happy hour tues-fri 4pm-7pm: $7 margaritas, $6 micheladas")]
+    # a deal's hours that differ by day are a table too, and are not guessed at
+    page = "<h3>Happy Hour</h3><p>Monday - Friday 4:30pm - 6pm</p><p>Saturday 5pm - 6pm</p><p>$5 Elk Slider</p>"
+    assert deals(page) == [] and said(page) == ["its hours are not given, could not be read, or differ by day"]
+
+
 def test_what_is_not_a_standing_deal_is_not_read_as_one():
     for page in (
             # points and sign-ups; a hotel's room rate; a code for ordering online
@@ -498,6 +517,30 @@ def test_a_found_deal_stands_only_while_its_page_states_it(tmp_path):
     assert ps.kept(site.host)[0]["deals"] == [] and ps.regulars(venues, TODAY, now)[0] == []
 
 
+def test_what_was_read_under_older_rules_is_read_again(tmp_path):
+    pages = {"https://tavern.example/": HOME, "https://tavern.example/happy-hour": HAPPY,
+             "https://plain.example/": "<h1>Plain Cafe</h1><p>Coffee and pie.</p>"}
+    net = _Net(tmp_path, pages)
+    ps = PlaceSites(net.client)
+    tavern, plain = _site(), _site("plain.example", name="Plain Cafe")
+    asyncio.run(ps.read_all([tavern, plain], today=TODAY))
+    venues, now = Regulars(net.client, net.client.store).venues, datetime.now(timezone.utc)
+    assert (ps.need(tavern), ps.need(plain)) == (0, 0) and len(ps.regulars(venues, TODAY, now)[0]) == 1
+    # the rules change (a build showed a wrong reading): the deals read under the old ones are not shown, are read
+    # again in the next build whatever its budget, and the sites that stated none wait their turn
+    for site in (tavern, plain):
+        data, rec = ps.kept(site.host)
+        data["rules"] = P.RULES - 1
+        net.client.store.cache_put(P.KEY + site.host, CachedResponse(rec.url, 200, "application/json", rec.url,
+                                                                    json.dumps(data).encode(), rec.fetched_at, rec.expires_at))
+    assert (ps.need(tavern), ps.need(plain)) == (1, 3) and ps.regulars(venues, TODAY, now)[0] == []
+    net.calls.clear()
+    got = asyncio.run(ps.read_all([tavern, plain], budget=0, today=TODAY))
+    assert got.read == 1 and "https://tavern.example/" in net.calls and "https://plain.example/" not in net.calls
+    assert [x["offer"] for x in got.new] == ["Happy Hour: $5 wells and half off drafts"]       # in the log again, to be checked
+    assert ps.kept(tavern.host)[0]["rules"] == P.RULES and len(ps.regulars(venues, TODAY, now)[0]) == 1
+
+
 def test_found_deals_join_the_regular_deals(tmp_path):
     net = _Net(tmp_path, {"https://tavern.example/": HOME, "https://tavern.example/happy-hour": HAPPY})
     registry = tmp_path / "regulars.json"
@@ -538,7 +581,7 @@ def test_a_build_says_what_the_reading_came_to(tmp_path):
                             _place(4, "https://later.example/", name="Later Cafe", kind="cafe", lat=31.0)]}
     pages = {cache_key(P.OVERPASS[0], {"data": P.QUERY}): json.dumps(the_map),
              "https://tavern.example/": HOME, "https://tavern.example/happy-hour": HAPPY,
-             "https://shy.example/": "<p>Happy Hour Mon-Fri until 7 PM</p>"}
+             "https://shy.example/": "<p>Happy Hour Mon-Fri until 7 PM</p><h3>Visit</h3><p>Happy Hour Mon-Fri until 7 PM, see the bar</p>"}
     net = _Net(tmp_path, pages)
     ps = PlaceSites(net.client)
     log = []
@@ -554,13 +597,14 @@ def test_a_build_says_what_the_reading_came_to(tmp_path):
                        "  found: The Tavern (tavern.example): mon tue wed thu fri, 3:00 pm - 6:00 pm | Happy Hour: $5 wells and "
                        "half off drafts | https://tavern.example/happy-hour",
                        "  to check: Shy Bar (shy.example): it gives the days but not what the offer is | https://shy.example/"]
-    assert [(x["place"], x["why"]) for x in out["pages"]] == [("Shy Bar", "it gives the days but not what the offer is")]
+    # two lines of the page for one reason: both in the file for a person, one line in the log
+    assert [(x["place"], x["why"]) for x in out["pages"]] == [("Shy Bar", "it gives the days but not what the offer is")] * 2
     # the map can't be read: the build goes on with what is remembered
     net.pages.pop(cache_key(P.OVERPASS[0], {"data": P.QUERY}))
     net.client.store.cache_put(cache_key(P.OVERPASS[0], {"data": P.QUERY}), CachedResponse("", 500, "", "", b"", 0, 0))
     log.clear()
     out = asyncio.run(place_deals(SimpleNamespace(places=ps), datetime(2026, 12, 28, 18, tzinfo=timezone.utc), log.append))
-    assert log[0].startswith("places' own sites: the map of places could not be read (") and len(out["pages"]) == 1
+    assert log[0].startswith("places' own sites: the map of places could not be read (") and len(out["pages"]) == 2
 
 
 def test_a_build_goes_on_when_the_places_reader_fails(monkeypatch):

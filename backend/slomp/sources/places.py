@@ -73,6 +73,8 @@ READ_FOR_S = 10 * 60.0       # ...and no site is started after this long: the re
 MAX_PAGES = 3                # pages read from one site
 PER_SITE = 8                 # deals kept from one site: one for each day of a week's list, and its happy hour
 KEY = "places:"              # what is remembered of a site is kept under this and its host
+RULES = 2                    # raised when the reading changes: what was read under older rules is not shown, and is read
+#                              again. 2 (Dec 27, 2026): a table of hours is no deal's days; a menu under an offer is not it
 
 # --- the map -----------------------------------------------------------------------------------------------------
 def registry_hosts(path) -> frozenset[str]:
@@ -435,8 +437,10 @@ def read_lines(lines: list[str], sure: bool, today: date) -> tuple[list[Found], 
     # under its heading a day at a time: "touch" is the last line that went on with it.
     cue: Optional[dict] = None
     head: Optional[dict] = None  # the last heading: a day's own name gives way to it again when the day changes
-    day: Optional[tuple[int, list[int], int]] = None     # the last line that names days; its days; where its heading
-    #                                                      ends (the line of hours under it, when there is one)
+    day: Optional[tuple[int, list[int], int, bool]] = None       # the last line that names days; its days; where its
+    #                               heading ends (the line of hours under it, when there is one); whether it is a row of
+    #                               a table of hours ("Mon-Thu 3pm-12am" / "Fri 3pm-2am" / "Sun 1pm-10pm")
+    row = -1                     # the last line that was nothing but days and their hours
     deal: Optional[dict] = None  # the deal being read, while its offer goes on over the next lines
     happy_cues: dict[int, bool] = {}        # each happy-hour line, and whether a deal came of it
     joined: set[int] = set()     # lines read as the end of the line before them
@@ -497,6 +501,7 @@ def read_lines(lines: list[str], sure: bool, today: date) -> tuple[list[Found], 
                                   and not days_of(line)):
             close()
             cue = head = day = None                # the foot of the page, or the start of something else
+            row = -1
             continue
         strong = bool(_OFF.search(line) or _HH_PRICE.search(line))
         priced = bool(_PRICE.search(_A_CHARGE.sub(" ", line)))
@@ -520,7 +525,7 @@ def read_lines(lines: list[str], sure: bool, today: date) -> tuple[list[Found], 
                 if said and clock and " - " in clock and said != clock and deal and deal["hours"] == said \
                         and set(deal["days"]) == set(day[1]):
                     deal["twice"] = line           # "Monday-Friday | 3 PM-7 PM" over a clock that says 4 to 6
-                day = (day[0], day[1], i)          # ...or right under a line of days that states no offer: its hours
+                day = (day[0], day[1], i, day[3])  # ...or right under a line of days that states no offer: its hours
                 continue
         if named and _HAPPY.search(line):
             happy_cues.setdefault(i, False)        # for the person's list, if no deal comes of it
@@ -529,7 +534,8 @@ def read_lines(lines: list[str], sure: bool, today: date) -> tuple[list[Found], 
             # under a day's own heading ("THURSDAY"), a name is that day's, until the next line of days
             under = day if day and 0 < i - day[0] <= 12 and _bare_days(lines[day[0]]) else None
             new = {"i": i, "promo": bool(_PROMO.search(line)), "happy": bool(_HAPPY.search(line)),
-                   "days": days or (under[1] if under else None)}
+                   "days": days or (under[1] if under else None),
+                   "offer": strong or priced}      # its own line states the offer: the menu under it is not the deal's
             # ...and a sentence about "drink specials" inside a named deal's block, on its days, is still that deal
             inside = cue and cue["promo"] and not new["promo"] and cue["days"] and i - cue["i"] <= 3 and \
                 set(new["days"] or cue["days"]) == set(cue["days"])
@@ -549,15 +555,19 @@ def read_lines(lines: list[str], sure: bool, today: date) -> tuple[list[Found], 
                 cue = head                         # the name stood in another day's block
             if head and "touch" in head and i - head["touch"] <= reach:
                 head["touch"] = i                  # the list under the heading goes on
-            day = (i, days, i)
+            # Lines of nothing but days and hours, one under another, are a table: the hours a place is open, or a
+            # deal's hours that differ by day. Neither gives the days of the offer under it.
+            is_row = _only_schedule(line) and bool(_TIME_RANGE.search(line))
+            day = (i, days, i, is_row and row == i - 1)
+            row = i if is_row else row
         elif deal and not (strong or priced) and _TIME_RANGE.search(line):
             close()                                # hours that are not the deal's own: something else begins
         if not (strong or priced) or _NOT_A_DEAL.search(line):
             continue
         led = priced and _price_led(line)
-        if deal and i - deal["last"] <= 2 and not days and (strong or deal["listed"] or led):
+        if deal and i - deal["last"] <= 2 and not days and (strong or led or (deal["listed"] and not deal["inline"])):
             take(i)                                # the offer goes on: more of it, or the items listed under its name
-            continue
+            continue                               # (a menu's "Cocktails $10" does not go on from "Happy hour: $7 margaritas")
         close()
         if len({m.group(0).lower() for m in _NAMED.finditer(line)}) >= 2:
             continue                               # several deals told in one sentence: none can be read for its days
@@ -566,13 +576,19 @@ def read_lines(lines: list[str], sure: bool, today: date) -> tuple[list[Found], 
         promo = bool(near_cue and near_cue["promo"])
         if not near_day:
             continue
+        if near_day[3]:                            # the last row of a table of hours, right above the offer
+            if near_cue and near_cue["happy"]:
+                happy_cues[near_cue["i"]] = True
+                mentions.append(Mention(_shown(_plain(lines[near_day[0]] + " " + line), 260),
+                                        "its hours are not given, could not be read, or differ by day"))
+            continue
         if strong:
             rank = 3
-        elif promo and i - max(near_cue["i"], near_day[2]) <= 1:
+        elif promo and i - max(near_cue["i"], near_day[2]) <= 1 and (i == near_cue["i"] or led or not near_cue["offer"]):
             rank = 2                               # a price on the deal's own line, or the line under it
         elif near_cue and led and i - near_day[2] <= 1:
             rank = 2                               # under a list of specials, an offer by its wording: the price first
-        elif promo and sure:
+        elif promo and sure and not near_cue["offer"]:
             rank = 1                               # the prices listed under the deal's name, on the deal's own page
         else:
             continue
@@ -594,6 +610,7 @@ def read_lines(lines: list[str], sure: bool, today: date) -> tuple[list[Found], 
             continue
         deal = {"label": label, "day": near_day[0], "days": near_day[1], "hours": hours, "offer": [], "joins": {},
                 "rank": rank, "happy": happy, "last": i,
+                "inline": label == i and not _HH_PRICE.search(line),   # the offer is on the deal's own line
                 "listed": promo or bool(_HH_PRICE.search(line)),       # prices listed below belong to it
                 "name": _PROMO.search(lines[near_cue["i"]]).group(0).lower() if promo else ""}
         take(i)
@@ -787,7 +804,7 @@ class PlaceSites:
     def _keep(self, site: PlaceSite, data: dict, ttl_s: float) -> dict:
         now = time.time()
         data = {"name": site.name, "kind": site.kind, "lat": site.lat, "lon": site.lon, "address": site.address,
-                "url": site.url, **data}
+                "url": site.url, "rules": RULES, **data}
         self.http.store.cache_put(KEY + site.host, CachedResponse(site.url, 200, "application/json", site.url,
                                                                   json.dumps(data).encode(), now,
                                                                   now + _spread(site.host, ttl_s)))
@@ -799,6 +816,8 @@ class PlaceSites:
         data, rec = self.kept(site.host)
         if rec is None or data is None:
             return 2
+        if data.get("rules") != RULES:             # read under older rules: its deals now, the rest as its turn comes
+            return 1 if data.get("deals") else 3
         if rec.fresh:
             return 0
         return 1 if data.get("deals") else 3
@@ -910,6 +929,8 @@ class PlaceSites:
         read, the last reading stands until it is LIVE_DAYS old."""
         today = today or date.today()
         data, _ = self.kept(site.host)
+        if (data or {}).get("rules") != RULES:
+            return await self.read(site, today)    # read under older rules: the site is read afresh
         deals = list((data or {}).get("deals") or [])
         kept, gone = [], False
         for url in dict.fromkeys(d["url"] for d in deals):
@@ -955,8 +976,9 @@ class PlaceSites:
                 if self.clock() > end:
                     return
                 try:
+                    old = (self.kept(s.host)[0] or {}).get("rules")
                     got = await (self.recheck(s, today) if needs[s.host] == 1 else self.read(s, today))
-                    if needs[s.host] != 1:
+                    if needs[s.host] != 1 or old != RULES:         # a first reading, or the first under these rules
                         out.new += [{"place": s.name, "site": s.host, **x}
                                     for x in (got.get("deals") or []) + (got.get("mentions") or [])]
                 except Exception as e:             # a site's pages are anything at all: none of them ends a build
@@ -998,6 +1020,8 @@ class PlaceSites:
         out: list[Regular] = []
         unused: Counter = Counter()
         for host, data in self._records():
+            if data.get("rules") != RULES:
+                continue                           # read under older rules, and not yet read again
             for d in data.get("deals") or []:
                 if now.timestamp() - d["checked_at"] > LIVE_DAYS * DAY:
                     continue

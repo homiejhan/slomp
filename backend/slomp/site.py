@@ -552,7 +552,8 @@ async def place_deals(svc: SlompService, now: datetime, log=print) -> dict:
         log("  places left out: " + ", ".join(f"{k} {n}" for k, n in left.most_common()))
     # what the sites read in this build said, so that a person reading the log can hold it against the pages
     said = sorted(got.new, key=lambda x: (x["place"].lower(), x["site"]))
-    deals, checks = [x for x in said if "offer" in x], [x for x in said if "why" in x]
+    deals = [x for x in said if "offer" in x]
+    checks = list({(x["site"], x["why"], x["url"]): x for x in said if "why" in x}.values())     # a line for each page and reason
     for x in deals[:PLACE_LINES]:
         days = "daily" if len(x["days"]) == 7 else " ".join(DAY_KEYS[d] for d in x["days"])
         log(f"  found: {x['place']} ({x['site']}): {days}{', ' + x['time'] if x['time'] else ''} | {x['offer'][:140]} | {x['url']}")
