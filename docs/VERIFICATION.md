@@ -3036,7 +3036,7 @@ build 245); the reader's part was 180.
   | In doubt | 1: Lonesome Dove's happy hour on Saturday only, 5 to 6 pm |
 
   That is the same rate as on the 17 unseen sites: about three in four.
-- **Fixed** (2 more tests; 406 pass on Python 3.12 and 3.13; every site read before reads the same):
+- **Fixed** (2 more tests; 411 pass on Python 3.12 and 3.13; every site read before reads the same):
   - Lines of nothing but days and hours, one under another, are a table: the hours a place is open, or a deal's
     hours that differ by day. No offer takes its days from the last row of one. This covers School House Pub, and
     Lonesome Dove if its Saturday is the second of two such lines.
