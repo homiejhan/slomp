@@ -5,11 +5,13 @@
   Hip2Save     category feeds; titles carry "Only $X on <Store> (Reg. $Y)"
   Ben's Bargains, The Inventory, 9to5Toys, DealCatcher: general feeds, classified by keywords
   DealCatcher store pages: the deals it lists for a big retailer (Target, Walmart, ...), past what its feed holds
+  Slickdeals on Bluesky: its frontpage deals, as its own account posts them; each deal's page gives store and prices
 
 Every field is read defensively; a post without a parseable price is kept only so it can be counted as excluded.
 """
 from __future__ import annotations
 
+import asyncio
 import html as htmllib
 import json
 import re
@@ -65,6 +67,18 @@ GENERAL_FEEDS = {
 DEALCATCHER_STORES = ("target", "walmart-store", "kohls-store", "macys-store", "lowes", "walgreens", "newegg",
                       "wayfair")
 DEALCATCHER_STORE_PAGE = "https://www.dealcatcher.com/coupons/{}"
+# Slickdeals posts its frontpage deals to its own Bluesky account (@slickdeals.net), about 11 a day, and Bluesky's
+# robots.txt allows reading its public API ("Crawling the public parts of the API is allowed", Dec 27, 2026): the
+# same list as the frontpage feed Slickdeals' own robots.txt keeps programs away from (SLICKDEALS_PAGE, above). A post
+# gives the deal's title, a price and its thread on slickdeals.net; the thread's own data block gives the store,
+# Slickdeals' category, the final and list prices, and whether the deal has expired (slickdeals_details). Of the
+# account's last 100 posts, 4 matched an online deal Slomp had published.
+BLUESKY_FEED = "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed"
+BLUESKY_ACCOUNTS = ("slickdeals.net",)
+# A frontpage deal's thread is read while a post this old can still be shown: a store's sale with no end is shown for
+# a week (sales.UNDATED_DAYS), and Kohl's 40% coupon of Dec 22, which its thread marks expired, was otherwise shown
+# on Dec 27.
+DETAILS_DAYS = 7
 SOURCE_NAMES = {"dealnews": "dealnews", "slickdeals": "Slickdeals", "hip2save": "Hip2Save", "bensbargains": "Ben's Bargains",
                 "theinventory": "The Inventory", "9to5toys": "9to5Toys", "dealcatcher": "DealCatcher"}
 
@@ -81,6 +95,7 @@ class Post:
     expires_stated: bool = False        # True when the expiry is a real stated end, not a feed placeholder
     price: Optional[float] = None       # structured price, when the feed gives one
     reference: Optional[float] = None   # a "Reg. $Y" price stated in the title
+    reference_basis: str = ""           # what that price is, when not the store's regular price: "list" (a list price)
     pct_stated: Optional[float] = None  # "(40% off)" stated by the post
     seller: str = ""
     deal_type: str = ""                 # dealnews: product | deal | sale
@@ -561,9 +576,77 @@ def parse_dealcatcher_store(body: bytes, feed: str, industries: list[str]) -> li
     return out
 
 
+def _iso(raw: Optional[str]) -> Optional[datetime]:
+    try:
+        d = datetime.fromisoformat(str(raw or "").replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
+
+
+_SD_THREAD = re.compile(r"https://slickdeals\.net/f/(\d+)[^?#\s]*")
+_SD_SELLER = re.compile(r"^(.{2,40}?) (?:has|offers|is offering|is having|via)\b")
+
+
+def parse_bluesky(body: bytes, feed: str, industries: list[str]) -> list[Post]:
+    """A Bluesky account's posts (app.bsky.feed.getAuthorFeed), as Slickdeals writes them: the deal's title and price
+    ("Nike Men's Air VaporMax Plus Shoes (Black/Gold) $120 + Free S&H *ad") and a card linking to its thread, whose text
+    begins with the store ("Walmart has ..."). Reposts, and posts that link no Slickdeals thread, are left out. The
+    store and prices are read from the thread itself (slickdeals_details)."""
+    data = json.loads(body)
+    out = []
+    for item in data.get("feed") or []:
+        post = item.get("post") or {}
+        if item.get("reason") or not post:           # a repost of someone else's post
+            continue
+        record = post.get("record") or {}
+        card = ((post.get("embed") or {}).get("external") or (record.get("embed") or {}).get("external") or {})
+        m = _SD_THREAD.match(str(card.get("uri") or ""))
+        if not m:
+            continue
+        title = clean(re.sub(r"\s*\*ad\s*$", "", str(record.get("text") or "")))
+        text = clean(card.get("description"))
+        seller = _SD_SELLER.match(text)
+        out.append(Post(source="slickdeals", id=f"slickdeals:{m.group(1)}", url=m.group(0), title=title, text=text,
+                        posted_at=_iso(record.get("createdAt")), price=title_price(title)[0],
+                        seller=seller.group(1) if seller else "", feeds=[feed], feed_industries=list(industries),
+                        image=_image(card.get("thumb") if isinstance(card.get("thumb"), str) else "")))
+    return out
+
+
+_SD_DATA = re.compile(r'\{"forum"\s*:[^{}]*?"threadId"\s*:\s*(\d+)[^{}]*\}')
+_OG_IMAGE = re.compile(r'<meta[^>]+property="og:image"[^>]+content="([^"]+)"')
+
+
+def slickdeals_details(post: Post, page: str, now: datetime) -> Post:
+    """What a Slickdeals thread's own data block says of its deal: the store, Slickdeals' category ("Computers >
+    Laptops"), the final price and the list price, and whether the deal has expired. Only the deal's own object is
+    read; the page's other analytics data is not. A thread without it leaves the post as it was."""
+    m = next((m for m in _SD_DATA.finditer(page) if f"slickdeals:{m.group(1)}" == post.id), None)
+    try:
+        data = json.loads(m.group(0)) if m else {}
+    except ValueError:
+        data = {}
+    if not data:
+        return post
+    post.seller = " / ".join(x.strip() for x in str(data.get("store") or "").split("|") if x.strip()) or post.seller
+    paths = data.get("categoryPaths") or []
+    post.category = clean(paths[0] if paths else data.get("category"))
+    price, listed = money(str(data.get("finalPrice") or "")), money(str(data.get("listPrice") or ""))
+    if price:
+        post.price = price
+    if listed and post.price and listed > post.price:
+        post.reference, post.reference_basis = listed, "list"
+    if str(data.get("isExpiredDeal") or "").lower() == "yes":
+        post.expires_at, post.expires_stated = now - timedelta(minutes=1), True
+    image = _OG_IMAGE.search(page)
+    post.image = _image(htmllib.unescape(image.group(1))) if image else post.image
+    return post
+
+
 PARSERS = {"dealnews": parse_dealnews, "slickdeals": parse_slickdeals, "slickdeals-page": parse_slickdeals_page, "hip2save": parse_hip2save,
            "bensbargains": parse_bensbargains, "theinventory": parse_theinventory, "9to5toys": parse_9to5toys,
-           "dealcatcher": parse_dealcatcher, "dealcatcher-page": parse_dealcatcher_store}
+           "dealcatcher": parse_dealcatcher, "dealcatcher-page": parse_dealcatcher_store, "bluesky": parse_bluesky}
 
 
 @dataclass
@@ -586,6 +669,9 @@ def plan(industries: list[str]) -> list[FeedPlan]:
         out.append(FeedPlan(name.split("-")[0], name, url, []))
     for slug in DEALCATCHER_STORES:
         out.append(FeedPlan("dealcatcher-page", f"dealcatcher {slug}", DEALCATCHER_STORE_PAGE.format(slug), []))
+    for account in BLUESKY_ACCOUNTS:
+        out.append(FeedPlan("bluesky", f"bluesky {account}",
+                            f"{BLUESKY_FEED}?actor={account}&limit=100&filter=posts_no_replies", []))
     return out
 
 
@@ -611,6 +697,8 @@ class DealFeeds:
         posts for women spanned 2.5 days. So Slomp reads on while a page comes back full and still holds a post recent
         enough to show, up to MORE_PAGES more. A later page that fails leaves what was read standing."""
         posts, err = await self._page(p, p.url)
+        if p.source == "bluesky" and not err:
+            posts = await self._thread_details(posts)
         full = PAGE_FULL.get(p.source)
         seen = {x.id for x in posts}
         note = self.read_log[p.name] = {"source": p.source, "ids": seen, "pages": 0 if err else 1, "error": err, "cut": ""}
@@ -632,6 +720,21 @@ class DealFeeds:
             start += len(got)
             note["pages"] += 1
         return posts, ""
+
+    async def _thread_details(self, posts: list[Post]) -> list[Post]:
+        """Each recent frontpage deal's thread, for its store and prices (slickdeals_details). A thread that can't be
+        read leaves its post as the Bluesky post gave it."""
+        now = datetime.now(timezone.utc)
+
+        async def one(post: Post) -> Post:
+            if not post.posted_at or now - post.posted_at > timedelta(days=DETAILS_DAYS):
+                return post
+            try:
+                r = await self.http.get(post.url, ttl_s=TTL["page"], html=True)
+            except FetchError:
+                return post
+            return slickdeals_details(post, r.text, now) if r.status == 200 else post
+        return list(await asyncio.gather(*(one(x) for x in posts)))
 
     async def _page(self, p: FeedPlan, url: str) -> tuple[list[Post], str]:
         try:

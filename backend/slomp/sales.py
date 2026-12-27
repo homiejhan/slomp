@@ -1259,6 +1259,9 @@ _END_DAY = re.compile(r"\b" + _END_WORDS + r"\s+(?:this\s+)?(" + "|".join(_WEEKD
 _START_MD = re.compile(r"\b(?:starts?|starting|begins?|beginning|kicks? off|launch(?:es)?)\s+(?:on\s+)?(?:\w+day,?\s+)?" +
                        _MONTH + r"\s+" + _DAY + r"\b", re.I)
 _ONLY_MD = re.compile(r"\b(?:today,?\s+)?(?:\w+day,?\s+)?" + _MONTH + r"\s+" + _DAY + r",?\s+only\b", re.I)
+# The same in numbers, as Slickdeals writes it: "Kohl's Coupon Offer 40% Off (Valid 12/22 Only, Exclusions Apply)" was
+# read as a sale with no end and shown for a week (Dec 27, 2026).
+_ONLY_NUM = re.compile(r"\b(\d{1,2})/(\d{1,2})(?:/\d{2,4})?,?\s+only\b", re.I)
 _TODAY_ONLY = re.compile(r"\btoday[- ]only\b|\bends? today\b|\bends? tonight\b|\bone[- ]day (?:only|sale)\b|"
                          r"\b1-day sale\b", re.I)
 _LAST_DAY_SAID = re.compile(r"\blast day\b", re.I)          # in a headline; a body's "last day to order" is another day
@@ -1328,6 +1331,9 @@ def sale_dates(p: Post, now: datetime) -> tuple[Optional[datetime], Optional[dat
             m = _ONLY_MD.search(part)
             if m:
                 return _date(_MONTHS[m.group(1)[:3].lower()], int(m.group(2)), posted), f"the post says “{m.group(0).strip()}”"
+            m = _ONLY_NUM.search(part)
+            if m and 1 <= int(m.group(1)) <= 12 and 1 <= int(m.group(2)) <= 31:
+                return _date(int(m.group(1)), int(m.group(2)), posted), f"the post says “{m.group(0).strip()}”"
             if _ONE_DAY_SAID.search(part):
                 return posted, "the post says “today only”"
         return None
