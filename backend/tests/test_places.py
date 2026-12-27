@@ -198,6 +198,43 @@ def test_what_the_first_build_showed_a_table_of_hours_and_a_menu_under_an_offer(
     assert deals(page) == [] and said(page) == ["its hours are not given, could not be read, or differ by day"]
 
 
+def test_what_the_second_build_showed_hours_above_a_name_and_another_deals_line(tmp_path):
+    # Build 247 (Dec 27). Its log gives each reading, not the page, so these pages are the shapes the readings imply.
+    # The first fix for the pub's happy hour "on Sunday from 1 to 10 pm" did not take: its hours are not rows of one
+    # line each. Days with hours above a deal's name are not the deal's, however the table is set.
+    for hours in ("<p>Saturday</p><p>1pm - 2am</p><p>Sunday</p><p>1pm - 10pm</p>", "<p>Sunday 1pm - 10pm</p>",
+                  "<p>Open Saturday 1pm - 2am and Sunday 1pm - 10pm</p>"):
+        page = hours + "<p>Happy Hour- $7 Fish n' Chips, $6 Rosé,</p><p>$6 Mule and $4 Select Draft</p>"
+        assert deals(page) == [], hours
+    assert "its hours are not given, could not be read, or differ by day" in said(
+        "<p>Sunday 1pm - 10pm</p><p>Happy Hour- $7 Fish n' Chips, $6 Rosé,</p>")
+    # ...unless the deal's name stands above them too: then they are its hours
+    page = """<h3>Main Bar Happy Hour</h3><p>$2 Off Select Cocktails and Appetizers</p>
+        <p>Tuesday - Thursday | 3PM - 6PM | Inside the Main Bar</p>
+        <p>Step into our main bar for a vibrant and inviting Happy Hour. Enjoy $2 off select cocktails and appetizers.</p>"""
+    assert [(d, t) for d, t, _ in deals(page)] == [([1, 2, 3], "3:00 pm - 6:00 pm")]
+    # an offer worded price-first under the deal's name ends where the menu's wording begins
+    page = """<p>Happy hour tues-fri 4pm-7pm</p><p>$7 margaritas, $6 micheladas, $5 tequila spiked jarritos</p>
+        <h3>Cocktails</h3><p>$ 10</p><p>El Jimador Reposado Tequila, orange liqueur, lime $12</p>"""
+    assert deals(page) == [([1, 2, 3, 4], "4:00 pm - 7:00 pm",
+                            "Happy hour tues-fri 4pm-7pm: $7 margaritas, $6 micheladas, $5 tequila spiked jarritos")]
+    # a line that opens with another deal's own name is that deal's, run on from the card above it
+    page = """<h3>Weekday Lunch Special</h3><p>12pm - 3pm</p>
+        <p>Steak Frites Night - come enjoy an 8 oz steak, fries and a house martini for $35</p>"""
+    assert deals(page) == []
+    assert deals("<h3>Weekday Lunch Special</h3><p>12pm - 3pm</p><p>A burger, fries and a drink for $12</p>") == \
+        [(WEEKDAYS, "12:00 pm - 3:00 pm", "Weekday Lunch Special: A burger, fries and a drink for $12")]
+    # deals that say which place each is at, and name two: the site is several places', though the map has it once
+    home = """<h1>Pizza Bar</h1><h2>Weekly Specials</h2><p>Monday at Montrose: a large pizza and a bottle of wine for $35</p>
+        <p>Tuesday at Washington: two burgers and two tall boys for $20</p><p>Half off a large pizza on Wednesdays</p>"""
+    net = _Net(tmp_path, {"https://pizzabar.example/": home})
+    got = asyncio.run(PlaceSites(net.client).read(_site("pizzabar.example", name="Pizza Bar"), TODAY))
+    assert (got["note"], got["deals"]) == ("its site serves several places", [])
+    net = _Net(tmp_path / "one", {"https://pizzabar.example/": home.replace("at Washington", "at Montrose")})
+    got = asyncio.run(PlaceSites(net.client).read(_site("pizzabar.example", name="Pizza Bar"), TODAY))
+    assert sorted(d["days"] for d in got["deals"]) == [[0], [1], [2]]
+
+
 def test_what_is_not_a_standing_deal_is_not_read_as_one():
     for page in (
             # points and sign-ups; a hotel's room rate; a code for ordering online
@@ -596,6 +633,7 @@ def test_a_build_says_what_the_reading_came_to(tmp_path):
     assert log[1:] == ["  no deal read: it names a deal without its days or its offer 1", "  places left out: a chain's branch 1",
                        "  found: The Tavern (tavern.example): mon tue wed thu fri, 3:00 pm - 6:00 pm | Happy Hour: $5 wells and "
                        "half off drafts | https://tavern.example/happy-hour",
+                       "      its lines: Happy Hour / Monday - Friday 3pm - 6pm / $5 wells and half off drafts",
                        "  to check: Shy Bar (shy.example): it gives the days but not what the offer is | https://shy.example/"]
     # two lines of the page for one reason: both in the file for a person, one line in the log
     assert [(x["place"], x["why"]) for x in out["pages"]] == [("Shy Bar", "it gives the days but not what the offer is")] * 2

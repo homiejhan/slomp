@@ -73,8 +73,9 @@ READ_FOR_S = 10 * 60.0       # ...and no site is started after this long: the re
 MAX_PAGES = 3                # pages read from one site
 PER_SITE = 8                 # deals kept from one site: one for each day of a week's list, and its happy hour
 KEY = "places:"              # what is remembered of a site is kept under this and its host
-RULES = 2                    # raised when the reading changes: what was read under older rules is not shown, and is read
-#                              again. 2 (Dec 27, 2026): a table of hours is no deal's days; a menu under an offer is not it
+RULES = 3                    # raised when the reading changes: what was read under older rules is not shown, and is read
+#                              again. 2 (Dec 27, 2026): a table of hours is no deal's days; a menu under an offer is not it.
+#                              3 (Dec 27): hours above a deal's name are not its hours; another deal's title; deals at two places
 
 # --- the map -----------------------------------------------------------------------------------------------------
 def registry_hosts(path) -> frozenset[str]:
@@ -410,6 +411,9 @@ def _price_led(line: str) -> bool:
     return bool(_FOR_A_PRICE.search(before))
 
 
+# A line that opens with a deal's or an event's own name: "Steak Frites Night - come enjoy ...", "Wine Down Wednesday: ..."
+_OWN_TITLE = re.compile(r"^((?:[A-Z][\w'&%-]* ){1,5}(?:Nights?|Hours?|Specials?|Brunch|Lunch|Dinner|" + _DAYS.replace("(?:", "(?i:", 1) +
+                        r"))\s*(?:-|–|—|:|!)\s+\S")
 _LIST_HEAD = re.compile(r"\b(?:daily|weekly|weekday|nightly|every ?day) (?:(?:drink|food|bar|happy hour) )?"
                         r"(?:specials?|deals?)\b", re.I)
 
@@ -443,6 +447,7 @@ def read_lines(lines: list[str], sure: bool, today: date) -> tuple[list[Found], 
     row = -1                     # the last line that was nothing but days and their hours
     deal: Optional[dict] = None  # the deal being read, while its offer goes on over the next lines
     happy_cues: dict[int, bool] = {}        # each happy-hour line, and whether a deal came of it
+    names: list[tuple[int, str]] = []        # each line that names a deal, and the name
     joined: set[int] = set()     # lines read as the end of the line before them
     twice: set[tuple[str, frozenset]] = set()      # deals whose hours the page gives two ways: (name, days)
     reach = MAX_LINES if sure else 3
@@ -533,6 +538,8 @@ def read_lines(lines: list[str], sure: bool, today: date) -> tuple[list[Found], 
         if named and (len(line) <= 45 or days or strong or priced):
             # under a day's own heading ("THURSDAY"), a name is that day's, until the next line of days
             under = day if day and 0 < i - day[0] <= 12 and _bare_days(lines[day[0]]) else None
+            if _PROMO.search(line):
+                names.append((i, _PROMO.search(line).group(0).lower()))
             new = {"i": i, "promo": bool(_PROMO.search(line)), "happy": bool(_HAPPY.search(line)),
                    "days": days or (under[1] if under else None),
                    "offer": strong or priced}      # its own line states the offer: the menu under it is not the deal's
@@ -565,9 +572,11 @@ def read_lines(lines: list[str], sure: bool, today: date) -> tuple[list[Found], 
         if not (strong or priced) or _NOT_A_DEAL.search(line):
             continue
         led = priced and _price_led(line)
-        if deal and i - deal["last"] <= 2 and not days and (strong or led or (deal["listed"] and not deal["inline"])):
+        if deal and i - deal["last"] <= 2 and not days and \
+                (strong or led or (deal["listed"] and not deal["inline"] and not deal["led"])):
             take(i)                                # the offer goes on: more of it, or the items listed under its name
-            continue                               # (a menu's "Cocktails $10" does not go on from "Happy hour: $7 margaritas")
+            deal["led"] = deal["led"] or (led and not strong)
+            continue                               # (a menu's "Cocktails $10" does not go on from "$7 margaritas")
         close()
         if len({m.group(0).lower() for m in _NAMED.finditer(line)}) >= 2:
             continue                               # several deals told in one sentence: none can be read for its days
@@ -576,6 +585,25 @@ def read_lines(lines: list[str], sure: bool, today: date) -> tuple[list[Found], 
         promo = bool(near_cue and near_cue["promo"])
         if not near_day:
             continue
+        above = lines[near_day[0]]
+        name = _PROMO.search(lines[near_cue["i"]]).group(0).lower() if promo else ""
+        if promo and near_day[0] < near_cue["i"] and not (_bare_days(above) and near_day[2] == near_day[0]) and \
+                not any(j < near_day[0] and near_day[0] - j <= reach and was == name for j, was in names):
+            # Days with hours on a line above a deal's name are not the deal's: the hours the place is open stand
+            # there as often as not ("Sunday 1pm - 10pm" / "Happy Hour- $7 fish n' chips"). They are the deal's when
+            # its name stands above them too ("Main Bar Happy Hour" / "Tue - Thu | 3PM - 6PM" / "...our Happy Hour.
+            # Enjoy $2 off..."), and a day's own heading over the name ("THURSDAY" / "Happy Hour all day") gives it
+            # its day.
+            if near_cue["happy"]:
+                happy_cues[near_cue["i"]] = True
+                mentions.append(Mention(_shown(_plain(above + " " + line), 260),
+                                        "its hours are not given, could not be read, or differ by day"))
+            continue
+        title = _OWN_TITLE.match(line)
+        if title and near_day[0] != i and _NAMED.search(above) and \
+                _NAMED.search(above).group(0).lower() not in title.group(1).lower():
+            continue                               # "Steak Frites Night - ..." under "Weekday Lunch Special": another
+            #                                        deal's line, run on from the card above it
         if near_day[3]:                            # the last row of a table of hours, right above the offer
             if near_cue and near_cue["happy"]:
                 happy_cues[near_cue["i"]] = True
@@ -611,8 +639,9 @@ def read_lines(lines: list[str], sure: bool, today: date) -> tuple[list[Found], 
         deal = {"label": label, "day": near_day[0], "days": near_day[1], "hours": hours, "offer": [], "joins": {},
                 "rank": rank, "happy": happy, "last": i,
                 "inline": label == i and not _HH_PRICE.search(line),   # the offer is on the deal's own line
+                "led": led and not strong,         # ...and is worded as an offer, the price first
                 "listed": promo or bool(_HH_PRICE.search(line)),       # prices listed below belong to it
-                "name": _PROMO.search(lines[near_cue["i"]]).group(0).lower() if promo else ""}
+                "name": name}
         take(i)
     close()
     found = [f for f in found if (f.name, frozenset(f.days)) not in twice]       # said once right and once not: not shown
@@ -721,6 +750,9 @@ def deal_links(page: str, base: str, host: str, today: Optional[date] = None) ->
 
 
 _BRANCH = re.compile(r"/locations?/([\w-]{3,})", re.I)
+# "Monday at Montrose: ...", "Tuesday at Washington: ...": a deal that says which of the site's places it is at
+_AT_PLACE = re.compile(r"^(?i:" + _DAYS + r"|daily|every ?day|weekdays?|weekends?)\s+(?:at|@)\s+"
+                       r"(?!Noon\b|Midnight\b|Open\b|Close\b)([A-Z][\w'&-]+)")
 
 
 def several_places(page: str) -> bool:
@@ -907,6 +939,11 @@ class PlaceSites:
                     listed = await self._listed(site, at, today)
                     if listed:
                         todo.insert(0, (3.0, listed))
+        # Deals that say which place each is at, and name more than one: the site is several places' after all, and
+        # the map has it once.
+        if len({m.group(1).lower() for f, _ in found for m in [_AT_PLACE.match(f.offer)] if m}) >= 2:
+            return self._keep(site, {"note": "its site serves several places", "deals": [], "mentions": [], "pages": pages},
+                              NOTHING_TTL)
         deals: dict[str, dict] = {}
         for f, at in sorted(found, key=lambda x: (-x[0].rank, -len(x[0].time), x[1])):
             same = next((d for d in deals.values() if d["days"] == f.days and (d["time"] == f.time or not f.time)), None)

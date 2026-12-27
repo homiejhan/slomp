@@ -3056,6 +3056,46 @@ build 245); the reader's part was 180.
   and their deals from 15,428 to 8,376 because Walgreens' week turned over on Sunday (46 ads, now 7); every other
   large merchant has the ads it had. One feed more (121), from another change. No error and no traceback.
 
+### Build 247 (Dec 27), the first with those fixes
+
+It ran on main at 9f916af and took 751 seconds; the reader's part was 62.
+
+- `places' own sites: 4162 independent places on the map with a site of their own; 300 known (159 read in this
+  build, the rest remembered), 3862 wait for a later build; 21 state a standing deal (34 deals), 53 name one without
+  its days or its offer`. The 159 are the next 150 and the 9 sites of build 246, read again under the new rules as
+  intended.
+- **The two fixes did not take.** School House Pub's happy hour is still on Sunday from 1 to 10 pm, and Mi Madre's is
+  still followed by "Cocktails $10". Both fixes were written from the log's one line for each deal, without the page,
+  and each guessed the page wrong: the pub's hours are not rows of one line each, and Mi Madre's offer stands on the
+  line under the deal's name, not on the name's own line. A rule about a page cannot be written from a reading of it.
+  The log now gives the lines each deal was read from, as they stand on the page.
+- **The 34 deals**, judged by their own lines:
+
+  | | Deals |
+  |---|---|
+  | Read as a deal is stated | 26 at 16 places |
+  | Wrong | 2: School House Pub, as before; Murray's Tavern, where "Steak Frites Night ... $35" is shown as the weekday lunch special, noon to 3 |
+  | At a place the map may not mean | 4: Betelgeuse Betelgeuse is two places, and these four say which ("Monday at Montrose", "Tuesday at Washington") |
+  | Right, with lines of the menu added | 1: Mi Madre's, as before |
+  | In doubt | 1: Lonesome Dove, as before |
+
+  About three in four again.
+- **Fixed, a second time for two of them** (1 more test; 412 pass on Python 3.12 and 3.13; every site read before
+  reads the same). The rules' number goes to 3, so the next build reads these 21 sites again:
+  - **Hours above a deal's name are not its hours.** A line of days with hours that stands above the line naming
+    the deal ("Sunday 1pm - 10pm" over "Happy Hour- $7 fish n' chips") is the hours the place is open as often as
+    not, however the table is set. It gives the deal its days only when the deal's name stands above it too, or
+    when it is a day's own heading ("THURSDAY").
+  - **An offer worded price-first ends where the menu's wording begins**, wherever the deal's name stands.
+  - **A line that opens with another deal's own name** ("Steak Frites Night - ...") is that deal's, not the one
+    whose name and hours stand above it.
+  - **Deals that say which place each is at, and name two,** make the site several places' site: it is left, as a
+    site the map shows twice is.
+- **The rest of the build is as it was.** Regular deals 333, which is 299 and these 34. Promotions 54, the same 14
+  lines of registry evidence not read, 293 ads. No error and no traceback.
+- **Not known:** whether these four rules take, until the next build's log shows the lines. This session cannot
+  open the pages.
+
 ### Build 243 (Dec 26), the first after the centers and robots.txt change
 
 Read from its log, as the project's rules ask after a merge. It ran on main at 1f6af7f, and the build took 33 minutes.
