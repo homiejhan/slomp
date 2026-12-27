@@ -557,6 +557,7 @@ async def place_deals(svc: SlompService, now: datetime, log=print) -> dict:
     for x in deals[:PLACE_LINES]:
         days = "daily" if len(x["days"]) == 7 else " ".join(DAY_KEYS[d] for d in x["days"])
         log(f"  found: {x['place']} ({x['site']}): {days}{', ' + x['time'] if x['time'] else ''} | {x['offer'][:140]} | {x['url']}")
+        log(f"      its lines: {x['quote'][:230]}")       # as they stand on the page, for whoever checks the reading
     for x in checks[:PLACE_LINES // 2]:
         log(f"  to check: {x['place']} ({x['site']}): {x['why']} | {x['url']}")
     more = max(0, len(deals) - PLACE_LINES), max(0, len(checks) - PLACE_LINES // 2)

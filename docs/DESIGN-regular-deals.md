@@ -492,14 +492,17 @@ How the lines of a page belong together is most of the reading:
   belong to the line of days above them, or to the offer above them, which they end: on a page of cards, each offer
   with its hours under it, the next line begins another offer. Hours that differ by day, or that the page gives two
   ways, are not guessed at. Lines of nothing but days and hours, one under another, are a table (the hours a place is
-  open, as often as not), and no offer takes its days from the last row of one.
+  open, as often as not), and no offer takes its days from the last row of one. Days with hours on a line above the
+  deal's name are not the deal's, unless its name stands above them too; a day's own heading over the name is.
 - **Prices.** A price in a block of its own belongs to the item before it, as a menu sets it, unless the first such
   price comes straight after the deal's hours or the words "happy hour": then each price is on top of its item, for
   as long as the box of offers goes on.
 - **What is offered has to be said.** "$5" or "half price" with nothing to its name but the deal's own is not shown.
-- **Where an offer ends.** Items listed under a deal's name are its offer. An offer stated on the deal's own line
-  ("Happy hour Tue-Fri 4-7pm: $7 margaritas") goes on only over lines worded as offers: "Cocktails $10" under it is
-  the menu.
+- **Where an offer ends.** Items listed under a deal's name are its offer. Once the offer is worded as one, the
+  price first ("$7 margaritas, $6 micheladas"), it goes on only over lines worded as offers: "Cocktails $10" under
+  it is the menu. A line that opens with another deal's own name ("Steak Frites Night - ...") is that deal's.
+- **Which place.** Deals that say which place each is at ("Monday at Montrose", "Tuesday at Washington"), and name
+  two, make the site several places' site, and it is left.
 - **One deal.** The same offer at the same hours on several days is one deal on those days.
 
 Not read: a line with a date or a holiday in it, points and sign-up offers, codes for ordering online, gift cards,
@@ -529,7 +532,8 @@ random near downtown Austin: 3 deals, all right, of the 6 a careful reader found
 person. On 17 sites a person had visited and written nothing for: none. Over the 74 registry sites it could reach it
 reads 58 of the 120 entries a person wrote: about half. The first build with it (246) read 150 sites in 3 minutes
 and found 16 deals at 9; by their own lines 13 are right, 1 was wrong, 1 had lines of the menu added and 1 is in
-doubt, and the rules were changed for the wrong one and the menu.
+doubt. The second (247) read 150 more: 34 deals at 21 places, 26 right. The first fixes for the wrong one and the menu
+were written from the log's readings and did not take; the log now gives each deal's lines as the page has them.
 
 ---
 
