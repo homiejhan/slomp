@@ -702,3 +702,26 @@ its own full one.
 no category chosen sends every category. Over the tabs the page says what was looked for, with a button that takes
 the words away; each tab opens on all its matches, with the categories that have some as chips; a tab with none
 says so.
+
+## 15. Addendum: independent places' own websites (Dec 27, 2026)
+
+Regular deals at independent bars, cafes and restaurants were registry entries written by hand, a city's best-known
+places at a time. Step 3 of `RESEARCH-outward-search.md` reads every such place the map has, by rule
+(`sources/places.py`; the design is DESIGN-regular-deals.md 4.10, what it was held against is in VERIFICATION.md):
+
+1. **The places.** One Overpass query a week: every restaurant, bar, pub, cafe and beer garden in Texas with a
+   website and no brand, 4,153 on Dec 27. A site that serves several places on the map is left, and so is a place the
+   registry has.
+2. **Densest first.** The order is the number of places the map has around each one, so a build starts in the middle
+   of the biggest cities and works outward. At most 150 sites a build, 12 at a time, none started after 10 minutes;
+   what a site said is remembered as the shops' sites are (section 13).
+3. **Its own pages.** The address the map gives and at most two pages it links as its happy hour, its specials or its
+   menus. robots.txt on every request; a site that turns away AI assistants is not read; a bot check is never worked
+   around.
+4. **A deal with its days and its offer**, in the page's own words, joins the regular deals with its page as the
+   evidence, read again every two days. Its card says "Read on the place's own site": on sites it had not seen, 13 of
+   the reader's 17 readings were right. A page that names a deal without stating it in full goes to
+   `data/places-to-check.json` with the reason, for a person.
+
+The build log reports the map, the sites read and remembered, why no deal was read at the others, and each deal a
+build finds with its page.

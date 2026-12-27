@@ -2851,3 +2851,177 @@ read or that Shopify turned away. A second look at a site that answered before w
 platform, an error, a bot check) goes at the usual pace, 24 at once. It no longer waits for a later build when
 Shopify's turn is over. If one of those sites answers with a 429 after all, the pace hears of it. One unit test;
 381 pass.
+
+## Independent places' own websites, read by the build (Dec 27)
+
+The owner chose step 3 of the build order in `docs/RESEARCH-outward-search.md`: read independent places' own sites,
+densest areas first, keep a deal the rules can settle, and list the rest for a person. It is `slomp/sources/places.py`
+(DESIGN-regular-deals.md 4.10). Nothing in it is a list of places or of sites: the places come from the map, and the
+reading is by rule.
+
+### The map
+
+One Overpass query, run through Slomp's reader on Dec 27 (79 seconds): every restaurant, bar, pub, cafe and beer
+garden in Texas that OpenStreetMap gives a website. 7,641 places:
+
+| | Places |
+|---|---|
+| **Independent, with a site of its own: read** | **4,153** (3,220 restaurants, 475 cafes, 458 bars and pubs) |
+| A chain's branch (the map gives it a brand) | 2,056 |
+| Its site serves several places on the map | 1,142 |
+| Its website is a page on another site (Facebook, Instagram, an ordering service) | 187 |
+| The registry has it already | 87 |
+| No name on the map | 16 |
+
+- 364 of the 4,153 give a page inside a bigger site as their address (a hotel's restaurant, a branch's page), and are
+  read from the pages under it only.
+- **The order is by how many places the map has around each one.** The first 150 are all in central Austin; the first
+  600 are in Austin (294), Houston (176) and Dallas (130). A quarter of the places have 68 or more others around
+  them, half 30 or more, a quarter 11 or fewer.
+- A build reads at most 150 sites it has not read, 12 at a time, and starts none after 10 minutes. The whole map
+  takes 28 builds: a week when all four scheduled builds of a day run.
+
+### The reader, held against real pages
+
+Four sets of sites, each read live through Slomp's reader (robots.txt on every request, one request a second per
+site, nothing past a bot check). The answers were kept, so the reruns while the rules were written asked no site
+twice.
+
+**1. Sites where a person had found a deal, which the reader had never read.** This is the measure that counts,
+because the rules were not written from these pages. They are 19 registry sites this session's network did not allow;
+the owner allowed them once the rest was built. One did not answer, and one redirects to a host that is still not
+allowed, which leaves 17. The first reading, with the rules as they then stood:
+
+| | |
+|---|---|
+| Sites with a deal read | 9 of 17 |
+| Deals read | 17 |
+| **Right: the days, the hours and the offer as the page states them** | **13** |
+| Wrong | 2: a Friday offer shown under Thursday's name; a Sunday offer given Saturday and Monday too, with its offer cut off |
+| No use | 2: the right days and hours, and "$8" or "$5" with nothing to its name |
+
+So about three deals in four were right on pages the rules had not seen, and one in eight was wrong. The four bad
+readings came from four ways of laying out a page that the first 86 sites had not shown, and the reader was changed
+for each (below). Read again after that, the same 17 sites give a deal at 10 (30 deals); each was held against its
+page's lines and the entry a person wrote, and all 30 say what their pages say. They are no longer unseen, so that
+second figure is not a measure of anything new.
+
+**2. The 30 places of the Dec 25 sample** (drawn at random near downtown Austin; a careful reader had found a deal
+stated in full at 6 of them):
+
+| Outcome | Places |
+|---|---|
+| **A deal read** | **3**: Café Crème (every day 4 to 6 pm, $7 signature cocktails), 1618 Asian Fusion (Monday to Thursday 4 to 6 pm, the social hour's plates and prices), ALC Steaks (Monday to Friday 4 to 7 pm, the table of regular and happy-hour prices) |
+| Listed for a person | 3: Half Step ("Happy Hour Mon-Fri until 7 PM", no offer on the site), Este (hours that differ by day), Péché (the offer is the starred items of the cocktail list) |
+| Its site serves several places | 3, Moonshine among them |
+| Its address on the map leads to another site | 2, Uchi among them |
+| No standing deal on the pages read | 10, Nasha among them |
+| A bot check | 4 |
+| Its robots.txt turns away AI assistants | 1 |
+| Not read: a certificate that did not verify (2), HTTP 503 (1), not reachable from this session (1) | 4 |
+
+The three deals are the ones the careful reader recorded, with the same days and hours. The other three it found were
+missed: Moonshine's and Uchi's by rule (which branch a deal is for cannot be told from a site of several; an address
+that leaves the place's own site is not followed), Nasha's because the three pages read do not state it.
+
+**3. Fifty-six sites where a person had found a deal, read while the rules were written.** A deal at 29 (43 deals),
+11 listed for a person, 9 that serve several places, 7 with no standing deal on the pages read. All 43 say what their
+pages say: 35 have the days of an entry a person wrote, 5 some of an entry's days, 3 are on the page and not in the
+registry. The reader read 40 of the 86 entries a person wrote for those sites.
+
+**4. Seventeen sites the hand research had visited and written no entry for**: no deal read at any. 2 are listed for
+a person, 3 serve several places, 6 state no standing deal, 2 answered with a bot check, and 4 could not be read.
+
+Across sets 1 and 3, the reader reads about half of what a person reads: 58 of 120 entries at the 74 sites it could
+reach.
+
+### What the unseen sites changed
+
+Each is a way of laying out a page, and the rule is about the layout, not the site (all tested):
+
+- **A name inside one day's block.** "THURSDAY / Happy Hour all day, 25% off for teachers / FRIDAY / $2 off
+  margaritas": the happy hour is Thursday's. A name under a day's own heading belongs to that day, and names nothing
+  once the next day's heading comes.
+- **Days a sentence only talks of.** "SUNDAY HAPPY HOUR" over a paragraph that goes on about "recovering from Saturday
+  night" and "avoiding Monday". Under a heading that names the day, a long sentence that names more days is talk, and
+  the heading's day stands. Words a page sets apart (`**$4 mimosas**`) are read as a line of their own.
+- **A price set above its item.** A box of offers that puts each price on top ("$8 / Cocktails / House cocktails / $2
+  / Featured pints") had been read as a menu, which puts the price after: the $8 went to the line of hours, and the
+  item under it would have got the next item's price. A price in a block of its own is on top when the first of them
+  comes straight after the deal's hours or the words "happy hour", and stays so while each next one follows an item
+  of a line or two; the menu further down is read as a menu again.
+- **An offer has to say what it is.** A price, or "half price", with nothing to its name but the deal's own ("$5 happy
+  hour", "lunch specials $16") is not shown; the place is listed for a person.
+- **A page of cards**, each an offer with its hours on the line under it. Those hours are that offer's, and end it:
+  the next line begins another. The same offer at the same hours on several days is one deal on those days.
+- **Hours on their own line** under the line of days ("EVERY MONDAY / 11AM-9PM / Half off all burgers").
+- **A list of specials, a day at a time.** Under "Daily Specials" or "Monday Specials" a price is an offer where it is
+  worded as one: the price first ("$1 rolled tacos"), or "for" a price ("2 tacos for $5"). A dish with its price
+  after it ("fish & chips ... $21") is the menu's wording and is not read. This is what a person records most at such
+  places, and the first rules left all of it out.
+- **Short day names** in a list or with their hours ("Fri & Sat", "Thurs | 4:00 PM"), which the shared day reader
+  does not take; and "Weekend DJ nights | Fri & Sat" is Friday and Saturday, not Saturday and Sunday.
+- **Hours given two ways** now also covers a line of days and a clock beside it that disagree ("Monday-Friday | 3
+  PM-7 PM" over "04:00 PM - 06:00 PM").
+
+### What reading the first 86 sites had changed
+
+- **Not a deal on a day.** "Points on every tab, and $5 off just for joining"; "$1 fees"; "$50 per bay per hour";
+  a hotel's "15% off the best available rate"; a code for ordering online.
+- **Where an offer ends.** A one-line Saturday offer had run on into the cocktail list below it. An offer goes on
+  over the next lines only while they state a discount, or stand under a named deal.
+- **Old news.** One deal came from a post of 2018. Posts, and addresses with a past year in them, are not read.
+- **Whose page it is.** A hotel group's page for one restaurant links the happy hours of its other hotels: a place
+  whose address is a page inside a site is read from the pages under it. A site that links a page for each of its
+  places, or for each city, is several places' site. An address that leads to another site is not followed.
+- **A date is not a year.** The year in a copyright line had made a whole page read as a one-time offer.
+- **Hours given two ways.** One menu states its happy hour as 2 to 6 pm beside the offer and 4 to 6 pm at the foot of
+  the same page. Such a deal is not shown; the place is listed for a person, with both lines.
+- **A happy hour needs its hours**, unless the page says all day or all night; hours that differ by day are not
+  guessed at.
+- **A robots.txt whose sitemap line is not an address** stopped the reader. It skips such a line now, and an error at
+  one site no longer ends a build's reading.
+
+### What it does not do, and what is not known
+
+- **How often it is right on pages it has not seen is measured once, on 17 sites: 13 of 17.** The rules have since
+  been changed for the four bad readings, and no unseen site is left in this session to measure again. A page laid out
+  in a way none of the sites read so far is may be read wrong.
+- So a deal read this way is not shown as a hand-written one is. Its card has no check mark, and its details say
+  "Read on the place's own site" with the lines it was read from and the page, where a hand-written entry says the
+  company's site confirms it. The build's log lists each deal a build finds, with its page ("found: ..."), so the first
+  builds can be held against the pages.
+- **It finds about half of what a careful reader finds.** Missed: a deal in a picture or a PDF (the page is listed
+  for a person when its link says so), a site behind a bot check (4 of the 30), a site of several places (1,142
+  places on the map), prices written without a "$", and pages that are empty until a script runs and carry no data.
+- **A page that contradicts itself** in a way the rules do not look for is read by the words beside the offer.
+- **A place that has closed** and is still on the map, with its site still up, shows its deal until the map or the
+  site changes.
+- **Not run here:** a scheduled build with the reader in it, and the published page. The page was opened in a browser
+  on a small site made for the purpose: a deal read this way shows without the check mark and says how it is known.
+
+### What a build writes
+
+- The deals join the regular deals (`data/regulars.json`, origin `found`), each with the page that states it, read
+  again every two days. A deal stands while its page states it, and for 7 days when the page does not answer; a page
+  that is gone takes its deal with it at once.
+- `data/places-to-check.json`: the pages that name a deal without stating it in full, and why.
+- The log: `places' own sites: N independent places on the map with a site of their own; ...`, why no deal was
+  read at the others, the places left out, and the deals found.
+- The reader is an extra. If it fails, the log says so and the site is built and published without its deals.
+
+### Tests
+
+23 new (`tests/test_places.py`), on short pages modelled on the cases above: 404 pass on Python 3.12 and 3.13.
+
+### Build 243 (Dec 26), the first after the centers and robots.txt change
+
+Read from its log, as the project's rules ask after a merge. It ran on main at 1f6af7f, and the build took 33 minutes.
+
+- "302 anchors within 20 mi of every Texas city", and 331 live ads at 302 of 302 anchors.
+- 15,140 deals from the ads (14,808 in build 242).
+- "disallowed by robots.txt 37" among the shops' own sites, as in build 241. The log shows only the sites read in
+  that build (398 of 2,417; a refusal is remembered for 14 days), so the other sites' decisions under the new matcher
+  show as their turns come.
+- The same 120 feeds; 299 regular deals; 55 promotions; 180 store sales at 55 online stores (187 at 61 in build 242).
+- No error and no traceback. Nothing to fix.

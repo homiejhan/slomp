@@ -125,6 +125,7 @@ the company's logo, when the deal runs (and until when, if it ends), where the n
 | Label | Meaning |
 |---|---|
 | ✓ Company site | Slomp read the company's own page in the last 7 days and found the offer's words on it |
+| Read on the place's own site | Slomp found the deal itself on an independent place's website, by rule, and read it there in the last 7 days. Nobody wrote it down by hand, so there is no check mark; the card shows the lines it was read from |
 | Listed by 1 or 2 sites | The Krazy Coupon Lady's or EatDrinkDeals' day-of-week list carries it, and the list was updated in the last 45 days |
 | Reported | A dated article states it, and the article is under 180 days old |
 | Added by you | It is in your own file (below); Slomp has not checked it |
@@ -134,6 +135,11 @@ day that needs a reserved ticket is left out for a date its own page marks sold 
 `slomp regulars` prints every entry with the state of its evidence. The curated entries live in
 [backend/slomp/data/regulars.json](backend/slomp/data/regulars.json): each names the page that states the deal and the
 words that must be found there.
+
+**Independent places.** The build also reads the website of every independent restaurant, bar and cafe that
+OpenStreetMap has in Texas (about 4,150), the busiest parts of the biggest cities first and 150 sites a build, and
+keeps a deal a page states with its days and its offer. It finds about half of what a person finds. Pages that name
+a deal without stating it in full are listed in `data/places-to-check.json` on the published site.
 
 **Your own regular deals.** Slomp can't read Instagram, Facebook, X or TikTok (they all forbid automated readers), so
 a deal announced only there is missing until you add it. Put entries in `~/.config/slomp/regulars.json` (or the file

@@ -83,6 +83,7 @@ data/ads/index.json   every live ad: merchant, dates; each anchor's ads; per-mer
 data/ads/<id>.json    one ad's deals, all industries (a search loads its anchor's, ~40 of these)
 data/stores.json      every mapped store of the merchants that advertise
 data/regulars.json    the statewide regular deals, their evidence, schedules and branch locations
+data/places-to-check.json  not shown: pages of independent places that name a deal without stating it in full
 data/promos.json      restaurant promotions and the branch locations of their chains
 data/online/<id>.json the ranked online deals for one industry
 data/top.json         what the home page picks its 9 biggest deals from, picked in the browser (DESIGN-top-deals.md)
@@ -107,7 +108,8 @@ build. To make that possible the build reads one day further ahead than the serv
   as the server does.
 - Per run: 302 ad lists from Flipp plus what changed (new ads, their searches and items), the deal feeds, the evidence
   pages due for a check, and the online price checks. Rate limits, robots.txt, the User-Agent and bot-wall handling are
-  the server's, unchanged.
+  the server's, unchanged. And the sites of independent places to eat and drink (DESIGN.md 15): at most 150 a run that
+  have not been read, and the pages of the deals already found that have fallen due.
 - A run an AI assistant starts sets `SLOMP_ASSISTANT=1`, which skips every site whose robots.txt turns AI assistants
   away by name (Amazon among Slomp's sources). Scheduled runs are Slomp's own and follow the general rules, as `slomp
   serve` does.
