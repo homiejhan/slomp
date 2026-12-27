@@ -40,6 +40,7 @@ from .promos import _NOT_A_PROMO, brand_in, promo_dates, recurring_days
 from .reference import cities, merchant as merchant_entry, norm
 from .regulars import Regular, host_of, status_text
 from .sales import stores_payload
+from .schedule import DAY_KEYS
 from .service import RADII, SlompService
 from .sources.feeds import SOURCE_NAMES
 from .sources.flipp import Flyer, junk_reason
@@ -57,6 +58,7 @@ WORD_BATCH = 8               # of those, run at once
 WORD_MIN = 5                 # a word worth a search finds at least this many missing items, by the counts
 WINDOW_DAYS = 8              # one day past the page's 7, so a deal that starts between two builds is there
 ONLINE_LIMIT = 48            # online deals per industry: what the page asks the server for
+PLACE_LINES = 40             # the log lists this many of the deals a build found on places' own sites (place_deals)
 CENTRAL, MOUNTAIN = "America/Chicago", "America/Denver"
 ZONES = (CENTRAL, MOUNTAIN)  # Texas's two (El Paso and Hudspeth counties are on Mountain time)
 STATIC = Path(__file__).parent / "static"
@@ -527,6 +529,53 @@ def store_file(ads: Ads) -> dict:
                           if data["merchants"].get(n) or ads.site_stores.get(n)}}
 
 
+# --- places' own sites ------------------------------------------------------------------------------------------
+async def place_deals(svc: SlompService, now: datetime, log=print) -> dict:
+    """Independent places' own sites (sources/places.py): read what this build may, before the regular deals are put
+    together (the deals found join them), and say what the reading came to. Returns the pages for a person to check."""
+    places = getattr(svc, "places", None)
+    if places is None:
+        return {"pages": []}
+    t0 = clock.time()
+    sites, left, err = await places.directory()
+    if err or not sites:
+        log(f"places' own sites: the map of places could not be read ({err or 'no places'})")
+        return {"pages": places.to_check()}
+    got = await places.read_all(sites.values(), today=now.astimezone(ZoneInfo(CENTRAL)).date())
+    log(f"places' own sites: {got.sites} independent places on the map with a site of their own; "
+        f"{got.sites - got.waiting} known ({got.read} read in this build, the rest remembered), {got.waiting} wait for a "
+        f"later build; {got.with_deal} state a standing deal ({got.deals} deals), {got.to_check} name one without its "
+        f"days or its offer ({clock.time() - t0:.0f}s)")
+    if got.notes:
+        log("  no deal read: " + ", ".join(f"{k} {n}" for k, n in got.notes.most_common()))
+    if left:
+        log("  places left out: " + ", ".join(f"{k} {n}" for k, n in left.most_common()))
+    # what the sites read in this build said, so that a person reading the log can hold it against the pages
+    said = sorted(got.new, key=lambda x: (x["place"].lower(), x["site"]))
+    deals, checks = [x for x in said if "offer" in x], [x for x in said if "why" in x]
+    for x in deals[:PLACE_LINES]:
+        days = "daily" if len(x["days"]) == 7 else " ".join(DAY_KEYS[d] for d in x["days"])
+        log(f"  found: {x['place']} ({x['site']}): {days}{', ' + x['time'] if x['time'] else ''} | {x['offer'][:140]} | {x['url']}")
+    for x in checks[:PLACE_LINES // 2]:
+        log(f"  to check: {x['place']} ({x['site']}): {x['why']} | {x['url']}")
+    more = max(0, len(deals) - PLACE_LINES), max(0, len(checks) - PLACE_LINES // 2)
+    if any(more):
+        log(f"  ...and {more[0]} more deals and {more[1]} more pages to check from this build's reading")
+    return {"pages": places.to_check()}
+
+
+async def regulars_with_places(svc: SlompService, now: datetime, log=print) -> tuple[dict, dict]:
+    """(the regular deals' file, the pages for a person to check). The places' sites are read first, because the deals
+    found there join the regular deals; they are an extra, and the site is built and published without them if their
+    reading fails."""
+    try:
+        checks = await place_deals(svc, now, log)
+    except Exception as e:
+        log(f"places' own sites: not read in this build ({type(e).__name__}: {e})")
+        checks = {"pages": []}
+    return await regulars_file(svc, now, log), checks
+
+
 # --- regular deals ----------------------------------------------------------------------------------------------
 def _regular(r: Regular, today: date) -> dict:
     s = r.schedule
@@ -824,7 +873,7 @@ async def build(out: Path, now: Optional[datetime] = None, anchor_mi: float = AN
     t0 = clock.time()
     try:
         ads_task = asyncio.create_task(build_ads(svc, anchor_list, now, log))
-        regs_task = asyncio.create_task(regulars_file(svc, now, log))
+        regs_task = asyncio.create_task(regulars_with_places(svc, now, log))
         promos_task = asyncio.create_task(promos_file(svc, now))
         online_task = asyncio.create_task(online_files(svc, log)) if online else None
         sales_task = asyncio.create_task(sales_file(svc, log)) if online else None
@@ -832,7 +881,7 @@ async def build(out: Path, now: Optional[datetime] = None, anchor_mi: float = AN
         await site_ads(svc, ads, anchor_list, log)
         if inspect is not None:
             inspect["ads"] = ads
-        regs, promos = await regs_task, await promos_task
+        (regs, checks), promos = await regs_task, await promos_task
         onl = await online_task if online_task else {}
         sal = await sales_task if sales_task else None
         top = await top_file(svc, now, online)
@@ -845,6 +894,8 @@ async def build(out: Path, now: Optional[datetime] = None, anchor_mi: float = AN
         files.update({f"data/{k}": v for k, v in ad_files(ads).items()})
         files["data/stores.json"] = store_file(ads)
         files["data/regulars.json"] = regs
+        # not shown on the page: the pages that name a deal without stating it in full, for a person to look at
+        files["data/places-to-check.json"] = {"built": now.isoformat(timespec="seconds"), **checks}
         files["data/promos.json"] = promos
         files.update({f"data/{k}": v for k, v in onl.items()})
         if sal is not None:

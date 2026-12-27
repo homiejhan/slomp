@@ -1,0 +1,600 @@
+"""Independent places' own sites and the standing deals they state (sources/places.py).
+
+The page shapes here are the ones real sites showed when the reader was first run (Dec 26-27, 2026): 30 places drawn
+at random near downtown Austin, the registry's own places, and places a person had looked at and left out.
+"""
+from __future__ import annotations
+
+import asyncio
+import json
+import time
+from datetime import date, datetime, timezone
+
+from slomp.config import DAY, Settings
+from slomp.db import CachedResponse, Store as DB
+from slomp.http import Blocked, PoliteClient, Response, cache_key
+from slomp.regulars import Regulars, status_text
+from slomp.sources import places as P
+from slomp.sources.places import PlaceSite, PlaceSites, deal_links, lines_of, parse_map, read_page, several_places
+
+TODAY = date(2026, 12, 28)                                    # a Monday
+
+
+def deals(html: str, url: str = "https://tavern.example/") -> list[tuple]:
+    return [(f.days, f.time, f.offer) for f in read_page(html, url, TODAY)[0]]
+
+
+def said(html: str, url: str = "https://tavern.example/") -> list[str]:
+    return [m.why for m in read_page(html, url, TODAY)[1]]
+
+
+WEEKDAYS, DAILY = [0, 1, 2, 3, 4], [0, 1, 2, 3, 4, 5, 6]
+
+
+# --- reading a page ----------------------------------------------------------------------------------------------
+def test_a_deal_is_its_name_its_days_and_its_offer_close_together():
+    # all on one line
+    assert deals("<p>Happy Hour Specials: $7 Signature Cocktails Every Day from 4:00 PM to 6:00 PM.</p>") == \
+        [(DAILY, "4:00 pm - 6:00 pm", "Happy Hour Specials: $7 Signature Cocktails Every Day from 4:00 PM to 6:00 PM")]
+    # a heading, the line with its days and hours, and what is offered: the offer goes on over the next lines, to the
+    # start of something else
+    page = """<h2>HAPPY HOUR</h2><p>Monday - Friday
+        3pm - 6pm</p><ul><li>Half off all wines by the glass</li><li>Half off all house cocktails</li>
+        <li>Cold snack - $3</li></ul><h3>Dinner</h3><p>Ribeye $42</p>"""
+    assert deals(page) == [(WEEKDAYS, "3:00 pm - 6:00 pm",
+                            "Happy hour: Half off all wines by the glass; Half off all house cocktails; Cold snack - $3")]
+    # a discount in words under a line of days, with no name at all
+    assert deals("<p>Join us and see why Tuesdays are made for tequila!</p><p>30% OFF AGAVE SPIRITS ALL DAY LONG</p>") == \
+        [([1], "", "Join us and see why Tuesdays are made for tequila!: 30% off agave spirits all day long")]
+    # a table of regular and happy-hour prices
+    table = """<h3>Happy Hour Monday - Friday 4 to 7 PM</h3><table><tr><th>REG</th><th>HH Price</th></tr>
+        <tr><td>CLASSIC BURGER*</td><td>$15.00</td><td>$12.00</td></tr><tr><td>Well Drinks</td><td>$8.00</td><td>$7.00</td></tr></table>"""
+    assert deals(table) == [(WEEKDAYS, "4:00 pm - 7:00 pm",
+                             "Happy Hour Monday - Friday 4 to 7 PM: REG | HH Price; Classic burger* | $15.00 | $12.00; "
+                             "Well Drinks | $8.00 | $7.00")]
+
+
+def test_prices_listed_under_a_happy_hour_count_on_its_own_page_only():
+    page = """<title>{}</title><h2>Happy Hour</h2><p>Monday – Thursday · 4 PM – 6 PM</p><h3>Small Plates</h3>
+        <div>Crunchy Salad</div><div>$8</div><div>Pepper Salmon</div><div>$9</div>"""
+    assert deals(page.format("Social Hour Menu"), "https://tavern.example/happy-hour") == \
+        [([0, 1, 2, 3], "4:00 pm - 6:00 pm", "Happy Hour: Crunchy Salad $8; Pepper Salmon $9")]
+    # on the menu page the same lines may be the regular menu's: nothing is read, and a person is asked to look
+    assert deals(page.format("Menu"), "https://tavern.example/menu") == []
+    assert said(page.format("Menu"), "https://tavern.example/menu") == ["prices follow, but they may be the regular menu's"]
+    # the price on the line under the deal's own line is the deal's, wherever the page
+    assert deals("<p>Wednesday Happy Hour | all day</p><p>$3 select draft beer, $3 tacos, $6 wells</p>") == \
+        [([2], "", "Wednesday Happy Hour | all day: $3 select draft beer, $3 tacos, $6 wells")]
+
+
+def test_each_day_of_a_list_of_specials_is_its_own_deal():
+    one_line = """<h2>Weekly Specials</h2><p>Mondays: Half-Price Wine, all day, all bottles. Thursdays: Half-Price House
+        Margaritas. Saturdays: $5 Mimosas.</p><p>Bourbon Smash $12</p>"""
+    # ... and under a list of specials a price is an offer where it is worded as one: the price first
+    assert deals(one_line) == [([0], "", "Mondays: Half-Price Wine, all day, all bottles"),
+                               ([3], "", "Thursdays: Half-Price House Margaritas"), ([5], "", "Saturdays: $5 Mimosas")]
+    blocks = """<h2>WEEKLY SPECIALS</h2><p>Monday &amp; Tuesday Happy Hour | 4:00 PM-6:00 PM</p>
+        <p>Wednesday Happy Hour | all day</p><p>$3 select draft beer, $3 birria tacos</p>
+        <p>Game Night on Thursday | 4:00 PM-6:00 PM</p><p>$3 canned beer, 1/2 off ranch water &amp; queso</p>
+        <p>Froggy Friday | 4:00 PM-7:00 PM</p><p>$25 beer buckets</p><p>Sunday - Wednesday: $50 per bay per hour</p>"""
+    assert deals(blocks) == [
+        ([2], "", "Wednesday Happy Hour | all day: $3 select draft beer, $3 birria tacos"),
+        ([3], "4:00 pm - 6:00 pm", "Game Night on Thursday | 4:00 PM-6:00 PM: $3 canned beer, 1/2 off ranch water & queso"),
+        ([4], "4:00 pm - 7:00 pm", "Froggy Friday | 4:00 PM-7:00 PM: $25 beer buckets")]       # ...and never the price of a lane
+    assert said(blocks) == ["prices follow, but they may be the regular menu's"]    # Monday and Tuesday's: none of its own
+    # a line cut in two by the page: "1/2 off" runs into the next line
+    assert deals("<h3>Specials</h3><p>wednesdays: 1/2 off</p><p>oyster platters and sparkling wine</p>") == \
+        [([2], "", "Wednesdays: 1/2 off oyster platters and sparkling wine")]
+
+
+def test_a_list_of_specials_a_day_at_a_time_under_each_days_heading():
+    # The shapes the unseen sites showed (Dec 27). A day's heading and its offer; a price where it is worded as an
+    # offer ("2 tacos for $5", "$7 nachos"); and a name inside one day's block names nothing for the next day.
+    page = """<h2>Daily Specials</h2><h3>MONDAY</h3><p>25% OFF Military Discount</p><h3>TUESDAY</h3>
+        <p>2 Tacos for $5 (picadillo or carnitas) ⦿ $2.50 Tecates</p><h3>WEDNESDAY</h3><p>$7 Classic Nachos</p>
+        <h3>THURSDAY</h3><p>HAPPY HOUR All Day ⦿ 25% Off for Teachers</p><h3>FRIDAY</h3><p>$2 OFF Margaritas</p>
+        <h3>SATURDAY</h3><p>Happy Hour 11am - 6pm ⦿ $7 Classic Nachos</p><h2>Quick &amp; easy</h2><p>Order online</p>"""
+    assert deals(page) == [
+        ([0], "", "Monday: 25% OFF Military Discount"),
+        ([1], "", "Tuesday: 2 Tacos for $5 (picadillo or carnitas) ⦿ $2.50 Tecates"),
+        ([2], "", "Wednesday: $7 Classic Nachos"),
+        ([3], "", "HAPPY HOUR All Day ⦿ 25% Off for Teachers"),
+        ([4], "", "Friday: $2 OFF Margaritas"),                # not "Happy hour: $2 off margaritas": that name was Thursday's
+        ([5], "11:00 am - 6:00 pm", "Happy Hour 11am - 6pm ⦿ $7 Classic Nachos")]
+    # "<day> Specials" over a few priced lines, a block for each day, and a happy hour whose hours are a line of their own
+    page = """<h2>Daily Specials</h2><h3>Monday Specials</h3><p>$1 Rolled Tacos</p><p>$2.50 Mini Beers</p>
+        <p>All food specials are valid with purchase of beverage</p><h3>Tuesday Specials</h3><p>5 Wings for $5</p><p>BOGO Tacos</p>
+        <h3>Happy Hour</h3><p>Monday thru Friday:</p><p>11am - 6pm</p><p>$5 House Margaritas</p><p>$4 Paletas</p><p>Get Directions</p>"""
+    assert deals(page) == [([0], "", "Monday Specials: $1 Rolled Tacos; $2.50 Mini Beers"),
+                           ([1], "", "Tuesday Specials: 5 Wings for $5; BOGO Tacos"),
+                           (WEEKDAYS, "11:00 am - 6:00 pm", "Happy Hour: $5 House Margaritas; $4 Paletas")]
+    # a dish with its price after it is the menu's wording, under any heading
+    assert deals("<h2>Daily Specials</h2><h3>FRIDAY</h3><p>Fish &amp; chips, beer-battered cod with fries $21</p>") == []
+    # the name of the deal and its hours, then the hours of the next one, each over its own offer
+    page = """<h2>Specials</h2><h3>EVERYDAY HAPPY HOUR - Dine-In &amp; Take-Out</h3><p>3-6:30PM</p><p>$1 Off Beer</p>
+        <p>$6 Frozen Cocktails</p><p>$3 Off Appetizers</p><h3>EVERY MONDAY</h3><p>11AM-9PM</p><p>Half off all burgers - Dine-In Only</p>
+        <h3>EVERY TUESDAY</h3><p>Half off all bottles of wine</p>"""
+    assert deals(page) == [
+        (DAILY, "3:00 pm - 6:30 pm", "Everyday happy hour - dine-in & take-out: $1 Off Beer; $6 Frozen Cocktails; $3 Off Appetizers"),
+        ([0], "11:00 am - 9:00 pm", "Every Monday: Half off all burgers - Dine-In Only"),
+        ([1], "", "Every Tuesday: Half off all bottles of wine")]
+
+
+def test_a_page_of_cards_each_offer_with_its_own_hours_under_it():
+    page = """<h2>Specials</h2><h3>Monday</h3><p>Happy Hour! $2.00 Off House Cocktails • $1.00 Off All Drafts</p><p>04:00 PM - 07:00 PM</p>
+        <p>$5 Pitchers! (Any Draft Beer)</p><p>04:00 PM - 02:00 AM</p><p>Steak Night! $20 Steak (Until Sold Out)</p><p>07:00 PM - 11:00 PM</p>
+        <h3>Tuesday</h3><p>Happy Hour! $2.00 Off House Cocktails • $1.00 Off All Drafts</p><p>04:00 PM - 07:00 PM</p>
+        <p>Texas Country Tuesdays! $5 Ranch Waters • $3 Jell-O Shots</p><p>04:00 PM - 02:00 AM</p>
+        <h3>Friday</h3><p>Happy Hour! $2.00 Off House Cocktails • $1.00 Off All Drafts</p><p>02:00 PM - 07:00 PM</p>"""
+    # each card's hours are its own, and end it: the pitchers are not the happy hour's, and "Steak Night" is not
+    # Tuesday's name. The same offer at the same hours on two days is one deal.
+    assert deals(page, "https://tavern.example/specials") == [
+        ([0, 1], "4:00 pm - 7:00 pm", "Happy Hour! $2.00 Off House Cocktails • $1.00 Off All Drafts"),
+        ([4], "2:00 pm - 7:00 pm", "Happy Hour! $2.00 Off House Cocktails • $1.00 Off All Drafts")]
+    # the words say one thing and the clock under them another: a person is asked which
+    two = """<h3>WEEKDAY HAPPY HOUR!</h3><p>Enjoy half-price well drinks and half-price wine.</p><p>Monday-Friday | 3 PM-7 PM</p>
+        <p>04:00 PM - 06:00 PM</p>"""
+    assert deals(two) == [] and said(two) == ["it gives the deal's hours two ways"]
+    assert deals(two.replace("04:00 PM - 06:00 PM", "03:00 PM - 07:00 PM")) == \
+        [(WEEKDAYS, "3:00 pm - 7:00 pm", "Weekday happy hour!: Enjoy half-price well drinks and half-price wine.")]
+
+
+def test_a_price_set_above_its_item_is_that_items():
+    # a box of offers with each price on top; the menu under it sets its prices after the item, as menus do
+    page = """<h2>Happy Hour</h2><p>Monday to Friday, 1 to 6 PM</p><div>$8</div><h4>Cocktails</h4><p>House signature cocktails</p>
+        <div>$2</div><h4>Featured pints</h4><p>The bar picks the pints</p><div>$1 off</div><h4>Beer</h4><p>All draft selections</p>
+        <div>$4</div><h4>Wells</h4><p>House spirits</p><h2>The Menu</h2><h4>Queso Fundido</h4><div>$11</div><h4>Birria Nachos</h4><div>$16</div>"""
+    assert lines_of(page)[2:] == ["$8 Cocktails", "House signature cocktails", "$2 Featured pints", "The bar picks the pints", "$1 off",
+                                  "Beer", "All draft selections", "$4 Wells", "House spirits", "The Menu", "Queso Fundido $11",
+                                  "Birria Nachos $16"]
+    assert deals(page) == [(WEEKDAYS, "1:00 pm - 6:00 pm", "Happy Hour: $8 Cocktails; $2 Featured pints; $1 off Beer; $4 Wells")]
+    page = """<h3>Happy Hour</h3><p>Daily from 3-6 PM</p><div>$5</div><p>Draught Beer</p><p>Imported &amp; Domestic</p>
+        <div>1/2 Price</div><p>Sushi</p><p>All Rolls</p><div>1/2 Price</div><p>Oysters</p><p>On the Half Shell</p>"""
+    assert deals(page) == [(DAILY, "3:00 pm - 6:00 pm", "Happy Hour: $5 Draught Beer; 1/2 Price Sushi; 1/2 Price Oysters")]
+    # a price with nothing to its name but the deal's own is no offer a person can use
+    assert deals("<h3>Happy Hour</h3><p>Daily from 3-6 PM</p><p>$5</p>") == []
+    assert deals("<p>Lunch specials $16</p><p>*available Mon-Fri from 11 AM - 3 PM</p><p>$5 Happy Hour • Mon-Fri • 4-6 PM •</p>") == []
+
+
+def test_the_days_a_line_names_and_the_days_it_only_talks_of():
+    from slomp.sources.places import days_of
+    assert days_of("Weekend DJ Nights | Fri & Sat, 8:00 PM-11:00 PM") == [4, 5]          # not Saturday and Sunday
+    assert days_of("Mon & Tues, 4:00 PM-6:00 PM | Wed, All Day") == [0, 1, 2] and days_of("Spurs on Thurs | 4:00 PM-6:00 PM") == [3]
+    assert days_of("Mon, Wed, Fri") == [0, 2, 4] and days_of("Weekend brunch") == [5, 6]
+    assert days_of("Sun-dried tomato & sat fat") == [] and days_of("Wed") == []
+    # hours that are not the same on every day of the line are not guessed at
+    assert deals("<p>Happy Hour | Mon &amp; Tues, 4:00 PM-6:00 PM | Wed, All Day</p><p>$3 select draft beer</p>") == []
+    # under a heading that names the day, a sentence that brings up other days is talk
+    page = """<h3>SUNDAY HAPPY HOUR - ALL DAY!</h3><p>Keep Sunday going with all-day drink specials at the Tavern!
+        **$4 Bloody Marys | $4 Mimosas | $1 Off Cans** Whether you are recovering from Saturday night, watching the game, or just
+        avoiding Monday, we have your Sunday covered.</p><p>11:00 AM - 02:00 AM</p>
+        <h3>Thursday</h3><p>$4 THURSDAY DRINK SPECIALS! Thursdays are easy at the Tavern with $4 well drinks and $4 drafts. Cold
+        beer and prices that make Friday feel closer.</p>"""
+    assert deals(page) == [
+        ([6], "", "Sunday happy hour - all day!: $4 Bloody Marys | $4 Mimosas | $1 Off Cans"),
+        ([3], "", "Thursday: $4 THURSDAY DRINK SPECIALS! Thursdays are easy at the Tavern with $4 well drinks and $4 drafts.")]
+    # a sentence that only brings up a deal's name gives no name to what follows it
+    page = """<p>Leave work behind, grab a cold drink, and let Happy Hour handle the rest of your long day.</p>
+        <h3>Wednesday</h3><p>WHISKEY WEDNESDAY! Make it through the middle of the week with 1/2 price whiskey.</p>"""
+    assert deals(page) == [([2], "", "WHISKEY WEDNESDAY! Make it through the middle of the week with 1/2 price whiskey")]
+
+
+def test_what_is_not_a_standing_deal_is_not_read_as_one():
+    for page in (
+            # points and sign-ups; a hotel's room rate; a code for ordering online
+            "<p>Points on every tab, double points Monday through Wednesday before 8 PM, and $5 off just for joining.</p>",
+            "<p>Texas residents enjoy 15% off the best available rate, perfect for a weekend escape.</p>",
+            "<p>Taco Tuesday online: 20% off with code TACO at checkout</p>",
+            # a dish of the day, a set lunch, the price of a lane
+            "<h2>Specials</h2><p>FRIDAY SPECIAL: FISH &amp; CHIPS beer-battered cod with fries $21</p>",
+            "<p>Lunch Special. Served Monday through Friday until 3pm: salad, pizza and a drink $16</p>",
+            "<h2>Weekly Specials</h2><p>Thursday - Saturday: $100 per bay per hour</p>",
+            # an offer for one date
+            "<p>New Year's Eve Happy Hour: half off champagne all night, Thursday</p>",
+            "<p>Happy Hour this Friday, Jan 8: $5 wells from 4pm to 7pm</p>",
+            # several deals told in one sentence: none can be read for its days
+            "<p>Yes - $5 happy hour margaritas, Tequila Tuesday (50% off select pours), Wine Wednesday (50% off bottles) "
+            "and $1 margaritas at Friday brunch.</p>"):
+        assert deals(page) == [], page
+    # the hours a place is open are not the days of its deal
+    assert deals("<p>Happy Hour: $5 wells</p><p>Hours: Monday - Sunday 11am - 2am</p>") == []
+
+
+def test_a_happy_hour_needs_its_hours_and_a_person_is_told_what_is_missing():
+    assert deals("<p>Happy Hour Sips (Tue-Fri)</p><p>House wine bottles 1/2 price</p>") == []
+    assert said("<p>Happy Hour Sips (Tue-Fri)</p><p>House wine bottles 1/2 price</p>") == \
+        ["its hours are not given, could not be read, or differ by day"]
+    assert deals("<p>Happy Hour all night on Mondays: 25% off bar food</p>") == \
+        [([0], "", "Happy Hour all night on Mondays: 25% off bar food")]
+    assert deals("<p>Happy hour 3-6 daily: half off drafts</p>")[0][1] == "3:00 pm - 6:00 pm"      # the afternoon
+    assert deals("<p>Mondays, 5pm-Close: 50% Off Sparkling Wine</p>") == \
+        [([0], "after 5:00 pm", "Mondays, 5pm-Close: 50% Off Sparkling Wine")]
+    two = "<p>Daily Happy Hour Specials: Monday - Thursday 5 pm - 6 pm Friday - Sunday 12 pm - 5 pm</p><p>$5 wells</p>"
+    assert deals(two) == [] and said(two) == ["its hours are not given, could not be read, or differ by day"]
+    # the page gives the same deal's hours two ways (beside the offer, and at its foot): a person is asked which
+    twice = """<h2>Happy Hour</h2><p>Monday, Wednesday-Friday · 2PM - 6PM</p><p>Cocktails $10</p><p>Bar Bites: 3 for $10</p>
+        <h2>Come hang with us</h2><p>Happy Hour</p><p>Monday, Wednesday - Friday</p><p>4-6 PM</p>
+        <p>Reverse Happy Hour</p><p>Thursday · 9 PM - Close</p>"""
+    assert deals(twice) == [] and "it gives the deal's hours two ways" in said(twice)
+    assert deals(twice.replace("<p>4-6 PM</p>", "<p>2-6 PM</p>")) == \
+        [([0, 2, 3, 4], "2:00 pm - 6:00 pm", "Happy Hour: Cocktails $10; Bar Bites: 3 for $10")]
+    assert said("<p>Happy Hour Mon-Fri until 7 PM</p><p>See the menu</p>") == ["it gives the days but not what the offer is"]
+    assert said("<p>Join us for happy hour, late night, or brunch. Cheers!</p>") == ["it gives neither the days nor the offer"]
+    assert said("<h2>Our Story</h2><p>We opened in 2014.</p>") == []
+
+
+def test_a_deal_in_the_pages_data_is_read_too():
+    # a page that is empty until a script runs, with its questions and answers in its data
+    faq = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do you serve cocktails?",
+           "acceptedAnswer": {"@type": "Answer", "text": "Yes, we have a full cocktail menu. Happy Hour Specials: $7 Signature "
+                              "Cocktails Every Day from 4:00 PM to 6:00 PM."}}]}
+    page = f'<div id="root"></div><script type="application/ld+json">{json.dumps(faq)}</script>'
+    assert deals(page) == [(DAILY, "4:00 pm - 6:00 pm", "Happy Hour Specials: $7 Signature Cocktails Every Day from 4:00 PM to 6:00 PM")]
+    # a menu section named for the deal: the prices in it are the deal's, whatever the page
+    menu = {"@type": "Menu", "hasMenuSection": [
+        {"@type": "MenuSection", "name": "Social Hour", "description": "Monday - Thursday, 4 PM - 6 PM",
+         "hasMenuItem": [{"@type": "MenuItem", "name": "Crunchy Salad", "offers": {"@type": "Offer", "price": "8"}},
+                         {"@type": "MenuItem", "name": "Pepper Salmon", "offers": {"@type": "Offer", "price": "$9"}}]},
+        {"@type": "MenuSection", "name": "Dinner", "hasMenuItem": [{"@type": "MenuItem", "name": "Ribeye", "offers": {"price": "42"}}]}]}
+    page = f'<script type="application/ld+json">{json.dumps(menu)}</script><h1>Menus</h1>'
+    assert deals(page, "https://tavern.example/menus") == \
+        [([0, 1, 2, 3], "4:00 pm - 6:00 pm", "Social Hour: Crunchy Salad $8; Pepper Salmon $9")]
+    assert deals('<script type="application/ld+json">{not json</script><p>Our story</p>') == []
+    # an item whose name carries its price is not given the price twice
+    menu = {"@type": "MenuSection", "name": "Monday Specials", "hasMenuItem": [
+        {"@type": "MenuItem", "name": "$1 Rolled Tacos", "offers": {"price": "1"}}, {"@type": "MenuItem", "name": "Mini Beers", "offers": {"price": "2.50"}}]}
+    assert P.data_blocks(f'<script type="application/ld+json">{json.dumps(menu)}</script>') == \
+        [["Monday Specials", "$1 Rolled Tacos", "Mini Beers $2.50"]]
+
+
+def test_a_pages_words_a_line_for_each_block():
+    page = """<html><head><title>T</title><style>p{}</style></head><body><!-- $5 off --><nav><a
+        href="/menu" class="x">Menu</a></nav><div>Crunchy Salad</div><div> $8 </div><p>\u200b</p>
+        <table><tr><td>Wells</td><td>$8.00</td><td>$7.00</td></tr></table><script>var a = "$1 off";</script>
+        <p>Happy&nbsp;Hour &amp; more<br>every day</p></body></html>"""
+    assert lines_of(page) == ["Menu", "Crunchy Salad $8", "Wells | $8.00 | $7.00", "Happy Hour & more", "every day"]
+
+
+def test_the_pages_a_site_links_as_its_deals_and_a_site_of_several_places():
+    page = """<a href="/happy-hour">Happy Hour</a> <a href="/menus/">Menus</a> <a href="/special-orders">Special orders</a>
+        <a href="https://elsewhere.example/specials">Specials</a> <a href="/s/happy-hour-menu.pdf">Happy hour menu</a>
+        <a href="/latest-news/2018/happy-hour">Happy hour news</a> <a href="/gift-cards">Gift cards</a>
+        <a href="/drinks#beer">Drinks</a> <a href="mailto:a@tavern.example">Specials by mail</a> <a href="/">Home</a>"""
+    links, files = deal_links(page, "https://www.tavern.example/", "tavern.example")
+    assert links == [(3, "https://www.tavern.example/happy-hour"), (1, "https://www.tavern.example/drinks"),
+                     (1, "https://www.tavern.example/menus/")]
+    assert files == ["https://www.tavern.example/s/happy-hour-menu.pdf"]
+    dated = '<a href="/2025/happy-hour">Happy Hour</a> <a href="/event/happy-hour-2026-12-26-16-00">Happy Hour</a>'
+    assert [u for _, u in deal_links(dated, "https://tavern.example/", "tavern.example", TODAY)[0]] == \
+        ["https://tavern.example/event/happy-hour-2026-12-26-16-00"]                # this year's page, not last year's
+    assert deal_links(dated, "https://tavern.example/", "tavern.example", date(2027, 1, 4))[0] == []
+    assert not several_places(page)
+    assert several_places('<a href="/locations/downtown">Downtown</a><a href="/locations/north">North</a>')
+    assert several_places('<a href="/austin">Austin, TX</a> <a href="/chicago">Chicago, IL</a>')
+    assert several_places('<a href="/find-us">Locations</a>') and not several_places('<a href="/location">Location</a>')
+
+
+# --- the map -----------------------------------------------------------------------------------------------------
+def _place(i, website, name="The Tavern", kind="bar", lat=30.27, lon=-97.74, **tags):
+    return {"type": "node", "id": i, "lat": lat, "lon": lon,
+            "tags": {"amenity": kind, "name": name, "website": website, "addr:housenumber": "12",
+                     "addr:street": "Main St", "addr:city": "Austin", **tags}}
+
+
+def test_the_places_on_the_map_with_a_site_of_their_own():
+    data = {"elements": [
+        _place(1, "https://www.tavern.example/happy"),
+        _place(2, "http://chain.example/austin", name="Big Chain", **{"brand:wikidata": "Q1"}),
+        _place(3, "https://www.facebook.com/somebar", name="Some Bar"),
+        _place(4, "twobranch.example", name="Two Branch", lat=30.30), _place(5, "twobranch.example", name="Two Branch", lat=30.40),
+        _place(6, "https://known.example/", name="Known Cafe", kind="cafe"),
+        _place(7, "https://diner.example", name="Lone Diner", kind="restaurant", lat=31.5, lon=-100.0),
+        _place(8, "https://shop.example", name="A Shop", kind="fuel"),
+        {"type": "way", "id": 9, "center": {"lat": 30.2702, "lon": -97.7402}, "tags": {"amenity": "pub", "name": "No Site Pub"}}]}
+    sites, left = parse_map(data, covered={"known.example"})
+    assert sorted(sites) == ["diner.example", "tavern.example"]
+    t = sites["tavern.example"]
+    assert (t.url, t.name, t.kind, t.address, t.ref) == ("https://www.tavern.example/happy", "The Tavern", "bar",
+                                                         "12 Main St, Austin", "osm:node/1")
+    assert t.around > sites["diner.example"].around == 1              # downtown, among the others; alone on its road
+    assert dict(left) == {"a chain's branch": 1, "its website is a page on another site": 1,
+                          "its site serves several places": 2, "the registry has it already": 1}
+
+
+# --- the reader --------------------------------------------------------------------------------------------------
+class _Net:
+    """A PoliteClient whose network is a dict: address -> a page, a status, an exception, or (where it leads, a page)."""
+
+    def __init__(self, tmp_path, pages):
+        self.client = PoliteClient(DB(tmp_path / "c.db"), Settings(cache_dir=tmp_path, assistant=False))
+        self.pages, self.calls = pages, []
+
+        async def fetch(url, params, headers, html, timeout_s):
+            key = cache_key(url, params)
+            self.calls.append(key)
+            got = self.pages.get(key, "" if key.endswith("/robots.txt") else 404)
+            if isinstance(got, Exception):
+                raise got
+            final, got = got if isinstance(got, tuple) else (key, got)
+            status, body = (got, b"") if isinstance(got, int) else (200, got.encode())
+            return Response(key, final, status, "text/html", body, time.time())
+        self.client._fetch = fetch
+
+
+HOME = '<h1>The Tavern</h1><a href="/happy-hour">Happy Hour</a> <a href="/menu">Menu</a><p>Open daily 11am - 2am</p>'
+HAPPY = "<h1>Happy Hour</h1><p>Monday - Friday 3pm - 6pm</p><p>$5 wells and half off drafts</p>"
+
+
+def _site(host="tavern.example", url=None, name="The Tavern", around=5):
+    return PlaceSite(host, url or f"https://{host}/", name, "bar", 30.27, -97.74, "12 Main St, Austin", "osm:node/1", around)
+
+
+def test_reading_a_site_finds_its_deal_page_and_remembers_what_it_said(tmp_path):
+    net = _Net(tmp_path, {"https://tavern.example/": HOME, "https://tavern.example/happy-hour": HAPPY,
+                          "https://tavern.example/menu": "<p>Burger $14</p>"})
+    ps = PlaceSites(net.client)
+    got = asyncio.run(ps.read(_site(), TODAY))
+    deal, = got["deals"]
+    assert (deal["days"], deal["time"], deal["offer"], deal["url"]) == \
+        (WEEKDAYS, "3:00 pm - 6:00 pm", "Happy Hour: $5 wells and half off drafts", "https://tavern.example/happy-hour")
+    assert got["pages"] == 2 and "https://tavern.example/menu" not in net.calls       # a deal is found: no menu is read
+    assert ps.need(_site()) == 0 and ps.kept("tavern.example")[0]["deals"] == got["deals"]
+    # the pages themselves are not kept: a build reads thousands of them
+    assert net.client.store.cache_get("https://tavern.example/happy-hour").body.startswith(b"<!-- slomp:")
+    # as a regular deal: the registry's kind of entry, with the page as its evidence
+    (r,), unused = ps.regulars(Regulars(net.client, net.client.store).venues, TODAY, datetime.now(timezone.utc))
+    assert (r.origin, r.brand, r.offer, r.schedule.days, r.status) == \
+        ("found", "The Tavern", "Happy Hour: $5 wells and half off drafts", WEEKDAYS, "confirmed") and not unused
+    assert status_text(r) == "Read on tavern.example" and r.evidence[0].url == "https://tavern.example/happy-hour"
+    assert r.places == [{"name": "The Tavern", "address": "12 Main St, Austin", "lat": 30.27, "lon": -97.74}]
+    assert [str(w[0])[:5] + "-" + str(w[1])[:5] for w in r.schedule.windows] == ["15:00-18:00"]
+
+
+def test_what_stops_a_site_from_being_read(tmp_path):
+    pages = {
+        "https://walled.example/": Blocked("https://walled.example/", "the site served a bot check"),
+        "https://shut.example/robots.txt": "User-agent: *\nDisallow: /",
+        "https://noai.example/robots.txt": "User-agent: *\nAllow: /\n\nUser-agent: ClaudeBot\nDisallow: /",
+        "https://noai.example/": HAPPY,
+        "https://moved.example/": ("https://casino.example/", HAPPY),
+        "https://group.example/": '<a href="/austin">Austin, TX</a><a href="/chicago">Chicago, IL</a>' + HAPPY,
+        "https://gone.example/": 404, "https://down.example/": 503,
+        "https://plain.example/": "<h1>Plain Cafe</h1><p>Coffee and pie.</p>",
+        "https://shy.example/": "<p>Happy Hour Mon-Fri until 7 PM</p>"}
+    net = _Net(tmp_path, pages)
+    ps = PlaceSites(net.client)
+    note = lambda host: asyncio.run(ps.read(_site(host), TODAY))["note"]      # noqa: E731
+    assert note("walled.example") == "the site answered with a bot check"
+    assert note("shut.example") == "disallowed by robots.txt"
+    assert note("noai.example") == "the site's robots.txt turns away AI assistants" and "https://noai.example/" not in net.calls
+    assert note("moved.example") == "its address leads to another site"
+    assert note("group.example") == "its site serves several places"
+    assert note("gone.example") == "the site answered HTTP 404" and note("down.example") == "the site answered HTTP 503"
+    assert note("plain.example") == "its pages state no standing deal"
+    assert note("shy.example") == "it names a deal without its days or its offer"
+    assert all(not ps.kept(h)[0]["deals"] for h in ("walled.example", "noai.example", "moved.example", "group.example"))
+    assert [(m["place"], m["site"], m["why"]) for m in ps.to_check()] == \
+        [("The Tavern", "shy.example", "it gives the days but not what the offer is")]
+    # how long each is left alone: a failure that passes is tried again sooner
+    left = lambda host: (ps.kept(host)[1].expires_at - time.time()) / DAY      # noqa: E731
+    assert 3 <= left("down.example") <= 4.5 < 14 <= left("walled.example") <= 21 < 30 <= left("plain.example") <= 45
+
+
+def test_a_place_inside_a_bigger_site_is_read_from_its_own_pages(tmp_path):
+    # a hotel's restaurant: the map gives its page, and the hotel's other restaurants have happy hours of their own
+    mine = "https://hotel.example/austin/dining/the-grill"
+    pages = {mine: '<h1>The Grill</h1><a href="/austin/dining/the-grill/drinks-menu">Drinks</a> '
+                   '<a href="/houston/dining/monarch/happy-hour">Happy Hour</a> <a href="/austin/offers">Specials</a>',
+             mine + "/drinks-menu": "<p>Old Fashioned $14</p>",
+             "https://hotel.example/houston/dining/monarch/happy-hour": HAPPY,
+             "https://hotel.example/sitemap.xml": "<urlset><url><loc>https://hotel.example/houston/happy-hour</loc></url></urlset>"}
+    net = _Net(tmp_path, pages)
+    got = asyncio.run(PlaceSites(net.client).read(_site("hotel.example", mine, "The Grill"), TODAY))
+    assert got["deals"] == [] and got["pages"] == 2
+    assert [c for c in net.calls if "robots" not in c] == [mine, mine + "/drinks-menu"]
+    # a branch's own page speaks for the branch, though the site is several places'
+    branch = "https://cafes.example/locations/downtown"
+    pages = {branch: '<a href="/locations/north">North</a><a href="/locations/downtown">Downtown</a>'
+                     "<p>Happy Hour Specials: $7 cocktails every day from 4:00 PM to 6:00 PM</p>"}
+    got = asyncio.run(PlaceSites(_Net(tmp_path / "b", pages).client).read(_site("cafes.example", branch), TODAY))
+    assert [d["days"] for d in got["deals"]] == [DAILY] and got["pages"] == 1
+
+
+def test_a_sitemap_names_the_deal_page_when_no_link_does(tmp_path):
+    pages = {"https://tavern.example/robots.txt": "Sitemap: /sitemap.xml\nSitemap: ftp://nowhere\nUser-agent: *\nAllow: /",
+             "https://tavern.example/": "<h1>The Tavern</h1><p>Welcome.</p>",
+             "https://tavern.example/sitemap.xml": "<urlset><url><loc>https://tavern.example/about</loc></url>"
+                                                   "<url><loc>https://tavern.example/latest-news/2019/happy-hour</loc></url>"
+                                                   "<url><loc>https://tavern.example/happy-hour</loc></url></urlset>",
+             "https://tavern.example/happy-hour": HAPPY}
+    net = _Net(tmp_path, pages)
+    got = asyncio.run(PlaceSites(net.client).read(_site(), TODAY))
+    assert [d["url"] for d in got["deals"]] == ["https://tavern.example/happy-hour"]
+    # what a robots.txt gives as its sitemap can be anything: it is never followed off the site, and never ends a read
+    pages["https://tavern.example/robots.txt"] = "Sitemap: http://[bad\nSitemap: https://elsewhere.example/sitemap.xml"
+    del pages["https://tavern.example/sitemap.xml"]
+    net = _Net(tmp_path / "b", pages)
+    got = asyncio.run(PlaceSites(net.client).read(_site(), TODAY))
+    assert got["note"] == "its pages state no standing deal" and not any("elsewhere" in c for c in net.calls)
+
+
+def test_a_build_reads_the_densest_places_first_and_no_more_than_it_may(tmp_path):
+    pages = {f"https://p{i}.example/": "<h1>A Cafe</h1><p>Coffee and pie.</p>" for i in range(6)}
+    pages["https://p4.example/"] = HAPPY
+    net = _Net(tmp_path, pages)
+    ps = PlaceSites(net.client)
+    sites = [_site(f"p{i}.example", around=i) for i in range(6)]                 # p5 is where places are densest
+    got = asyncio.run(ps.read_all(sites, budget=2, today=TODAY))
+    assert (got.sites, got.read, got.waiting, got.with_deal, got.deals) == (6, 2, 4, 1, 1)
+    assert [c.split("/")[2] for c in net.calls if c.endswith(".example/")] == ["p5.example", "p4.example"]
+    assert got.notes == {"its pages state no standing deal": 1}
+    # the next build goes on where this one stopped, and reads nothing twice
+    net.calls.clear()
+    got = asyncio.run(ps.read_all(sites, budget=3, today=TODAY))
+    assert (got.read, got.waiting) == (3, 1) and sorted(c.split("/")[2] for c in net.calls if c.endswith(".example/")) == \
+        ["p1.example", "p2.example", "p3.example"]
+    # a page that is anything at all does not end a build's reading
+    async def broken(site, today=None):
+        raise ValueError("a page no rule foresaw")
+    ps.read = broken
+    got = asyncio.run(ps.read_all(sites, budget=5, today=TODAY))
+    assert got.read == 1 and ps.kept("p0.example")[0]["note"] == "the site could not be read (ValueError)"
+
+
+def test_a_found_deal_stands_only_while_its_page_states_it(tmp_path):
+    pages = {"https://tavern.example/": HOME, "https://tavern.example/happy-hour": HAPPY}
+    net = _Net(tmp_path, pages)
+    ps = PlaceSites(net.client)
+    site = _site()
+    asyncio.run(ps.read(site, TODAY))
+    venues, now = Regulars(net.client, net.client.store).venues, datetime.now(timezone.utc)
+
+    def age(days: float) -> None:                  # the record as it will be, this many days on
+        data, rec = ps.kept(site.host)
+        for d in data["deals"]:
+            d["checked_at"] -= days * DAY
+        net.client.store.cache_put(P.KEY + site.host, CachedResponse(rec.url, 200, "application/json", rec.url,
+                                                                    json.dumps(data).encode(), rec.fetched_at, time.time() - 1))
+    age(3)
+    assert ps.need(site) == 1                      # due: its page is read again, and still says it
+    asyncio.run(ps.read_all([site], budget=0, today=TODAY))
+    assert time.time() - ps.kept(site.host)[0]["deals"][0]["checked_at"] < 60 and len(ps.regulars(venues, TODAY, now)[0]) == 1
+    # the page can't be read for a while: what was read stands, until it is a week old
+    pages["https://tavern.example/happy-hour"] = 503
+    age(3)
+    asyncio.run(ps.read_all([site], budget=0, today=TODAY))
+    assert len(ps.kept(site.host)[0]["deals"]) == 1 and len(ps.regulars(venues, TODAY, now)[0]) == 1
+    age(5)
+    assert ps.regulars(venues, TODAY, now)[0] == []                               # eight days old: not shown
+    asyncio.run(ps.read_all([site], budget=0, today=TODAY))
+    assert ps.kept(site.host)[0]["deals"] == []
+    # the page changes its offer: the new one is read in its place; it drops the offer: the deal goes at once
+    pages["https://tavern.example/happy-hour"] = HAPPY.replace("$5 wells", "$6 wells")
+    net.client.store.cache_put(P.KEY + site.host, CachedResponse("", 200, "", "", b"{}", 0, 0))
+    asyncio.run(ps.read(site, TODAY))
+    pages["https://tavern.example/happy-hour"] = HAPPY.replace("$5 wells", "$7 wells")
+    age(3)
+    asyncio.run(ps.read_all([site], budget=0, today=TODAY))
+    assert [d["offer"] for d in ps.kept(site.host)[0]["deals"]] == ["Happy Hour: $7 wells and half off drafts"]
+    pages["https://tavern.example/happy-hour"] = "<h1>Happy Hour</h1><p>Back soon.</p>"
+    age(3)
+    asyncio.run(ps.read_all([site], budget=0, today=TODAY))
+    assert ps.kept(site.host)[0]["deals"] == [] and ps.regulars(venues, TODAY, now)[0] == []
+    # the page is no more (as against not answering today): the deal goes at once, and the site is read afresh, where
+    # the deal is found again if another page states it now
+    pages["https://tavern.example/happy-hour"] = HAPPY
+    net.client.store.cache_put(P.KEY + site.host, CachedResponse("", 200, "", "", b"{}", 0, 0))
+    asyncio.run(ps.read(site, TODAY))
+    pages["https://tavern.example/happy-hour"] = 404
+    pages["https://tavern.example/"] = HOME.replace("/happy-hour", "/hh")
+    pages["https://tavern.example/hh"] = "<title>Happy Hour</title>" + HAPPY
+    age(3)
+    asyncio.run(ps.read_all([site], budget=0, today=TODAY))
+    assert [d["url"] for d in ps.kept(site.host)[0]["deals"]] == ["https://tavern.example/hh"]
+    del pages["https://tavern.example/hh"]
+    pages["https://tavern.example/"] = "<h1>The Tavern</h1><p>Closed.</p>"
+    age(3)
+    asyncio.run(ps.read_all([site], budget=0, today=TODAY))
+    assert ps.kept(site.host)[0]["deals"] == [] and ps.regulars(venues, TODAY, now)[0] == []
+
+
+def test_found_deals_join_the_regular_deals(tmp_path):
+    net = _Net(tmp_path, {"https://tavern.example/": HOME, "https://tavern.example/happy-hour": HAPPY})
+    registry = tmp_path / "regulars.json"
+    registry.write_text(json.dumps({"regulars": [
+        {"id": "known", "brand": "Known Cafe", "offer": "Half-price pie on Mondays", "days": ["mon"], "kind": "cafe",
+         "link": "https://www.known.example/pie", "site": "known.example", "places": [{"name": "Known Cafe", "lat": 30.3, "lon": -97.7}],
+         "evidence": [{"kind": "official", "url": "https://www.known.example/pie", "find": ["Half-price pie"]}]}]}))
+    assert P.registry_hosts(registry) == {"known.example"}
+    ps = PlaceSites(net.client, covered=P.registry_hosts(registry))
+    asyncio.run(ps.read(_site(), TODAY))
+    regs = Regulars(net.client, net.client.store, Settings(cache_dir=tmp_path, regulars_path=tmp_path / "none.json"),
+                    registry=registry)
+    regs.roundups.read = lambda use_cache: asyncio.sleep(0, ([], []))            # no weekday roundups in this test
+    regs.also = ps.regulars
+    rset = asyncio.run(regs._build(True, datetime(2026, 12, 28, 18, tzinfo=timezone.utc)))
+    assert [(r.origin, r.brand, r.status) for r in rset.regulars] == [("found", "The Tavern", "confirmed")]
+    assert {"name": "Places' own sites", "ok": True, "entries": 1} in rset.sources
+    # the page's own file for the site: the same row a registry entry gets
+    from slomp.site import _regular
+    row = _regular(rset.regulars[0], TODAY)
+    assert (row["origin"], row["status_text"], row["source_url"], row["days_text"]) == \
+        ("found", "Read on tavern.example", "https://tavern.example/happy-hour", "Monday to Friday")
+    assert row["places"] == [[30.27, -97.74, "The Tavern", "12 Main St, Austin"]]
+    assert net.client.store.cache_prefix(P.KEY)[0][0] == "places:tavern.example"
+    # the reader is an extra: when it fails, the regular deals are built without it, and the answer says so
+    def broken(venues, today, now):
+        raise KeyError("lat")
+    regs.also = broken
+    rset = asyncio.run(regs._build(True, datetime(2026, 12, 28, 18, tzinfo=timezone.utc)))
+    assert rset.regulars == [] and {"name": "Places' own sites", "ok": False, "entries": 0, "error": "KeyError: 'lat'"} in rset.sources
+
+
+def test_a_build_says_what_the_reading_came_to(tmp_path):
+    from types import SimpleNamespace
+    from slomp.site import place_deals
+    the_map = {"elements": [_place(1, "https://tavern.example/"), _place(2, "https://shy.example/", name="Shy Bar", lat=30.3),
+                            _place(3, "https://chain.example/", name="Big Chain", brand="Big Chain"),
+                            _place(4, "https://later.example/", name="Later Cafe", kind="cafe", lat=31.0)]}
+    pages = {cache_key(P.OVERPASS[0], {"data": P.QUERY}): json.dumps(the_map),
+             "https://tavern.example/": HOME, "https://tavern.example/happy-hour": HAPPY,
+             "https://shy.example/": "<p>Happy Hour Mon-Fri until 7 PM</p>"}
+    net = _Net(tmp_path, pages)
+    ps = PlaceSites(net.client)
+    log = []
+    real, P.PLACES_PER_BUILD = P.PLACES_PER_BUILD, 2
+    try:
+        out = asyncio.run(place_deals(SimpleNamespace(places=ps), datetime(2026, 12, 28, 18, tzinfo=timezone.utc), log.append))
+    finally:
+        P.PLACES_PER_BUILD = real
+    assert log[0].startswith("places' own sites: 3 independent places on the map with a site of their own; 2 known (2 read in "
+                             "this build, the rest remembered), 1 wait for a later build; 1 state a standing deal (1 deals), "
+                             "1 name one without its days or its offer (")
+    assert log[1:] == ["  no deal read: it names a deal without its days or its offer 1", "  places left out: a chain's branch 1",
+                       "  found: The Tavern (tavern.example): mon tue wed thu fri, 3:00 pm - 6:00 pm | Happy Hour: $5 wells and "
+                       "half off drafts | https://tavern.example/happy-hour",
+                       "  to check: Shy Bar (shy.example): it gives the days but not what the offer is | https://shy.example/"]
+    assert [(x["place"], x["why"]) for x in out["pages"]] == [("Shy Bar", "it gives the days but not what the offer is")]
+    # the map can't be read: the build goes on with what is remembered
+    net.pages.pop(cache_key(P.OVERPASS[0], {"data": P.QUERY}))
+    net.client.store.cache_put(cache_key(P.OVERPASS[0], {"data": P.QUERY}), CachedResponse("", 500, "", "", b"", 0, 0))
+    log.clear()
+    out = asyncio.run(place_deals(SimpleNamespace(places=ps), datetime(2026, 12, 28, 18, tzinfo=timezone.utc), log.append))
+    assert log[0].startswith("places' own sites: the map of places could not be read (") and len(out["pages"]) == 1
+
+
+def test_a_build_goes_on_when_the_places_reader_fails(monkeypatch):
+    import slomp.site as site
+
+    async def broken(svc, now, log):
+        raise RuntimeError("a map no rule foresaw")
+
+    async def regulars(svc, now, log):
+        return {"regulars": []}
+    monkeypatch.setattr(site, "place_deals", broken)
+    monkeypatch.setattr(site, "regulars_file", regulars)
+    log = []
+    assert asyncio.run(site.regulars_with_places(None, None, log.append)) == ({"regulars": []}, {"pages": []})
+    assert log == ["places' own sites: not read in this build (RuntimeError: a map no rule foresaw)"]
+
+
+def test_what_is_remembered_counts_for_the_places_on_the_map_now(tmp_path):
+    the_map = {"elements": [_place(1, "https://tavern.example/"), _place(2, "https://shy.example/", name="Shy Bar", lat=30.3)]}
+    key = cache_key(P.OVERPASS[0], {"data": P.QUERY})
+    pages = {key: json.dumps(the_map), "https://tavern.example/": HOME, "https://tavern.example/happy-hour": HAPPY,
+             "https://shy.example/": "<p>Happy Hour Mon-Fri until 7 PM</p>"}
+    net = _Net(tmp_path, pages)
+    ps = PlaceSites(net.client)
+    sites, _, _ = asyncio.run(ps.directory())
+    asyncio.run(ps.read_all(sites.values(), today=TODAY))
+    venues, now = Regulars(net.client, net.client.store).venues, datetime.now(timezone.utc)
+    assert len(ps.regulars(venues, TODAY, now)[0]) == 1 and len(ps.to_check()) == 1
+    # the tavern leaves the map (it closed, or its website changed), and a person writes the shy bar a registry entry:
+    # neither is shown from memory any more
+    later = PlaceSites(net.client, covered={"shy.example"})
+    assert len(later.regulars(venues, TODAY, now)[0]) == 1 and later.to_check() == []      # before the map is read: memory
+    pages[key] = json.dumps({"elements": the_map["elements"][1:]})
+    net.client.store.cache_put(key, CachedResponse("", 200, "", "", b"", 0, 0))
+    sites, left, _ = asyncio.run(later.directory())
+    assert sites == {} and dict(left) == {"the registry has it already": 1}
+    assert later.regulars(venues, TODAY, now)[0] == [] and later.to_check() == []

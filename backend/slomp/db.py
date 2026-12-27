@@ -80,6 +80,14 @@ class Store:
                               resp.fetched_at, resp.expires_at))
             self._db.commit()
 
+    def cache_prefix(self, prefix: str) -> list[tuple[str, CachedResponse]]:
+        """Every kept answer whose key begins with `prefix`: what a reader remembers of each site it has read."""
+        with self._lock:
+            rows = self._db.execute("SELECT key, url, status, content_type, final_url, body, fetched_at, expires_at "
+                                    "FROM http_cache WHERE key >= ? AND key < ? ORDER BY key",
+                                    (prefix, prefix + "\uffff")).fetchall()
+        return [(row[0], CachedResponse(*row[1:])) for row in rows]
+
     def cache_purge(self, older_than_s: float = 30 * 86400) -> int:
         with self._lock:
             cur = self._db.execute("DELETE FROM http_cache WHERE expires_at < ?", (time.time() - older_than_s,))
