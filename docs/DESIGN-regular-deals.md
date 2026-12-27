@@ -15,6 +15,7 @@ Every source finding below was checked live on **Oct 5, 2026**.
 | Day-of-week roundup pages kept current by editors | **Yes.** Two sites, 12 pages, about 400 entries | Parsed automatically every 12 hours |
 | The company's own website or rewards page | **Often.** 24 of 38 sites probed served readable text; 8 served a bot check | A curated registry points at the page and the words that must be on it; Slomp re-reads it daily |
 | A dated news or blog article | **Yes**, but it ages | Counts as evidence for 180 days |
+| An independent place's own website (since Dec 27, 2026) | **About half the time**, where the page gives the days and the offer in words | Every such place on the map is read by rule and shown as "read on the place's own site"; what the rules cannot settle is listed for a person (4.10) |
 | A site that tells AI assistants, by name, to keep out | **Not used**, though the general rule would let Slomp's reader in | The registry is researched and kept up with an AI assistant, so such a page is not evidence (2.2) |
 | Social media only (Instagram, Facebook, X, TikTok) | **No.** Every platform forbids automated readers | You add the deal yourself; Slomp shows it labeled "added by you" |
 | Nowhere in advance (decided on the day) | **No**, by definition | Same: a standing entry keeps it on its day |
@@ -239,10 +240,14 @@ Nevada and Arizona.
 It reuses v1's parts: the polite HTTP client and its cache, the offline OpenStreetMap datasets, `terms.py` for
 buy-one-get-one and price wording, and the verification harness.
 
+Since Dec 27, 2026 a fourth input joins at step 1: the standing deals read on independent places' own websites
+(4.10). They arrive with their page as evidence, read by the registry's rule, and go through the same merge, gate, locate
+and rank.
+
 ### 3.2 Data flow
 
 1. **Collect.** Fetch the 12 roundup pages (12-hour cache) and parse them into entries: chain, weekday, sentence, the
-   page's last-modified date. Load the registry and your file.
+   page's last-modified date. Load the registry and your file, and take the deals found on places' own sites (4.10).
 2. **Normalize.** Match the chain name to a venue set. Read the sentence for the time window, an end date, the offer
    (buy-one-get-one, percent, price and regular price) and conditions. Drop what is not a standing offer (4.5).
 3. **Confirm.** For registry evidence, fetch the page (24-hour cache) and look for every required phrase in its
@@ -442,6 +447,79 @@ for an article and 0.5 for your own. Within a day, higher scores come first.
 - If a roundup changes its layout, its parser finds few or no entries. Fewer than 5 entries from a page is reported
   as a source error instead of being trusted.
 
+### 4.10 Places' own sites (Dec 27, 2026)
+
+A neighbourhood bar's happy hour is on the bar's own website and in no roundup. Until now each one was a registry
+entry a person wrote (section 8, "Local coverage"). `sources/places.py` does that reading by rule, for every place
+the map has, so a place that opens or gets mapped is read without anyone adding it.
+
+**The places.** One Overpass query a week: every restaurant, bar, pub, cafe and beer garden in Texas that
+OpenStreetMap gives a website and no brand. 4,153 on Dec 27, 2026. Left out: a chain's branch (2,056), a site that
+serves several places on the map (1,142; which branch a deal is for cannot be told from it), a website that is a page
+on Facebook or an ordering service (187), and a place the registry has already (87): a person's entry stands.
+
+**The order** is where places are densest: the count of eating and drinking places in the square mile or so around
+each one. A build reads at most 150 sites it has not read, or not lately, 12 at a time, and starts none after 10
+minutes; the rest wait for the next build. What a site said is remembered in the response cache as a short note, not
+the page: its deals (their page is read again every 2 days), that it stated none (looked at again after 30 days), or
+why it could not be read (a bot check, robots.txt, an address that leads elsewhere: 14 days; an error: 3). Lifetimes
+are stretched by up to half, by the site's name, as the shops' are (DESIGN.md 13).
+
+**The pages.** The address the map gives, then at most two more: the pages that address links as its happy hour, its
+specials or its menus, the likeliest first, or the one its sitemap lists when it links none. A menu is read only
+while no deal has been found. Never a page of another site, a file, a post, or an address with a past year in it. A
+place whose address is a page inside a bigger site (a hotel's restaurant) is read from the pages under it only. A
+site that links a page for each of its places, or for each city it is in, is several places' site and is left.
+
+**The deal** is a line that states an offer, read with the line that names its days: itself, or the nearest one just
+above it.
+
+| The offer | Counts |
+|---|---|
+| A discount in words: "half off", "$2 off", "25% off", "2 for 1", "kids eat free" | Wherever it has its days |
+| A price on a named deal's own line, or the line under it ("Wednesday Happy Hour, all day" / "$3 drafts") | Beside a deal's name: a happy hour, a "Taco Tuesday", a steak night |
+| A price worded as an offer: the price first ("$1 rolled tacos"), or "for" a price ("2 tacos for $5") | Under a list of specials ("Daily Specials", "Monday Specials"), on the line of its day or the line under it |
+| The prices listed further below a happy hour's heading | On the deal's own page only, or in a menu section of the page's data named for it |
+| A dish with its price after it ("fish & chips ... $21") | No: that is how a menu is worded, whatever heading it stands under |
+
+How the lines of a page belong together is most of the reading:
+
+- **Days.** In a day-by-day list each line, or each day's heading with the lines under it, is its own deal. A name
+  inside one day's block ("THURSDAY" / "Happy Hour all day") names nothing for the next day. Under a heading that
+  names the day, a long sentence that brings up other days is talk. Short day names are read in a list or with their
+  hours ("Fri & Sat", "Thurs | 4:00 PM"), and "weekend" gives way to the days named beside it.
+- **Hours.** A happy hour needs its hours, unless the page says all day or all night. Hours on a line of their own
+  belong to the line of days above them, or to the offer above them, which they end: on a page of cards, each offer
+  with its hours under it, the next line begins another offer. Hours that differ by day, or that the page gives two
+  ways, are not guessed at.
+- **Prices.** A price in a block of its own belongs to the item before it, as a menu sets it, unless the first such
+  price comes straight after the deal's hours or the words "happy hour": then each price is on top of its item, for
+  as long as the box of offers goes on.
+- **What is offered has to be said.** "$5" or "half price" with nothing to its name but the deal's own is not shown.
+- **One deal.** The same offer at the same hours on several days is one deal on those days.
+
+Not read: a line with a date or a holiday in it, points and sign-up offers, codes for ordering online, gift cards,
+catering and private events, a hotel's room rate, the price of a lane, a ticket or a cover charge, and a sentence
+that tells several deals at once. The offer is shown in the page's own words, the name of the deal first.
+
+**The rule is the registry's** (4.3), with one difference in what the page says of it. The page is the place's own,
+read again every 2 days, and the deal stands only while the page still states it; when the page does not answer, the
+last reading stands for 7 days, and a page that is gone takes its deal with it at once. A site whose robots.txt turns
+away AI assistants is not read, and a bot check is never worked around. A place that leaves the map, or gets a
+registry entry, is no longer shown from memory. But nobody wrote the deal down by hand, so its card carries no check
+mark and its details say "Read on the place's own site", with the lines it was read from; `status_text` is "Read on
+tavern.example".
+
+**The rest.** A page that names a happy hour without its days, its hours or its offer, gives its hours two ways, or
+links its happy-hour menu as a file, is listed with the reason in `data/places-to-check.json`, for a person or an
+assistant session to read and write a registry entry from.
+
+**Measured** (VERIFICATION.md, Dec 27). On 17 sites it had never read, where a person had found deals: 17 deals, 13
+right, 2 wrong, 2 of no use; the rules were then changed for the layouts behind the four. On 30 places drawn at
+random near downtown Austin: 3 deals, all right, of the 6 a careful reader found, and 3 more places listed for a
+person. On 17 sites a person had visited and written nothing for: none. Over the 74 registry sites it could reach it
+reads 58 of the 120 entries a person wrote: about half.
+
 ---
 
 ## 5. Verification
@@ -485,6 +563,9 @@ error or a test bug, fixed with a regression test, and re-run. Results go to `do
 - **Load.** 12 roundup pages twice a day and 69 evidence pages once a day: about 100 requests a day, spread over
   about 65 hosts. Nothing here grows with the number of cities, because the set of regular deals is the same
   statewide; only the distance check is per city, and it is arithmetic.
+- **Places' own sites** (4.10) do grow with the map: 4,153 sites, each asked for its robots.txt and at most three
+  pages when its turn comes. A build reads at most 150 new ones, and the pages of the deals already found that have
+  fallen due (each every 2 days), one request a second per site.
 - **Failure of one roundup.** The other still lists most chains, with weaker evidence ("one list").
 - **Failure of both.** Registry entries with company pages remain. The response names the failed sources.
 - **Silent rot** is the real risk: an offer ends and a page keeps it. The limits in 4.3, the end-date reading in 4.2
@@ -500,6 +581,10 @@ error or a test bug, fixed with a regression test, and re-run. Results go to `do
 | Discovery | Editors' roundups, parsed | Crawl every chain's site | Two sites already do the watching; 85 Texas chains for 12 requests |
 | Trust | Show the evidence and its age on every card | A single "verified" mark | Roundups are sometimes wrong, and the user should see what a claim rests on |
 | Company pages | Curated URL plus phrases to find | Generic "find the deals page" crawler | A phrase check is exact and cheap; a crawler guesses, and half the sites are JavaScript or walled |
+| Independent places (since Dec 27, 2026) | A reader that follows a site's own links to its happy hour and keeps only a deal stated with its days and its offer; the rest listed for a person (4.10) | Entries written by hand only | By hand reached 9 cities' best-known places in ten days; the map has 4,153. The reader finds about half of what a person finds |
+| How a deal read by rule is shown | Without the check mark, as "read on the place's own site", with the lines it was read from | The same mark as a hand-written entry | On 17 sites it had not seen, 13 of its 17 readings were right and 2 were wrong. The page should say which kind of knowing it is |
+| What the reader shows | The page's own lines, the deal's name first | A sentence composed from the parts | The lines are what the place said; a composed sentence can say more than the page does |
+| A site that serves several places | Left out | Read it and attach the deal to every branch | Which branch a deal is for cannot be told from the site, and a happy hour differs by branch more often than a chain's offer does |
 | Local shops | Registry entries where the place's own page or a dated local article states the deal; otherwise your own entries | Parse local guides wholesale | A guide is its publisher's own work, and the best one found turns away AI assistants; a registry entry restates one fact in Slomp's words and links to the page |
 | Sites that turn away AI assistants | Not used for the registry | Read them under the general robots rule, which allows it | The registry is kept up with an AI assistant, and those rules are addressed to it; it cost two entries and one guide site |
 | Shown text | The source's sentence, trimmed | Rewrite every offer | A rewrite can change the meaning; the judge test (R-TXT) checks what is shown |
@@ -519,7 +604,11 @@ error or a test bug, fixed with a regression test, and re-run. Results go to `do
   76 with a website), Fort Worth's, San Antonio's and El Paso's on Dec 18 (45 at 26 places, from 106), Corpus
   Christi's and Arlington's the same day (5 at 3, from 25; 14 at 8, from 30), Plano's on Dec 25 (2 at 2, from 30). Most places listed in roundups give no days or prices on their own
   sites, or answer with a bot check, so about one in four can be added, and in El Paso and Corpus Christi fewer. Each place's own page is read again every build, so a place that
-  drops its happy hour drops out by itself.
+  drops its happy hour drops out by itself. Since Dec 27, 2026 every independent place on the map is read by rule
+  (4.10), which finds about half of what a person finds; `data/places-to-check.json` lists the pages a person could
+  settle.
+- **What the places reader misses** (4.10): a deal in a picture or a PDF, prices written without a "$", hours that
+  differ by day, a site of several places (1,142 places on the map), and the places the map gives no website.
 - **A registry kept up without an AI assistant** would be free to use the pages ruled out in 2.2.
 - **A form on the web page** for adding your own entries, and sharing them between users.
 - **History**: once `regular_checks` has months of data, "confirmed every week since June" becomes a real signal.
@@ -535,5 +624,6 @@ error or a test bug, fixed with a regression test, and re-run. Results go to `do
 | Logos for the cards | `scripts/build_logos.py`, `slomp/data/logos.json` |
 | Collect, normalize, confirm, merge, gate, locate, rank | `slomp/regulars.py` |
 | The registry | `slomp/data/regulars.json` |
+| Independent places' own sites, read by rule (4.10) | `slomp/sources/places.py`, `site.place_deals`, `tests/test_places.py` |
 | Industry 14, service, API, CLI (`slomp regulars`), the Regulars tab | `industries.py`, `service.py`, `api.py`, `cli.py`, `static/index.html` |
 | The 200 live tests, and the audit of every deal | `slomp/verify/regular_checks.py`, `regulars_run.py` (`--audit`), `JUDGE-REGULARS.md` |
