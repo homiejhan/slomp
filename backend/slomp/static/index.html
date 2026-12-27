@@ -1670,7 +1670,7 @@ function regularThumb(d) {
 
 // How Slomp knows, in a few words: the details' "How we know" says it next to its sources.
 function proofText(r) {
-  if (r.status === "confirmed") return "The company's own site confirms it";
+  if (r.status === "confirmed") return r.origin === "found" ? "Read on the place's own site" : "The company's own site confirms it";
   if (r.status === "listed") {
     const n = new Set(r.evidence.filter(e => e.live && e.kind === "list").map(e => e.source)).size;
     return `Listed by ${n > 1 ? n + " deal sites" : "a deal site"}`;
@@ -1703,7 +1703,9 @@ function regularHead(d) {
 // as the headline, the deal's own words, and when it runs. Its conditions and sources are in its details.
 function regularCard(d, i) {
   const r = d.regular, tz = S.data.local.city.tz;
-  const seal = r.status === "confirmed" ? `${SEAL}<span class="sr-only">, confirmed by the company</span>` : "";
+  // the check is for a deal a person wrote down and its company's page confirms: one the build read off a place's
+  // own site by rule says so in its details instead
+  const seal = r.status === "confirmed" && r.origin !== "found" ? `${SEAL}<span class="sr-only">, confirmed by the company</span>` : "";
   const until = r.until && daysAway(r.until + "T12:00:00", tz) <= 14 ? ` · until ${dateText(r.until, {month: "short", day: "numeric"})}` : "";
   const sched = [shortDays(r.days_text), r.time_text].filter(Boolean).join(" · ") + until;
   return `<div class="cell"><article class="rcard" role="button" tabindex="0" data-i="${i}">${regularThumb(d)}<div class="body">` +
@@ -1713,7 +1715,7 @@ function regularCard(d, i) {
     `<span class="sched">${ICONS.cal}${esc(sched)}</span></div></article>${addHtml(d, i)}</div>`;
 }
 
-function proofHtml(e) {
+function proofHtml(e, r) {
   const where = link(e.url) ? `<a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${esc(e.source)}</a>` : esc(e.source);
   const read = e.checked_at ? `read ${day(e.checked_at)}` : "", dated = e.page_date ? `page dated ${dateText(e.page_date, {month: "short", day: "numeric", year: "numeric"})}` : "";
   const quote = e.quote ? `<q>${esc(e.quote)}</q>` : "";
@@ -1722,7 +1724,7 @@ function proofHtml(e) {
     const why = e.found ? e.note || "too old to rely on" : e.found === false ? "the page no longer says this" : e.note || "the page couldn't be read";
     return `<li><span class="how off">${where}: ${esc(why)}</span></li>`;
   }
-  const how = e.kind === "list" ? "Listed by" : e.kind === "article" ? "Reported by" : "Confirmed on";
+  const how = e.kind === "list" ? "Listed by" : e.kind === "article" ? "Reported by" : r && r.origin === "found" ? "Read on" : "Confirmed on";
   return `<li><span class="how">${how} ${where}</span><span class="muted">${[e.kind === "list" || e.kind === "article" ? dated : "", read].filter(Boolean).join(" · ")}</span>${quote}</li>`;
 }
 
@@ -1738,7 +1740,7 @@ function regularDetail(d) {
   const chips = [hchip(ICONS.cal, esc([shortDays(r.days_text), r.time_text].filter(Boolean).join(" · ")))];
   if (next.length) chips.push(hchip(ICONS.clock, `Next: ${esc(next[0])}`));
   chips.push(hchip(ICONS.pin, st ? `${st.distance_mi} mi away` : "All over Texas"));
-  if (r.status === "confirmed") chips.push(hchip(SEAL, "Confirmed by the company", "ok"));
+  if (r.status === "confirmed" && r.origin !== "found") chips.push(hchip(SEAL, "Confirmed by the company", "ok"));
   const rows = [["Runs", esc(runsText(r) + until)]];
   if (next.length) rows.push(["Next", esc(next.join(", "))]);
   rows.push(["Where", !st ? chainWhere(d) : `${esc(st.name)}, ${st.distance_mi} mi from ${esc(L.city.name)}${st.address ? `<br><span class="muted">${esc(st.address)}</span>` : ""}` +
@@ -1752,7 +1754,7 @@ function regularDetail(d) {
     `<div class="hero-chips">${chips.join("")}</div>` +
     `<div class="actions">${actionHtml(d.source_url, "See the source", true)}${d.retailer_url !== d.source_url ? actionHtml(d.retailer_url, "Company page", false) : ""}${st ? cardToggleHtml(d) : nearHtml()}</div>` +
     `<div class="drops">${dropHtml("Details", factsHtml(rows))}` +
-    dropHtml("How we know", `<ul class="proof">${r.evidence.map(proofHtml).join("")}</ul>`, esc(proofText(r))) + `</div>`);
+    dropHtml("How we know", `<ul class="proof">${r.evidence.map(e => proofHtml(e, r)).join("")}</ul>`, esc(proofText(r))) + `</div>`);
 }
 
 // Deal-post titles repeat the price and shipping ("… for $45 + free shipping"); the card shows those separately.

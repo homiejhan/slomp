@@ -79,7 +79,7 @@ class Regular:
     schedule: Schedule
     terms: Terms
     industries: list[str]
-    origin: str                                  # registry | list | yours
+    origin: str                                  # registry | found (on a place's own site) | list | yours
     chain: Optional[Chain] = None
     places: list[dict] = field(default_factory=list)      # named places with coordinates, for single shops
     area: Optional[dict] = None
@@ -681,7 +681,7 @@ def merge(regs: list[Regular], dropped: Optional[Counter] = None) -> list[Regula
     dropped = dropped if dropped is not None else Counter()
     out: list[Regular] = []
     by_chain: dict[str, list[Regular]] = {}
-    order = {"registry": 0, "yours": 1, "list": 2}
+    order = {"registry": 0, "found": 0, "yours": 1, "list": 2}
     for r in sorted(regs, key=lambda r: (order[r.origin], not r.suppress,
                                          0 if any(e.source.startswith("The Krazy") for e in r.evidence) else 1, len(r.offer))):
         key = r.chain.key if r.chain else f"place:{r.id}"
@@ -927,6 +927,9 @@ class Regulars:
         self.venues = venues or Venues()
         self.roundups = Roundups(http)
         self.registry = registry or DATA / "regulars.json"
+        # The standing deals a reader found on places' own sites (sources/places.py), as regular deals with their
+        # evidence: (venues, today, now) -> (regulars, the unusable ones by reason). Set by the service.
+        self.also = None
         self._set: Optional[RegularSet] = None
         self._lock = asyncio.Lock()
 
@@ -963,6 +966,16 @@ class Regulars:
         unbacked = [r for r in found if r.origin == "registry" and not r.suppress and not r.status]
         out.excluded["regular deal: no evidence recent enough to rely on"] += len(unbacked)
         found = [r for r in found if not any(r is u for u in unbacked)]
+        placed, places_error = 0, ""
+        if self.also:
+            try:
+                more, unused = self.also(self.venues, today, now)
+            except Exception as e:                 # an extra source: the regular deals stand without it
+                more, unused, places_error = [], Counter(), f"{type(e).__name__}: {e}"
+            for why, n in unused.items():
+                out.excluded[f"regular deal (a place's own site): {why}"] += n
+            found += more
+            placed = len(more)
 
         listings, pages = await self.roundups.read(use_cache)
         for x in listings:
@@ -989,6 +1002,8 @@ class Regulars:
              **({"error": err} if err else {}), **{k: by_status[k] for k in STATUS_ORDER if by_status[k]}},
             {"name": "Your regular deals", "ok": not my_err, "entries": len(mine), "path": str(self.settings.regulars_path),
              **({"error": my_err} if my_err else {})},
+            *([{"name": "Places' own sites", "ok": not places_error, "entries": placed,
+                **({"error": places_error} if places_error else {})}] if self.also else []),
             {"name": self.venues.name, "ok": bool(self.venues.built()), "built": self.venues.built()}]
         return out
 
@@ -1181,12 +1196,14 @@ class Regulars:
 
 
 def status_text(r: Regular) -> str:
-    """How Slomp knows, in a few words: 'Confirmed on cinemark.com', 'Listed by 2 deal sites', 'Added by you'."""
+    """How Slomp knows, in a few words: 'Confirmed on cinemark.com', 'Read on tavern.example', 'Listed by 2 deal sites',
+    'Added by you'."""
     live = [e for e in r.evidence if e.live]
     s = r.status
     if s == "confirmed":
         e = next(e for e in live if e.kind in ("official", "rewards"))
-        return f"Confirmed on {e.source}"
+        # a deal the build read off a place's own site by rule says how it is known: nobody wrote it down by hand
+        return f"Read on {e.source}" if r.origin == "found" else f"Confirmed on {e.source}"
     if s == "listed":
         names = list(dict.fromkeys(e.source for e in live if e.kind == "list"))
         return f"Listed by {names[0]}" if len(names) == 1 else f"Listed by {len(names)} deal sites"
