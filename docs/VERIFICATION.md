@@ -3093,8 +3093,28 @@ It ran on main at 9f916af and took 751 seconds; the reader's part was 62.
     site the map shows twice is.
 - **The rest of the build is as it was.** Regular deals 333, which is 299 and these 34. Promotions 54, the same 14
   lines of registry evidence not read, 293 ads. No error and no traceback.
-- **Not known:** whether these four rules take, until the next build's log shows the lines. This session cannot
-  open the pages.
+- **Not known then:** whether these four rules take. Build 248, below, shows that they did.
+
+### Build 248 (Dec 28), the first with the second round
+
+It ran on main at 87a8742 and took 736 seconds; the reader's part was 149.
+
+- `places' own sites: 4162 independent places on the map with a site of their own; 450 known (171 read in this
+  build, the rest remembered), 3712 wait for a later build; 23 state a standing deal (32 deals), 76 name one without
+  its days or its offer`. The 171 are the next 150 and the 21 sites that had a deal, read again under the new rules.
+- **The four rules took.** School House Pub and Murray's Tavern show no deal and are listed for a person. Betelgeuse
+  Betelgeuse is left as a site of several places. Mi Madre's happy hour ends at its own offer.
+- **The log now gives each deal's lines, and all 32 are read as their lines state.** For example "Happy hour /
+  3:00-6:00 pm Monday-Friday / 1/2 off wines by the glass (excludes tap) / $2 off drafts", and "Thursday / $1 Off All
+  Tequila". Lonesome Dove's, which was in doubt, are "Happy Hour Food / Saturday | 5:00-6:00 / $5 Elk Slider": the
+  reading is what the page says there.
+- **Nothing right was lost.** The 26 readings of build 247 that were right are all here. 6 are new, from the next
+  150 sites, which now reach Dallas and Houston: Adair's Saloon, Brasil (2), Commissary, Nori Handroll Bar and
+  Pressbox Grill.
+- **What this shows and what it does not.** The lines each deal was read from hang together, for all 32. Whether
+  other lines of the page change what they mean cannot be seen from a log. And 26 of the 32 are sites read before:
+  the new evidence is the 6 new readings and the 5 places the rules were changed for.
+- Regular deals 331, which is 299 and these 32. No error and no traceback.
 
 ### Build 243 (Dec 26), the first after the centers and robots.txt change
 

@@ -534,6 +534,7 @@ reads 58 of the 120 entries a person wrote: about half. The first build with it 
 and found 16 deals at 9; by their own lines 13 are right, 1 was wrong, 1 had lines of the menu added and 1 is in
 doubt. The second (247) read 150 more: 34 deals at 21 places, 26 right. The first fixes for the wrong one and the menu
 were written from the log's readings and did not take; the log now gives each deal's lines as the page has them.
+The third (248), with the rules changed again, shows 32 deals at 23 places, each read as its lines state.
 
 ---
 
