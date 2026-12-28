@@ -73,9 +73,10 @@ READ_FOR_S = 10 * 60.0       # ...and no site is started after this long: the re
 MAX_PAGES = 3                # pages read from one site
 PER_SITE = 8                 # deals kept from one site: one for each day of a week's list, and its happy hour
 KEY = "places:"              # what is remembered of a site is kept under this and its host
-RULES = 3                    # raised when the reading changes: what was read under older rules is not shown, and is read
+RULES = 4                    # raised when the reading changes: what was read under older rules is not shown, and is read
 #                              again. 2 (Dec 27, 2026): a table of hours is no deal's days; a menu under an offer is not it.
-#                              3 (Dec 27): hours above a deal's name are not its hours; another deal's title; deals at two places
+#                              3 (Dec 27): hours above a deal's name are not its hours; another deal's title; deals at two places.
+#                              4 (Dec 28): a price set above its item, after a sentence that says when the deal runs
 
 # --- the map -----------------------------------------------------------------------------------------------------
 def registry_hosts(path) -> frozenset[str]:
@@ -250,21 +251,24 @@ def lines_of(page: str) -> list[str]:
     body = _CELL.sub(" | ", body)
     body = re.sub(r"<[^>]+>", " ", _BLOCK.sub("\x1e", body), flags=re.S)
     body = re.sub(r"\*{2,}", "\x1e", body)         # "**$4 mimosas**": words a page sets apart are a line of their own
+    blocks = [tidy(re.sub("[\u200b\u200d\ufeff\xa0]", " ", htmllib.unescape(raw))).strip(" |") for raw in body.split("\x1e")]
+    blocks = [b for b in blocks if b]
+    alone = lambda b: bool(_ONLY_PRICES.match(b) or _ONLY_OFFER.match(b))        # noqa: E731
     out: list[str] = []
     held, top_at = "", None      # a price waiting for the item under it; where the last such item stands in `out`
-    for raw in body.split("\x1e"):
-        line = tidy(re.sub("[\u200b\u200d\ufeff\xa0]", " ", htmllib.unescape(raw))).strip(" |")
-        if not line:
-            continue
+    for k, line in enumerate(blocks):
         only_price, only_offer = _ONLY_PRICES.match(line), _ONLY_OFFER.match(line)
         if only_price or only_offer:
             # A price in a block of its own is the price of the item beside it: the one before, as a menu sets it, or
             # the one after, where a box of offers puts each price on top ("Happy Hour / Daily 3-6 PM / $5 / Draught
             # Beer / Imported & domestic / 1/2 Price / Sushi"). It is on top when the first of them comes straight
-            # after a line that is no item (the deal's hours, or the words "happy hour"), and the box goes on while
-            # each next price comes after an item of a line or two.
+            # after a line that is no item: the deal's hours, the words "happy hour", or a sentence that says when
+            # the deal runs ("Every Monday to Thursday, 4-6 PM, at both taprooms") with another price a line or two
+            # on. The box goes on while each next price comes after an item of a line or two.
             before = out[-1] if out else ""
-            starts = not before or _only_schedule(before) or \
+            says_when = bool(days_of(before) and _CLOCK.search(before) and not _PRICE.search(before)) and \
+                any(alone(b) for b in blocks[k + 2:k + 4])
+            starts = not before or _only_schedule(before) or says_when or \
                 bool(_HAPPY.search(before) and len(before) <= 40 and not _PRICE.search(before))
             if starts or (top_at is not None and 1 <= len(out) - top_at <= 2):
                 if only_price:
@@ -481,7 +485,8 @@ def read_lines(lines: list[str], sure: bool, today: date) -> tuple[list[Found], 
             mentions.append(Mention(_shown(_plain(when), 260), "it gives the days but not what the offer is"))
             return
         shown = _plain(label).rstrip(" .:") + (": " if label and rest else "") + "; ".join(_shown(_plain(x), 110) for x in rest[:4])
-        used = sorted({d["label"], d["day"], *d["offer"][:4], *(d["joins"][k] for k in d["offer"][:4] if k in d["joins"])})
+        used = sorted({d["label"], d["day"], d["hours_at"], *d["offer"][:4],
+                       *(d["joins"][k] for k in d["offer"][:4] if k in d["joins"])})
         found.append(Found(d["days"], d["hours"], _shown(shown, 240),
                            _shown(_plain(" / ".join(lines[k] for k in used)), 260), d["rank"], d["name"]))
 
@@ -636,7 +641,8 @@ def read_lines(lines: list[str], sure: bool, today: date) -> tuple[list[Found], 
             when = lines[near_day[0]] + ("" if near_day[0] == i else " " + line)
             mentions.append(Mention(_shown(_plain(when), 260), "its hours are not given, could not be read, or differ by day"))
             continue
-        deal = {"label": label, "day": near_day[0], "days": near_day[1], "hours": hours, "offer": [], "joins": {},
+        deal = {"label": label, "day": near_day[0], "hours_at": near_day[2], "days": near_day[1], "hours": hours,
+                "offer": [], "joins": {},
                 "rank": rank, "happy": happy, "last": i,
                 "inline": label == i and not _HH_PRICE.search(line),   # the offer is on the deal's own line
                 "led": led and not strong,         # ...and is worded as an offer, the price first

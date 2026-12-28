@@ -151,6 +151,17 @@ def test_a_price_set_above_its_item_is_that_items():
     page = """<h3>Happy Hour</h3><p>Daily from 3-6 PM</p><div>$5</div><p>Draught Beer</p><p>Imported &amp; Domestic</p>
         <div>1/2 Price</div><p>Sushi</p><p>All Rolls</p><div>1/2 Price</div><p>Oysters</p><p>On the Half Shell</p>"""
     assert deals(page) == [(DAILY, "3:00 pm - 6:00 pm", "Happy Hour: $5 Draught Beer; 1/2 Price Sushi; 1/2 Price Oysters")]
+    # Build 249 (Dec 28): the first price stood after a sentence that says when the deal runs, and each item had been
+    # given the next item's price ("Bean and cheese tostada $6" at a "3-6-9" happy hour)
+    page = """<h2>The 3-6-9 Happy Hour</h2><p>Every Monday to Thursday, 4-6 PM, at both taprooms in Austin: East 6th and Airport
+        Blvd.</p><div>$3</div><p>Bean and cheese tostada</p><div>$6</div><p>Chips and dips: salsa, queso and guac</p><div>$9</div>
+        <p>Smash burger</p>"""
+    assert deals(page, "https://brew.example/happy-hour/") == [
+        ([0, 1, 2, 3], "4:00 pm - 6:00 pm",
+         "The 3-6-9 Happy Hour: $3 Bean and cheese tostada; $6 Chips and dips: salsa, queso and guac; $9 Smash burger")]
+    # ...but one price after such a sentence is that line's own
+    assert lines_of("<p>Weekend Brunch Buffet, Saturday &amp; Sunday 10am-2pm</p><div>$25</div><p>Bottomless mimosas</p>") == \
+        ["Weekend Brunch Buffet, Saturday & Sunday 10am-2pm $25", "Bottomless mimosas"]
     # a price with nothing to its name but the deal's own is no offer a person can use
     assert deals("<h3>Happy Hour</h3><p>Daily from 3-6 PM</p><p>$5</p>") == []
     assert deals("<p>Lunch specials $16</p><p>*available Mon-Fri from 11 AM - 3 PM</p><p>$5 Happy Hour • Mon-Fri • 4-6 PM •</p>") == []

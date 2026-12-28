@@ -495,8 +495,9 @@ How the lines of a page belong together is most of the reading:
   open, as often as not), and no offer takes its days from the last row of one. Days with hours on a line above the
   deal's name are not the deal's, unless its name stands above them too; a day's own heading over the name is.
 - **Prices.** A price in a block of its own belongs to the item before it, as a menu sets it, unless the first such
-  price comes straight after the deal's hours or the words "happy hour": then each price is on top of its item, for
-  as long as the box of offers goes on.
+  price comes straight after the deal's hours, the words "happy hour", or a sentence that says when the deal runs
+  with another price a line or two on: then each price is on top of its item, for as long as the box of offers goes
+  on.
 - **What is offered has to be said.** "$5" or "half price" with nothing to its name but the deal's own is not shown.
 - **Where an offer ends.** Items listed under a deal's name are its offer. Once the offer is worded as one, the
   price first ("$7 margaritas, $6 micheladas"), it goes on only over lines worded as offers: "Cocktails $10" under
