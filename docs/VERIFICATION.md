@@ -3116,6 +3116,25 @@ It ran on main at 87a8742 and took 736 seconds; the reader's part was 149.
   the new evidence is the 6 new readings and the 5 places the rules were changed for.
 - Regular deals 331, which is 299 and these 32. No error and no traceback.
 
+### Build 249 (Dec 28): the next 150 sites
+
+It ran on main at 0ae322f. `places' own sites: ...; 600 known (150 read in this build, the rest remembered), 3562 wait
+for a later build; 30 state a standing deal (40 deals), 91 name one without its days or its offer`. Regular deals 339,
+which is 299 and these 40. No error and no traceback.
+
+- **8 new deals at 7 places**, each with its lines in the log. 7 are read as their lines state: Active Passion
+  (Thursday 6 to 8 pm, 10% off with your own chess set), Angel Share HTX, Capone's, Curra's Hyde Park (2), Scott
+  Gertner's Rhythm Room and Tango Room.
+- **1 is wrong in its prices.** Lazarus Brewing's "3-6-9 Happy Hour" lines came out as "Every Monday to Thursday, 4-6
+  PM, at both Lazarus taprooms ... Airport Blvd. $3 / Bean and cheese tostada $6 / Chips and dips ... $9": each price
+  is set above its item, and each item had been given the next item's price. The reader knew that layout only when
+  the first price came straight after a line of nothing but days and hours, or the words "happy hour".
+- **Fixed** (a test on those lines; 412 pass on Python 3.12 and 3.13; every site read before reads the same): a
+  price is also on top when it comes after a sentence that says when the deal runs and another price stands a line
+  or two on. One price after such a sentence stays that line's own ("Weekend brunch buffet, Saturday & Sunday
+  10am-2pm" / "$25"). The rules' number goes to 4, so the next build reads the 30 sites with a deal again.
+- A deal's lines in the log now include the line its hours were read from.
+
 ### Build 243 (Dec 26), the first after the centers and robots.txt change
 
 Read from its log, as the project's rules ask after a merge. It ran on main at 1f6af7f, and the build took 33 minutes.
