@@ -246,6 +246,19 @@ def test_what_the_second_build_showed_hours_above_a_name_and_another_deals_line(
     assert sorted(d["days"] for d in got["deals"]) == [[0], [1], [2]]
 
 
+def test_what_the_full_list_showed_another_deals_line_and_hours_on_a_second_line():
+    # Build 251 (Dec 29), the first whose log listed every deal with its lines.
+    # "$1 Wing Night" is another deal: it does not go on from Friday's ladies' night
+    page = """<p>Friday plans? Consider them poured.</p><p>Grab your girls and join us for Ladies Night at the Park! $8 Espresso
+        Martinis $8 Traditional Martinis</p><p>$1 Wing Night</p><p>Wings by the pound, while they last</p>"""
+    assert deals(page) == [([4], "", "Grab your girls and join us for Ladies Night at the Park! $8 Espresso Martinis $8 "
+                                     "Traditional Martinis")]
+    # an offer told over two lines, its hours on the second
+    page = "<h2>Weekly Specials</h2><p>Mondays: $3 Miller Lite Drafts and</p><p>$4.5 Wells! 4 pm - 11 pm</p><p>Tuesdays: $4.50 All Drafts!</p>"
+    assert deals(page) == [([0], "4:00 pm - 11:00 pm", "Mondays: $3 Miller Lite Drafts and: $4.5 Wells! 4 pm - 11 pm"),
+                           ([1], "", "Tuesdays: $4.50 All Drafts!")]
+
+
 def test_what_is_not_a_standing_deal_is_not_read_as_one():
     for page in (
             # points and sign-ups; a hotel's room rate; a code for ordering online
@@ -366,6 +379,10 @@ def test_the_places_on_the_map_with_a_site_of_their_own():
     assert t.around > sites["diner.example"].around == 1              # downtown, among the others; alone on its road
     assert dict(left) == {"a chain's branch": 1, "its website is a page on another site": 1,
                           "its site serves several places": 2, "the registry has it already": 1}
+    # a place the registry has under another address (its hotel's site), on the map with a site of its own: the same
+    # name at the same spot is the same place, and the person's entry stands
+    sites, left = parse_map(data, covered={"known.example"}, known=[("thetavern", 30.2701, -97.7401), ("lonediner", 29.0, -95.0)])
+    assert sorted(sites) == ["diner.example"] and left["the registry has it already"] == 2
 
 
 # --- the reader --------------------------------------------------------------------------------------------------

@@ -53,6 +53,8 @@ from ..db import CachedResponse
 from ..http import Blocked, Disallowed, FetchError, PoliteClient
 from ..regulars import _CUE, Evidence, Regular, _shown, from_entry, load_entries, tidy
 from ..schedule import DAY_KEYS, single_dates, time_windows, weekdays_in
+from ..geo import miles
+from ..reference import fold
 from ..terms import clean
 from .shops import _NOT_A_SHOP_SITE, OVERPASS, OVERPASS_HEADERS, _spread, address, host_of
 
@@ -73,13 +75,23 @@ READ_FOR_S = 10 * 60.0       # ...and no site is started after this long: the re
 MAX_PAGES = 3                # pages read from one site
 PER_SITE = 8                 # deals kept from one site: one for each day of a week's list, and its happy hour
 KEY = "places:"              # what is remembered of a site is kept under this and its host
-RULES = 5                    # raised when the reading changes: what was read under older rules is not shown, and is read
+NEAR_MI = 0.3                # a place of the same name this near a registry entry's place is that place
+RULES = 6                    # raised when the reading changes: what was read under older rules is not shown, and is read
 #                              again. 2 (Dec 27, 2026): a table of hours is no deal's days; a menu under an offer is not it.
 #                              3 (Dec 27): hours above a deal's name are not its hours; another deal's title; deals at two places.
 #                              4 (Dec 28): a price set above its item, after a sentence that says when the deal runs.
-#                              5 (Dec 29): nothing in the reading; every deal is read once more so the log lists them all
+#                              5 (Dec 29): nothing in the reading; every deal is read once more so the log lists them all.
+#                              6 (Dec 29): a line that names another deal ends an offer; hours on the offer's later lines
 
 # --- the map -----------------------------------------------------------------------------------------------------
+def registry_places(path) -> list[tuple[str, float, float]]:
+    """The places the registry's entries are at, as (name folded, lat, lon): a place can be in the registry under one
+    address (its hotel's site) and on the map under another (a site of its own)."""
+    entries, _ = load_entries(path)
+    return [(fold(str(p.get("name") or e.get("brand") or "")), float(p["lat"]), float(p["lon"]))
+            for e in entries for p in e.get("places") or [] if p.get("lat") is not None and p.get("lon") is not None]
+
+
 def registry_hosts(path) -> frozenset[str]:
     """The sites the hand-kept registry has an entry for: a person has read those, and their entries stand."""
     entries, _ = load_entries(path)
@@ -108,9 +120,10 @@ def _address_given(tags: dict) -> str:
     return u if re.match(r"https?://", u, re.I) else "https://" + u
 
 
-def parse_map(data: dict, covered: Iterable[str] = ()) -> tuple[dict[str, PlaceSite], Counter]:
+def parse_map(data: dict, covered: Iterable[str] = (),
+              known: Iterable[tuple[str, float, float]] = ()) -> tuple[dict[str, PlaceSite], Counter]:
     """The Overpass answer as one entry per site that serves one place, and how the rest were left out."""
-    covered = frozenset(covered)
+    covered, known = frozenset(covered), list(known)
     left: Counter = Counter()
     rows: dict[str, list[tuple]] = {}
     cells: Counter = Counter()
@@ -131,12 +144,13 @@ def parse_map(data: dict, covered: Iterable[str] = ()) -> tuple[dict[str, PlaceS
         host = host_of(url)
         if not host:
             continue
+        called = fold(tags.get("name") or "")
         if tags.get("brand") or tags.get("brand:wikidata"):
             left["a chain's branch"] += 1
         elif _NOT_A_SHOP_SITE.search(host):
             left["its website is a page on another site"] += 1
-        elif host in covered:
-            left["the registry has it already"] += 1
+        elif host in covered or any(name == called and miles(lat, lon, y, x) <= NEAR_MI for name, y, x in known):
+            left["the registry has it already"] += 1       # by its site, or by its name at the same spot
         else:
             rows.setdefault(host, []).append((url, clean(tags.get("name") or ""), kind, round(lat, 6), round(lon, 6),
                                               address(tags), f"osm:{el.get('type')}/{el.get('id')}"))
@@ -174,7 +188,7 @@ _OFF = re.compile(r"\bhalf[- ]?(?:priced?|off)\b|\b(?:1/2|½)[- ]?(?:priced?|off
 _PRICE = re.compile(r"(?<![\w$.])\$\s?\d{1,3}(?:\.\d\d)?(?![\d,])")
 _HH_PRICE = re.compile(r"\b(?:hh|happy hour) price", re.I)
 # A line that is about when the place is open, not about a deal: its days are not the deal's.
-_OPEN = re.compile(r"^\W*(?:hours|open(?:ing)?(?: hours| daily)?|kitchen(?: hours)?|business hours|we(?:'re| are) open|"
+_OPEN = re.compile(r"^\W*(?:hours|open(?:ing)?(?: hours| daily)?|closed|kitchen(?: hours)?|business hours|we(?:'re| are) open|"
                    r"bar hours|dine[- ]in|store hours)\b", re.I)
 # A short line that begins something else on the page.
 _OTHER = re.compile(r"^\W*(?:brunch|lunch|dinner|breakfast|desserts?|kids'? menu|hours|locations?|contact|reservations?|"
@@ -496,6 +510,8 @@ def read_lines(lines: list[str], sure: bool, today: date) -> tuple[list[Found], 
         on into the next line."""
         deal["offer"].append(i)
         deal["last"] = i
+        if len(deal["offer"]) > 1 and deal["hours"] == "" and _TIME_RANGE.search(lines[i]):
+            deal["hours"] = _hours(lines[i], deal["happy"]) or ""      # "$4.5 wells! 4 pm - 11 pm" on the offer's second line
         nxt = lines[i + 1] if i + 1 < len(lines) else ""
         if _OPEN_END.search(lines[i]) and nxt and len(nxt) <= 80 and not days_of(nxt) and not _NAMED.search(nxt) \
                 and not _PRICE.search(nxt) and not _OFF.search(nxt) and not _FOOT.search(nxt) and not _just_hours(nxt):
@@ -578,7 +594,8 @@ def read_lines(lines: list[str], sure: bool, today: date) -> tuple[list[Found], 
         if not (strong or priced) or _NOT_A_DEAL.search(line):
             continue
         led = priced and _price_led(line)
-        if deal and i - deal["last"] <= 2 and not days and \
+        other = _PROMO.search(line)                # "$1 Wing Night" under Friday's ladies' night is another deal
+        if deal and i - deal["last"] <= 2 and not days and not (other and other.group(0).lower() != deal["name"]) and \
                 (strong or led or (deal["listed"] and not deal["inline"] and not deal["led"])):
             take(i)                                # the offer goes on: more of it, or the items listed under its name
             deal["led"] = deal["led"] or (led and not strong)
@@ -593,13 +610,13 @@ def read_lines(lines: list[str], sure: bool, today: date) -> tuple[list[Found], 
             continue
         above = lines[near_day[0]]
         name = _PROMO.search(lines[near_cue["i"]]).group(0).lower() if promo else ""
-        if promo and near_day[0] < near_cue["i"] and not (_bare_days(above) and near_day[2] == near_day[0]) and \
+        if promo and near_day[0] < near_cue["i"] and (_CLOCK.search(above) or near_day[2] != near_day[0]) and \
                 not any(j < near_day[0] and near_day[0] - j <= reach and was == name for j, was in names):
             # Days with hours on a line above a deal's name are not the deal's: the hours the place is open stand
             # there as often as not ("Sunday 1pm - 10pm" / "Happy Hour- $7 fish n' chips"). They are the deal's when
             # its name stands above them too ("Main Bar Happy Hour" / "Tue - Thu | 3PM - 6PM" / "...our Happy Hour.
-            # Enjoy $2 off..."), and a day's own heading over the name ("THURSDAY" / "Happy Hour all day") gives it
-            # its day.
+            # Enjoy $2 off..."). A line of days without hours over the name ("THURSDAY" / "Happy Hour all day",
+            # "Friday plans? Consider them poured." / "...Ladies Night...") gives it its day.
             if near_cue["happy"]:
                 happy_cues[near_cue["i"]] = True
                 mentions.append(Mention(_shown(_plain(above + " " + line), 260),
@@ -803,9 +820,10 @@ class PlacesRead:
 
 
 class PlaceSites:
-    def __init__(self, http: PoliteClient, covered: Iterable[str] = ()):
+    def __init__(self, http: PoliteClient, covered: Iterable[str] = (), known: Iterable[tuple[str, float, float]] = ()):
         self.http = http
         self.covered = frozenset(covered)          # sites the registry has an entry for already
+        self.known = list(known)                   # ...and the places its entries are at: (name folded, lat, lon)
         self.on_map: Optional[frozenset[str]] = None      # the sites of the places on the map, once it has been read
         self.clock = time.monotonic                # tests replace it
 
@@ -824,7 +842,7 @@ class PlaceSites:
                 why.append(f"{server}: HTTP {r.status}")
                 continue
             try:
-                sites, left = parse_map(r.json(), self.covered)
+                sites, left = parse_map(r.json(), self.covered, self.known)
             except ValueError:
                 why.append(f"{server}: its answer could not be read")
                 continue
