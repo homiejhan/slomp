@@ -3135,6 +3135,33 @@ which is 299 and these 40. No error and no traceback.
   10am-2pm" / "$25"). The rules' number goes to 4, so the next build reads the 30 sites with a deal again.
 - A deal's lines in the log now include the line its hours were read from.
 
+### Build 250 (Dec 29), the first with the price fix
+
+It ran on main at 53a52bf. `places' own sites: ...; 750 known (180 read in this build, the rest remembered), 3412 wait
+for a later build; 41 state a standing deal (68 deals), 112 name one without its days or its offer`. The 180 are the
+next 150 and the 30 sites with a deal, read again. Regular deals 367, which is 299 and these 68. No error and no
+traceback.
+
+- **The price fix took.** Lazarus Brewing now reads "The 3-6-9 Happy Hour: $3 Time Machine (16oz); $6 Lightning Wolf,
+  Black Pearl, 40/40 or Prodigal; $9 Loaded jalapeño bacon cheese fries". The page has two items under each price, a
+  beer and a dish, so the earlier reading had put the $3 dish under $6 and the $6 dish under $9. The first item under
+  each price is shown.
+- **The log showed 40 of the 68 deals**, the first by name, so the deals of the places after "Patterson Park" in the
+  alphabet could not be read from it. The 40 are each read as their lines state. 9 of them are new: Astoria Caffe,
+  Cabana Club, Cafe Izmir, Mayer's Garden, Milo Butterfingers (3) and Patterson Park (2).
+- **One earlier reading is gone, and the log does not say why:** Lost & Found's happy hour, Tuesday to Friday from 4
+  to 7 pm. Nothing in the rules that changed touches its lines. The likeliest cause is that its site did not answer
+  when the build read it again: such a site was then noted as having no deal, and left alone for 3 to 14 days.
+- **Fixed** (tests for each; 412 pass on Python 3.12 and 3.13; every site read before reads the same):
+  - When the rules change and a site does not answer in the build that reads it again, what is remembered of it is
+    kept as it was, unshown, and the next build tries again.
+  - The log lists up to 150 deals: those of sites read for the first time ("found:"), then those read again after a
+    change of rules ("found again:"), then each site that had a deal and has none now ("no longer read:", with the
+    reason).
+  - The rules' number goes to 5 though nothing in the reading changed, so that the next build reads every site
+    with a deal once more and its log lists all of them.
+- **Not fixed:** Lost & Found is read again when its turn comes, behind the sites not yet read: about a week.
+
 ### Build 243 (Dec 26), the first after the centers and robots.txt change
 
 Read from its log, as the project's rules ask after a merge. It ran on main at 1f6af7f, and the build took 33 minutes.

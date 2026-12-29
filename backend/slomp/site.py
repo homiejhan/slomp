@@ -58,7 +58,7 @@ WORD_BATCH = 8               # of those, run at once
 WORD_MIN = 5                 # a word worth a search finds at least this many missing items, by the counts
 WINDOW_DAYS = 8              # one day past the page's 7, so a deal that starts between two builds is there
 ONLINE_LIMIT = 48            # online deals per industry: what the page asks the server for
-PLACE_LINES = 40             # the log lists this many of the deals a build found on places' own sites (place_deals)
+PLACE_LINES = 150            # the log lists this many of the deals a build read on places' own sites (place_deals)
 CENTRAL, MOUNTAIN = "America/Chicago", "America/Denver"
 ZONES = (CENTRAL, MOUNTAIN)  # Texas's two (El Paso and Hudspeth counties are on Mountain time)
 STATIC = Path(__file__).parent / "static"
@@ -550,17 +550,21 @@ async def place_deals(svc: SlompService, now: datetime, log=print) -> dict:
         log("  no deal read: " + ", ".join(f"{k} {n}" for k, n in got.notes.most_common()))
     if left:
         log("  places left out: " + ", ".join(f"{k} {n}" for k, n in left.most_common()))
-    # what the sites read in this build said, so that a person reading the log can hold it against the pages
-    said = sorted(got.new, key=lambda x: (x["place"].lower(), x["site"]))
+    # What the sites read in this build said, so that a person reading the log can hold it against the pages: first the
+    # sites read for the first time, then those read again because the rules changed, then the deals that are gone.
+    said = sorted(got.new, key=lambda x: (bool(x.get("again")), x["place"].lower(), x["site"]))
     deals = [x for x in said if "offer" in x]
     checks = list({(x["site"], x["why"], x["url"]): x for x in said if "why" in x}.values())     # a line for each page and reason
     for x in deals[:PLACE_LINES]:
         days = "daily" if len(x["days"]) == 7 else " ".join(DAY_KEYS[d] for d in x["days"])
-        log(f"  found: {x['place']} ({x['site']}): {days}{', ' + x['time'] if x['time'] else ''} | {x['offer'][:140]} | {x['url']}")
+        log(f"  found{' again' if x.get('again') else ''}: {x['place']} ({x['site']}): {days}"
+            f"{', ' + x['time'] if x['time'] else ''} | {x['offer'][:140]} | {x['url']}")
         log(f"      its lines: {x['quote'][:230]}")       # as they stand on the page, for whoever checks the reading
-    for x in checks[:PLACE_LINES // 2]:
+    for x in sorted(got.lost, key=lambda x: x["place"].lower()):
+        log(f"  no longer read: {x['place']} ({x['site']}): {x['note'] or 'its pages state no standing deal'}")
+    for x in checks[:PLACE_LINES // 3]:
         log(f"  to check: {x['place']} ({x['site']}): {x['why']} | {x['url']}")
-    more = max(0, len(deals) - PLACE_LINES), max(0, len(checks) - PLACE_LINES // 2)
+    more = max(0, len(deals) - PLACE_LINES), max(0, len(checks) - PLACE_LINES // 3)
     if any(more):
         log(f"  ...and {more[0]} more deals and {more[1]} more pages to check from this build's reading")
     return {"pages": places.to_check()}

@@ -585,8 +585,30 @@ def test_what_was_read_under_older_rules_is_read_again(tmp_path):
     net.calls.clear()
     got = asyncio.run(ps.read_all([tavern, plain], budget=0, today=TODAY))
     assert got.read == 1 and "https://tavern.example/" in net.calls and "https://plain.example/" not in net.calls
-    assert [x["offer"] for x in got.new] == ["Happy Hour: $5 wells and half off drafts"]       # in the log again, to be checked
-    assert ps.kept(tavern.host)[0]["rules"] == P.RULES and len(ps.regulars(venues, TODAY, now)[0]) == 1
+    assert [(x["offer"], x["again"]) for x in got.new] == [("Happy Hour: $5 wells and half off drafts", True)]   # in the log again
+    assert ps.kept(tavern.host)[0]["rules"] == P.RULES and len(ps.regulars(venues, TODAY, now)[0]) == 1 and got.lost == []
+
+    def older() -> None:
+        data, rec = ps.kept(tavern.host)
+        data["rules"] = P.RULES - 1
+        net.client.store.cache_put(P.KEY + tavern.host, CachedResponse(rec.url, 200, "application/json", rec.url,
+                                                                      json.dumps(data).encode(), rec.fetched_at, rec.expires_at))
+    # the site does not answer in the build that reads it again: what is remembered is kept as it was, unshown, and the
+    # next build tries again (a deal is not lost for two weeks because a site was slow for one build)
+    older()
+    pages["https://tavern.example/"] = 503
+    got = asyncio.run(ps.read_all([tavern], budget=0, today=TODAY))
+    kept = ps.kept(tavern.host)[0]
+    assert (len(kept["deals"]), kept["rules"], kept["note"]) == (1, P.RULES - 1, "the site answered HTTP 503")
+    assert ps.need(tavern) == 1 and ps.regulars(venues, TODAY, now)[0] == [] and got.lost == [] and got.new == []
+    pages["https://tavern.example/"] = HOME
+    asyncio.run(ps.read_all([tavern], budget=0, today=TODAY))
+    assert len(ps.regulars(venues, TODAY, now)[0]) == 1
+    # ...and a deal the new rules no longer read is said to be gone
+    older()
+    pages["https://tavern.example/happy-hour"] = "<h1>Happy Hour</h1><p>Back soon.</p>"
+    got = asyncio.run(ps.read_all([tavern], budget=0, today=TODAY))
+    assert got.lost == [{"place": "The Tavern", "site": "tavern.example", "note": "it names a deal without its days or its offer"}]
 
 
 def test_found_deals_join_the_regular_deals(tmp_path):
@@ -654,6 +676,27 @@ def test_a_build_says_what_the_reading_came_to(tmp_path):
     log.clear()
     out = asyncio.run(place_deals(SimpleNamespace(places=ps), datetime(2026, 12, 28, 18, tzinfo=timezone.utc), log.append))
     assert log[0].startswith("places' own sites: the map of places could not be read (") and len(out["pages"]) == 2
+    # after a change of rules: the sites with a deal are read again and listed as such, and a deal that is gone is named
+    net.pages[cache_key(P.OVERPASS[0], {"data": P.QUERY})] = json.dumps(the_map)
+    net.client.store.cache_put(cache_key(P.OVERPASS[0], {"data": P.QUERY}), CachedResponse("", 200, "", "", b"", 0, 0))
+    data, rec = ps.kept("tavern.example")
+    net.client.store.cache_put(P.KEY + "tavern.example", CachedResponse(rec.url, 200, "application/json", rec.url, json.dumps(
+        {**data, "rules": P.RULES - 1}).encode(), rec.fetched_at, rec.expires_at))
+    log.clear()
+    P.PLACES_PER_BUILD = 0
+    try:
+        asyncio.run(place_deals(SimpleNamespace(places=ps), datetime(2026, 12, 28, 18, tzinfo=timezone.utc), log.append))
+        assert [x for x in log if x.startswith("  found")] == [
+            "  found again: The Tavern (tavern.example): mon tue wed thu fri, 3:00 pm - 6:00 pm | Happy Hour: $5 wells and "
+            "half off drafts | https://tavern.example/happy-hour"]
+        net.client.store.cache_put(P.KEY + "tavern.example", CachedResponse(rec.url, 200, "application/json", rec.url, json.dumps(
+            {**data, "rules": P.RULES - 1}).encode(), rec.fetched_at, rec.expires_at))
+        net.pages["https://tavern.example/happy-hour"] = "<h1>Happy Hour</h1><p>Back soon.</p>"
+        log.clear()
+        asyncio.run(place_deals(SimpleNamespace(places=ps), datetime(2026, 12, 28, 18, tzinfo=timezone.utc), log.append))
+        assert "  no longer read: The Tavern (tavern.example): it names a deal without its days or its offer" in log
+    finally:
+        P.PLACES_PER_BUILD = real
 
 
 def test_a_build_goes_on_when_the_places_reader_fails(monkeypatch):

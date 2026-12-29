@@ -73,10 +73,11 @@ READ_FOR_S = 10 * 60.0       # ...and no site is started after this long: the re
 MAX_PAGES = 3                # pages read from one site
 PER_SITE = 8                 # deals kept from one site: one for each day of a week's list, and its happy hour
 KEY = "places:"              # what is remembered of a site is kept under this and its host
-RULES = 4                    # raised when the reading changes: what was read under older rules is not shown, and is read
+RULES = 5                    # raised when the reading changes: what was read under older rules is not shown, and is read
 #                              again. 2 (Dec 27, 2026): a table of hours is no deal's days; a menu under an offer is not it.
 #                              3 (Dec 27): hours above a deal's name are not its hours; another deal's title; deals at two places.
-#                              4 (Dec 28): a price set above its item, after a sentence that says when the deal runs
+#                              4 (Dec 28): a price set above its item, after a sentence that says when the deal runs.
+#                              5 (Dec 29): nothing in the reading; every deal is read once more so the log lists them all
 
 # --- the map -----------------------------------------------------------------------------------------------------
 def registry_hosts(path) -> frozenset[str]:
@@ -796,7 +797,9 @@ class PlacesRead:
     to_check: int = 0
     notes: Counter = field(default_factory=Counter)
     new: list[dict] = field(default_factory=list)  # what the sites read in this build said: {"place", "site", + a deal
-    #                                                (days, time, offer, url) or a mention (why, url)}, for the log
+    #                                                (days, time, offer, url) or a mention (why, url)}, for the log;
+    #                                                "again" marks a site read before, under older rules
+    lost: list[dict] = field(default_factory=list)  # sites that had a deal and have none after this build's reading
 
 
 class PlaceSites:
@@ -972,8 +975,13 @@ class PlaceSites:
         read, the last reading stands until it is LIVE_DAYS old."""
         today = today or date.today()
         data, _ = self.kept(site.host)
-        if (data or {}).get("rules") != RULES:
-            return await self.read(site, today)    # read under older rules: the site is read afresh
+        if (data or {}).get("rules") != RULES:     # read under older rules: the site is read afresh
+            got = await self.read(site, today)
+            if data and data.get("deals") and not got.get("deals") and not got.get("pages"):
+                # ...and when it does not answer today, what is remembered is kept as it was, unshown, so that the
+                # next build tries again: a site that is slow for one build does not lose its deal for two weeks
+                return self._keep(site, {**data, "rules": data.get("rules"), "note": got.get("note") or ""}, RECHECK)
+            return got
         deals = list((data or {}).get("deals") or [])
         kept, gone = [], False
         for url in dict.fromkeys(d["url"] for d in deals):
@@ -1019,11 +1027,14 @@ class PlaceSites:
                 if self.clock() > end:
                     return
                 try:
-                    old = (self.kept(s.host)[0] or {}).get("rules")
+                    before = self.kept(s.host)[0] or {}
                     got = await (self.recheck(s, today) if needs[s.host] == 1 else self.read(s, today))
-                    if needs[s.host] != 1 or old != RULES:         # a first reading, or the first under these rules
-                        out.new += [{"place": s.name, "site": s.host, **x}
+                    # a first reading, or the first under these rules (and a reading at all: the site answered)
+                    if (needs[s.host] != 1 or before.get("rules") != RULES) and got.get("rules") == RULES:
+                        out.new += [{"place": s.name, "site": s.host, "again": needs[s.host] == 1, **x}
                                     for x in (got.get("deals") or []) + (got.get("mentions") or [])]
+                    if before.get("deals") and not got.get("deals"):
+                        out.lost.append({"place": s.name, "site": s.host, "note": got.get("note") or ""})
                 except Exception as e:             # a site's pages are anything at all: none of them ends a build
                     old, _ = self.kept(s.host)
                     self._keep(s, {"deals": (old or {}).get("deals") or [], "mentions": [], "pages": 0,

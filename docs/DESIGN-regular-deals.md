@@ -525,7 +525,10 @@ assistant session to read and write a registry entry from.
 **When the rules change.** What a site said is kept with the number of the rules it was read under (`RULES` in
 `places.py`, raised with any change to the reading). A deal read under older rules is not shown and its site is read
 again in the next build, outside the 150; a site that stated none is read again as its turn comes. So a wrong
-reading a build's log shows is gone from the page with the build after the fix.
+reading a build's log shows is gone from the page with the build after the fix. A site that does not answer in that
+build keeps what is remembered of it, unshown, and is tried again in the next. The log lists what each build read:
+"found:" for a site's first reading, "found again:" after a change of rules, each with the lines it was read from,
+and "no longer read:" for a site that had a deal and has none now.
 
 **Measured** (VERIFICATION.md, Dec 27). On 17 sites it had never read, where a person had found deals: 17 deals, 13
 right, 2 wrong, 2 of no use; the rules were then changed for the layouts behind the four. On 30 places drawn at
