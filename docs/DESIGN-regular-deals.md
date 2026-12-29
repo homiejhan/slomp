@@ -456,7 +456,9 @@ the map has, so a place that opens or gets mapped is read without anyone adding 
 **The places.** One Overpass query a week: every restaurant, bar, pub, cafe and beer garden in Texas that
 OpenStreetMap gives a website and no brand. 4,153 on Dec 27, 2026. Left out: a chain's branch (2,056), a site that
 serves several places on the map (1,142; which branch a deal is for cannot be told from it), a website that is a page
-on Facebook or an ordering service (187), and a place the registry has already (87): a person's entry stands.
+on Facebook or an ordering service (187), and a place the registry has already (87): a person's entry stands. The
+registry has a place by its site, or by its name at the same spot (within 0.3 miles), since a place can be on the map
+under a site of its own and in the registry under its hotel's.
 
 **The order** is where places are densest: the count of eating and drinking places in the square mile or so around
 each one. A build reads at most 150 sites it has not read, or not lately, 12 at a time, and starts none after 10
@@ -501,7 +503,9 @@ How the lines of a page belong together is most of the reading:
 - **What is offered has to be said.** "$5" or "half price" with nothing to its name but the deal's own is not shown.
 - **Where an offer ends.** Items listed under a deal's name are its offer. Once the offer is worded as one, the
   price first ("$7 margaritas, $6 micheladas"), it goes on only over lines worded as offers: "Cocktails $10" under
-  it is the menu. A line that opens with another deal's own name ("Steak Frites Night - ...") is that deal's.
+  it is the menu. A line that opens with another deal's own name ("Steak Frites Night - ..."), or names another deal
+  ("$1 Wing Night" under a ladies' night), is that deal's. Hours on a later line of the offer are the deal's when it
+  has none.
 - **Which place.** Deals that say which place each is at ("Monday at Montrose", "Tuesday at Washington"), and name
   two, make the site several places' site, and it is left.
 - **One deal.** The same offer at the same hours on several days is one deal on those days.
@@ -538,7 +542,8 @@ reads 58 of the 120 entries a person wrote: about half. The first build with it 
 and found 16 deals at 9; by their own lines 13 are right, 1 was wrong, 1 had lines of the menu added and 1 is in
 doubt. The second (247) read 150 more: 34 deals at 21 places, 26 right. The first fixes for the wrong one and the menu
 were written from the log's readings and did not take; the log now gives each deal's lines as the page has them.
-The third (248), with the rules changed again, shows 32 deals at 23 places, each read as its lines state.
+The third (248), with the rules changed again, shows 32 deals at 23 places, each read as its lines state. Build 251
+listed every deal with its lines: 71 at 44 of the 900 places read by then, 68 of them right.
 
 ---
 

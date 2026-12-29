@@ -27,7 +27,7 @@ from .sources.feeds import DealFeeds
 from .sources.flipp import FlippClient
 from .sources.prices import PriceSources
 from .sources.shops import ShopSites
-from .sources.places import PlaceSites, registry_hosts
+from .sources.places import PlaceSites, registry_hosts, registry_places
 from .sources.stores import RestaurantLocator, StoreLocator
 
 RESULT_TTL_S = 30 * 60
@@ -83,7 +83,8 @@ class SlompService:
         self.online_deals = OnlineDeals(self.feeds, self.prices, self.db)
         self.promos = RestaurantPromos(self.feeds, RestaurantLocator())
         self.regulars = Regulars(self.http, self.db, self.settings)
-        self.places = PlaceSites(self.http, covered=registry_hosts(self.regulars.registry))
+        self.places = PlaceSites(self.http, covered=registry_hosts(self.regulars.registry),
+                                 known=registry_places(self.regulars.registry))
         self.regulars.also = self.places.regulars
         self.store_sales = StoreSales(self.feeds, self.http, self.db)
         self._cache: dict[tuple, tuple[float, object]] = {}

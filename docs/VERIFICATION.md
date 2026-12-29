@@ -3162,6 +3162,36 @@ traceback.
     with a deal once more and its log lists all of them.
 - **Not fixed:** Lost & Found is read again when its turn comes, behind the sites not yet read: about a week.
 
+### Build 251 (Dec 29): every deal, listed with its lines
+
+It ran on main at cded505. `places' own sites: ...; 900 known (191 read in this build, the rest remembered), 3262 wait
+for a later build; 44 state a standing deal (71 deals), 123 name one without its days or its offer`. Regular deals 370,
+which is 299 and these 71. No error and no traceback.
+
+- **The log listed all 71**: 3 from sites read for the first time, and 68 read again. No site that had a deal lost it.
+- **All 71 were held against their lines. 68 are read as the lines state.** The other three:
+
+  | | |
+  |---|---|
+  | Another deal's line added | Patterson Park's Friday ladies' night ends with "$1 Wing Night", the name of the next card on the page |
+  | Its hours missing | The Lion & Crown's Monday offer runs over two lines, "$3 Miller Lite Drafts and" / "$4.5 Wells! 4 pm - 11 pm", and was shown as all day |
+  | Shown twice | The Reserve at The Highland's happy hour, which the registry has from the hotel's site; the map gives the place a site of its own |
+
+- **In doubt, and left:** The Brewtorium's weekday food specials stand on its happy-hour page and may hold only in
+  those hours; White Oak Social's happy hour is read for "Sunday all day", and the page may name other days above.
+- **Fixed** (a test for each; 413 pass on Python 3.12 and 3.13; every site read before reads the same). The rules'
+  number goes to 6:
+  - A line that names another deal ends an offer.
+  - Hours on a later line of an offer are the deal's, when it has none.
+  - A place of the same name within 0.3 miles of a place the registry has is that place, and is left to the
+    registry.
+  - The rule of Dec 27 about days above a deal's name now says what it meant: it is days *with hours* that are not
+    the deal's. "Friday plans? Consider them poured." over a ladies' night line is that deal's day. And a line that
+    begins "Closed" names no deal's days.
+- **Where the reader stands** after six rounds of fixes, each from a build's log: 68 of the 71 deals it shows are
+  right by their lines, at 44 of the 900 places read so far. The first three sets of unseen pages gave about three
+  in four.
+
 ### Build 243 (Dec 26), the first after the centers and robots.txt change
 
 Read from its log, as the project's rules ask after a merge. It ran on main at 1f6af7f, and the build took 33 minutes.
