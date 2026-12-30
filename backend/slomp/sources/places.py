@@ -82,7 +82,7 @@ MAX_PAGES = 3                # pages read from one site
 PER_SITE = 8                 # deals kept from one site: one for each day of a week's list, and its happy hour
 KEY = "places:"              # what is remembered of a site is kept under this and its host
 NEAR_MI = 0.3                # a place of the same name this near a registry entry's place is that place
-RULES = 8                    # raised when the reading changes: what was read under older rules is read again in the next
+RULES = 9                    # raised when the reading changes: what was read under older rules is read again in the next
 #                              build, and stands as it was read until then.
 #                              2 (Dec 27, 2026): a table of hours is no deal's days; a menu under an offer is not it.
 #                              3 (Dec 27): hours above a deal's name are not its hours; another deal's title; deals at two places.
@@ -92,7 +92,8 @@ RULES = 8                    # raised when the reading changes: what was read un
 #                              7 (Dec 30): a priced line of days is no heading; "all day" against a deal's hours; a note
 #                              before prices set above their items; an offer that has its item is not run on.
 #                              8 (Dec 30): only a line of prices day by day is no heading, not any line of days
-#                              with a price; a day that moves from one reading to the next is held back
+#                              with a price; a day that moves from one reading to the next is held back.
+#                              9 (Dec 30): a line of parts, each offer with its own day and item, is read a part at a time
 
 # --- the map -----------------------------------------------------------------------------------------------------
 def registry_places(path) -> list[tuple[str, float, float]]:
@@ -787,6 +788,28 @@ def read_lines(lines: list[str], sure: bool, today: date) -> tuple[list[Found], 
     return found, mentions
 
 
+_PART = re.compile(r"\s+[/|•·]\s+")
+
+
+def _statements(line: str) -> list[str]:
+    """A line of parts set apart by "/", "|" or a dot is several statements when each part that states an offer names
+    its own days and its own item, and the parts do not all name the same days: "Hand tossed pizza / $2.99 Taco
+    Tuesdays / Karaoke Tuesday / Open mic Wednesday / Live bands Thursday to Sunday" is a list of what a place has
+    on, and its one offer is Tuesday's. Each part is then a line of its own. A row of a table keeps together ("Monday
+    - Friday | 3pm - 6pm | $5 wells": the offer names no day of its own), and so does a price given day by day
+    ("$16.99 Monday - Friday • $18.99 Saturday": no part names an item)."""
+    parts = [p.strip() for p in _PART.split(line) if p.strip()]
+    if len(parts) < 2:
+        return [line]
+    offers = [p for p in parts if _OFF.search(p) or _HH_PRICE.search(p) or _PRICE.search(_A_CHARGE.sub(" ", p))]
+    named = {tuple(days_of(p)) for p in parts} - {()}
+
+    def whole(p: str) -> bool:
+        item = _SCHED_WORDS.sub(" ", _A_TIME.sub(" ", _PRICE.sub(" ", _OFF.sub(" ", p))))
+        return bool(days_of(p)) and bool(re.search(r"[A-Za-z]{3}", item))
+    return parts if offers and len(named) >= 2 and all(whole(p) for p in offers) else [line]
+
+
 def read_page(page: str, url: str, today: date) -> tuple[list[Found], list[Mention]]:
     """Every standing deal the page states, and what it says of one without stating it in full."""
     path = urlsplit(url).path.lower()
@@ -798,7 +821,7 @@ def read_page(page: str, url: str, today: date) -> tuple[list[Found], list[Menti
         f, m = read_lines(block, True, today)
         found += f
         mentions += m
-    lines = [part for line in lines_of(page) for part in _SPLIT_DAYS.split(line)]
+    lines = [piece for line in lines_of(page) for part in _SPLIT_DAYS.split(line) for piece in _statements(part)]
     f, m = read_lines(lines, own_page, today)
     # the same offer at the same hours, told a day at a time ("Monday" / "Happy Hour! ..." / "Tuesday" / the same
     # again), is one deal on those days

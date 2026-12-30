@@ -288,6 +288,28 @@ def test_what_build_253_showed_on_150_more_sites():
     assert deals(page) == [(WEEKDAYS, "3:00 pm - 6:30 pm", "Happy Hour: Draft & Bottle Beer - $1 off; Wine by the Glass - $1 off")]
 
 
+def test_what_build_255_showed_a_line_that_lists_several_things():
+    # Dec 30. A bistro's page runs a line of what it has on, the parts set apart by slashes. It was read as one deal on
+    # every day the line names: "Tuesday to Sunday: Hand tossed pizza / $2.99 Taco Tuesdays / Karaoke Tuesday / ...".
+    # Its one offer names its own day, so each part is a line of its own, and Tuesday's offer keeps to Tuesday.
+    ticker = ("Hand tossed pizza / $2.99 Taco Tuesdays / Karaoke Tuesday / Open mic Wednesday / Live bands Thursday to Sunday / "
+              "Rotating craft beer / Outdoor patio / Scratch kitchen / ")
+    page = f"<p>{ticker}{ticker}Hand tossed pizza</p><p>$2.99 Taco Tuesday all day. Our popular karaoke show.</p>"
+    assert deals(page) == [([1], "", "$2.99 Taco Tuesday all day. Our popular karaoke show")]
+    # a line of whole statements, a day and an offer in each, is as many deals
+    page = "<h2>Weekly Specials</h2><p>Monday: $5 burgers | Tuesday: $2 tacos | Wednesday: half off bottles of wine</p>"
+    assert deals(page) == [([0], "", "Monday: $5 burgers"), ([1], "", "Tuesday: $2 tacos"),
+                           ([2], "", "Wednesday: half off bottles of wine")]
+    # What keeps together: a table's row (the offer names no day of its own), an offer with a slash in it, a deal's
+    # name with its offers after bars, and a price given day by day (no part names an item)
+    for line in ("Monday - Friday | 3pm - 6pm | $5 wells", "Thirsty Thursday: All Draft and Can / Bottle Beers $2 Off 1/2 off Apps",
+                 "Wine Down Wednesday! 1/2 off Bottles of Wine | $2 off Wine by the Glass | $2 off Flatbreads",
+                 "$16.99 Monday - Friday • $18.99 Saturday", "Monday $5 burgers | Monday $2 fries"):
+        assert P._statements(line) == [line]
+    page = "<h2>Happy Hour</h2><table><tr><td>Monday - Friday</td><td>3pm - 6pm</td><td>$5 wells</td></tr></table>"
+    assert deals(page) == [(WEEKDAYS, "3:00 pm - 6:00 pm", "Happy Hour: Monday - Friday | 3pm - 6pm | $5 wells")]
+
+
 def test_what_is_not_a_standing_deal_is_not_read_as_one():
     for page in (
             # points and sign-ups; a hotel's room rate; a code for ordering online
@@ -907,6 +929,15 @@ def test_a_build_says_what_the_reading_came_to(tmp_path):
         assert not [x for x in log if x.startswith(("  found", "  no longer read"))]
     finally:
         P.PLACES_PER_BUILD = real
+
+
+def test_a_build_counts_the_deals_read_on_places_own_sites_apart():
+    # Build 255 (Dec 30) logged "regular deals: 404" where the places reader counted 107 deals and the builds before had
+    # 299 others: which share had moved, the log did not say.
+    from slomp.site import regulars_count
+    regs = {"regulars": [{"origin": "registry"}, {"origin": "found"}, {"origin": "list"}, {"origin": "found"}]}
+    assert regulars_count(regs) == "4, 2 of them read on places' own sites"
+    assert regulars_count({"regulars": [{"origin": "registry"}]}) == "1"
 
 
 def test_a_build_goes_on_when_the_places_reader_fails(monkeypatch):
