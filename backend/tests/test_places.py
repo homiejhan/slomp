@@ -259,6 +259,28 @@ def test_what_the_full_list_showed_another_deals_line_and_hours_on_a_second_line
                            ([1], "", "Tuesdays: $4.50 All Drafts!")]
 
 
+def test_what_build_253_showed_on_150_more_sites():
+    # Dec 30. Each page is shaped like the lines the build's log gave for a reading that was wrong.
+    # a line that says what a price is on which days is no heading for the line under it
+    page = """<h3>Lunch Buffet</h3><p>$16.99 Monday - Friday • $18.99 Saturday</p>
+        <p>Are you a healthcare worker? Show us your badge and you'll receive 10% off your order.</p>"""
+    assert deals(page) == []
+    # prices set above their items, after a note and not the hours: each item had been given the next item's price
+    page = """<h2>Happy Hour</h2><p>Mon - Fri · 3 - 6 PM</p><p>Dine-in Only</p><div>$6</div><p>Select Tapas</p><div>$9</div>
+        <p>Premium Tapas</p><div>$5</div><p>Draft Beer</p><div>$6</div><p>House Wine</p>"""
+    assert deals(page) == [(WEEKDAYS, "3:00 pm - 6:00 pm", "Happy Hour: $6 Select Tapas; $9 Premium Tapas; $5 Draft Beer; $6 House Wine")]
+    # "all day" against the deal's own hours: another block's name, or a line about something else
+    page = "<p>ALL DAY HAPPY HOUR</p><p>WEDNESDAY (4PM-7PM):</p><p>50% off Select Whiskey / Bourbon</p>"
+    assert deals(page) == [([2], "4:00 pm - 7:00 pm", "Wednesday (4pm-7pm): 50% off Select Whiskey / Bourbon")]
+    page = """<p>Happy Hour Tuesday through Friday, 4:00 to 7:00pm</p>
+        <p>available all day, exclusively in the Tied Fly Bar and on our Patio</p><div>$ 9</div><p>Smoked trout dip</p>"""
+    assert deals(page) == []
+    # an offer that has its item is whole: the heading under it is not run on into it
+    page = """<h3>Happy Hour</h3><p>3:00pm - 6:30pm, Monday - Friday</p><p>Draft &amp; Bottle Beer - $1 off</p>
+        <p>Wine by the Glass - $1 off</p><h3>Specials</h3><p>Burger basket</p>"""
+    assert deals(page) == [(WEEKDAYS, "3:00 pm - 6:30 pm", "Happy Hour: Draft & Bottle Beer - $1 off; Wine by the Glass - $1 off")]
+
+
 def test_what_is_not_a_standing_deal_is_not_read_as_one():
     for page in (
             # points and sign-ups; a hotel's room rate; a code for ordering online

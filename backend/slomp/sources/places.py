@@ -76,12 +76,14 @@ MAX_PAGES = 3                # pages read from one site
 PER_SITE = 8                 # deals kept from one site: one for each day of a week's list, and its happy hour
 KEY = "places:"              # what is remembered of a site is kept under this and its host
 NEAR_MI = 0.3                # a place of the same name this near a registry entry's place is that place
-RULES = 6                    # raised when the reading changes: what was read under older rules is not shown, and is read
+RULES = 7                    # raised when the reading changes: what was read under older rules is not shown, and is read
 #                              again. 2 (Dec 27, 2026): a table of hours is no deal's days; a menu under an offer is not it.
 #                              3 (Dec 27): hours above a deal's name are not its hours; another deal's title; deals at two places.
 #                              4 (Dec 28): a price set above its item, after a sentence that says when the deal runs.
 #                              5 (Dec 29): nothing in the reading; every deal is read once more so the log lists them all.
-#                              6 (Dec 29): a line that names another deal ends an offer; hours on the offer's later lines
+#                              6 (Dec 29): a line that names another deal ends an offer; hours on the offer's later lines.
+#                              7 (Dec 30): a priced line of days is no heading; "all day" against a deal's hours; a note
+#                              before prices set above their items; an offer that has its item is not run on
 
 # --- the map -----------------------------------------------------------------------------------------------------
 def registry_places(path) -> list[tuple[str, float, float]]:
@@ -217,6 +219,9 @@ _A_CHARGE = re.compile(r"\$\s?\d+(?:\.\d\d)?\+?\s*(?:fees?|charge|minimum|deposi
 _FOOT = re.compile(r"©|\bcopyright\b|all rights reserved|privacy policy|powered by|\(\d{3}\)\s?\d{3}[-.]\d{4}|"
                    r"\b\d{3}[-.]\d{3}[-.]\d{4}\b|,\s*(?:TX|Texas)\s+\d{5}", re.I)
 _ONLY_PRICES = re.compile(r"^(?:\$\s?\d{1,3}(?:\.\d\d)?\s*(?:\||/)?\s*)+$")
+# A line that is a condition of what follows, not an item of it: "Dine-in Only", "Bar & patio only"
+_A_NOTE = re.compile(r"^\W*(?:(?:dine[- ]?in|take[- ]?out|bar|patio|lounge|bar (?:and|&) (?:patio|lounge))(?: area)? only|"
+                     r"no substitutions|while supplies last)\W*$", re.I)
 _ONLY_OFFER = re.compile(r"^(?:\$\s?\d+(?:\.\d\d)? off|(?:1/2|½|half)[- ]?(?:priced?|off)|\d{1,2} ?% off)$", re.I)
 _BARE_RANGE = re.compile(r"(?<![\d$.:/-])(\d{1,2})(?::(\d\d))?\s*(?:-|to|until|till?|'?til)\s*(\d{1,2})(?::(\d\d))?"
                          r"(?![\d:%/.])(?!\s*(?:a\.?m|p\.?m|oz|for\b|years?|and under|people|guests|person))", re.I)
@@ -281,9 +286,9 @@ def lines_of(page: str) -> list[str]:
             # the deal runs ("Every Monday to Thursday, 4-6 PM, at both taprooms") with another price a line or two
             # on. The box goes on while each next price comes after an item of a line or two.
             before = out[-1] if out else ""
-            says_when = bool(days_of(before) and _CLOCK.search(before) and not _PRICE.search(before)) and \
-                any(alone(b) for b in blocks[k + 2:k + 4])
-            starts = not before or _only_schedule(before) or says_when or \
+            again = any(alone(b) for b in blocks[k + 2:k + 4])
+            says_when = bool(days_of(before) and _CLOCK.search(before) and not _PRICE.search(before)) and again
+            starts = not before or _only_schedule(before) or says_when or (bool(_A_NOTE.match(before)) and again) or \
                 bool(_HAPPY.search(before) and len(before) <= 40 and not _PRICE.search(before))
             if starts or (top_at is not None and 1 <= len(out) - top_at <= 2):
                 if only_price:
@@ -513,7 +518,9 @@ def read_lines(lines: list[str], sure: bool, today: date) -> tuple[list[Found], 
         if len(deal["offer"]) > 1 and deal["hours"] == "" and _TIME_RANGE.search(lines[i]):
             deal["hours"] = _hours(lines[i], deal["happy"]) or ""      # "$4.5 wells! 4 pm - 11 pm" on the offer's second line
         nxt = lines[i + 1] if i + 1 < len(lines) else ""
-        if _OPEN_END.search(lines[i]) and nxt and len(nxt) <= 80 and not days_of(nxt) and not _NAMED.search(nxt) \
+        cut = min((m.start() for m in (_OFF.search(lines[i]), _PRICE.search(lines[i])) if m), default=0)
+        has_item = bool(re.search(r"[A-Za-z]{3}", _SCHED_WORDS.sub(" ", _A_TIME.sub(" ", _NAMED.sub(" ", lines[i][:cut])))))
+        if not has_item and _OPEN_END.search(lines[i]) and nxt and len(nxt) <= 80 and not days_of(nxt) and not _NAMED.search(nxt) \
                 and not _PRICE.search(nxt) and not _OFF.search(nxt) and not _FOOT.search(nxt) and not _just_hours(nxt):
             deal["joins"][i] = deal["last"] = i + 1
             joined.add(i + 1)
@@ -554,6 +561,9 @@ def read_lines(lines: list[str], sure: bool, today: date) -> tuple[list[Found], 
                     deal["twice"] = line           # "Monday-Friday | 3 PM-7 PM" over a clock that says 4 to 6
                 day = (day[0], day[1], i, day[3])  # ...or right under a line of days that states no offer: its hours
                 continue
+        if day and i == day[2] + 1 and not days and not named and _A_NOTE.match(line):
+            day = (day[0], day[1], i, day[3])      # "Dine-in Only" right under the line of days: part of the heading
+            continue
         if named and _HAPPY.search(line):
             happy_cues.setdefault(i, False)        # for the person's list, if no deal comes of it
         # A sentence that only mentions a deal's name ("let Happy Hour handle the rest") names nothing that follows.
@@ -605,10 +615,19 @@ def read_lines(lines: list[str], sure: bool, today: date) -> tuple[list[Found], 
             continue                               # several deals told in one sentence: none can be read for its days
         near_cue = next((c for c in (cue, head) if c and i - c.get("touch", c["i"]) <= reach), None)
         near_day = day if day and (i == day[0] or i - day[2] <= (3 if near_cue and day[0] >= near_cue["i"] else 1)) else None
-        promo = bool(near_cue and near_cue["promo"])
         if not near_day:
             continue
         above = lines[near_day[0]]
+        if near_day[0] != i and _PRICE.search(_A_CHARGE.sub(" ", above)) and not (near_cue and near_cue["i"] == near_day[0]):
+            continue                               # "$16.99 Monday - Friday • $18.99 Saturday" says what a price is on
+            #                                        which days: it is no heading for the line under it
+        window = _hours(above, False) or ""
+        if " - " in window and near_day[0] != i:
+            if re.search(r"\ball day\b", line, re.I):
+                continue                           # "available all day" under "4:00 to 7:00pm": not this deal's line
+            if near_cue and near_cue["i"] != near_day[0] and re.search(r"\ball day\b", lines[near_cue["i"]], re.I):
+                near_cue = None                    # "ALL DAY HAPPY HOUR" over "WEDNESDAY (4PM-7PM)": another block's name
+        promo = bool(near_cue and near_cue["promo"])
         name = _PROMO.search(lines[near_cue["i"]]).group(0).lower() if promo else ""
         if promo and near_day[0] < near_cue["i"] and (_CLOCK.search(above) or near_day[2] != near_day[0]) and \
                 not any(j < near_day[0] and near_day[0] - j <= reach and was == name for j, was in names):
