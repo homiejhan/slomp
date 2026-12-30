@@ -265,6 +265,12 @@ def test_what_build_253_showed_on_150_more_sites():
     page = """<h3>Lunch Buffet</h3><p>$16.99 Monday - Friday • $18.99 Saturday</p>
         <p>Are you a healthcare worker? Show us your badge and you'll receive 10% off your order.</p>"""
     assert deals(page) == []
+    # ...and that is a line of prices day by day, two prices or more beside days that differ. A day's own line in a
+    # list of specials has a price too, and the line under it is still that day's
+    assert P._prices_by_day("$16.99 Monday - Friday • $18.99 Saturday") and P._prices_by_day("Monday - Friday $16.99 • Saturday $18.99")
+    assert not P._prices_by_day("Wednesday: $10 burgers, $5 margaritas") and not P._prices_by_day("Wednesday: $10 burgers")
+    page = "<h2>Daily Specials</h2><p>Wednesday: $10 burgers</p><p>Kids eat free with an adult entree</p>"
+    assert deals(page) == [([2], "", "Wednesday: $10 burgers"), ([2], "", "Kids eat free with an adult entree")]
     # prices set above their items, after a note and not the hours: each item had been given the next item's price
     page = """<h2>Happy Hour</h2><p>Mon - Fri · 3 - 6 PM</p><p>Dine-in Only</p><div>$6</div><p>Select Tapas</p><div>$9</div>
         <p>Premium Tapas</p><div>$5</div><p>Draft Beer</p><div>$6</div><p>House Wine</p>"""
