@@ -3192,6 +3192,44 @@ which is 299 and these 71. No error and no traceback.
   right by their lines, at 44 of the 900 places read so far. The first three sets of unseen pages gave about three
   in four.
 
+### Builds 252 and 253 (Dec 29 and 30)
+
+**Build 252** ran on cded505, an hour before the three fixes above were merged: 1,050 places known, 79 deals at 50 of
+them. 8 new readings, each read as its lines state: Adair Kitchen, Casa do Brasil, Georgia Street Taphouse (3),
+Guillermo's, MAD and Sancho's.
+
+**Build 253** ran on d967efe, with those fixes. `places' own sites: 4161 independent places on the map with a site
+of their own; 1198 known (199 read in this build, the rest remembered), 2963 wait for a later build; 59 state a
+standing deal (90 deals), 146 name one without its days or its offer`. Regular deals 389, which is 299 and these 90.
+No error and no traceback.
+
+- **The three fixes took.** Patterson Park's Friday reading ends at its own offer. The Lion & Crown's Monday offer
+  has its hours, 4 to 11 pm. The Reserve at The Highland is left to the registry ("the registry has it already" went
+  from 88 places to 93). No site that had a deal lost it.
+- **12 new readings. 8 are read as their lines state**: Cavatore, Hummers Sports Cafe, Mad Dogs British Pub, OMG
+  Tacos, Songkran (3) and The Cut Axe Throwing. The other four:
+
+  | | |
+  |---|---|
+  | Wrong | Indian Oven: "Monday to Saturday, 10% off for healthcare workers", read under a line of buffet prices by day ("$16.99 Monday - Friday • $18.99 Saturday"). The discount is tied to no day |
+  | Wrong prices | Toro Kitchen and Bar: prices set above their items, after the note "Dine-in Only". Each item had the next item's price |
+  | No offer in its words | Rainbow Lodge: a happy hour Tuesday to Friday, 4 to 7 pm, whose offer came out as "available all day, exclusively in the Tied Fly Bar and on our Patio $9" |
+  | Wrong name | The Rabbit Hole: Wednesday 4 to 7 pm, 50% off select whiskey, shown under "All day happy hour", the name of the block above |
+
+- **Fixed** (a test for each, on the lines the log gave; 414 pass on Python 3.12 and 3.13; every site read before
+  reads the same). The rules' number goes to 7:
+  - A line that says what a price is on which days is a statement of its own, and no heading for the line under it.
+  - "All day" against a deal's own hours: a name that says it is another block's name, and an offer line that says
+    it is about something else.
+  - Prices are set above their items also when the first of them follows a note ("Dine-in Only") and another price
+    stands a line or two on. A note right under the line of days is part of the heading.
+  - An offer line that has its item is whole, and is not run on into the next line (Hummers' last offer had ended
+    "$1 off Specials", with the next heading).
+- **Where the reader stands.** Since the second round of fixes (build 248) it has shown 66 new readings, and 8 of
+  them were wrong or poor when first shown: about one in eight, against one in four in the first three sets. Each
+  kind is mended once a build's log shows it, and pages laid out in new ways keep coming: 2,963 places are still to
+  be read, 150 a build.
+
 ### Build 243 (Dec 26), the first after the centers and robots.txt change
 
 Read from its log, as the project's rules ask after a merge. It ran on main at 1f6af7f, and the build took 33 minutes.
