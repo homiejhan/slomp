@@ -520,7 +520,11 @@ that tells several deals at once. The offer is shown in the page's own words, th
 **The rule is the registry's** (4.3), with one difference in what the page says of it. The page is the place's own,
 read again every 2 days, and the deal stands only while the page still states it; when the page does not answer, the
 last reading stands for 7 days, and a page that is gone takes its deal with it at once. A site whose robots.txt turns
-away AI assistants is not read, and a bot check is never worked around. A place that leaves the map, or gets a
+away AI assistants is not read, and a bot check is never worked around. A page may print the day it is read over an
+offer ("Tuesday" one day, "Wednesday" the next), and that day is not the deal's. So a deal read on the very day it
+names is read again the next day, and an offer that stood under one day at one reading and stands under another at
+the next is held back, and listed for a person, until two readings a day apart give it the same day; after three
+moves it is the page's own day for sure, and the site waits its turn like any that states no deal. A place that leaves the map, or gets a
 registry entry, is no longer shown from memory. But nobody wrote the deal down by hand, so its card carries no check
 mark and its details say "Read on the place's own site", with the lines it was read from; `status_text` is "Read on
 tavern.example".
@@ -530,12 +534,16 @@ links its happy-hour menu as a file, is listed with the reason in `data/places-t
 assistant session to read and write a registry entry from.
 
 **When the rules change.** What a site said is kept with the number of the rules it was read under (`RULES` in
-`places.py`, raised with any change to the reading). A deal read under older rules is not shown and its site is read
-again in the next build, outside the 150; a site that stated none is read again as its turn comes. So a wrong
-reading a build's log shows is gone from the page with the build after the fix. A site that does not answer in that
-build keeps what is remembered of it, unshown, and is tried again in the next. The log lists what each build read:
-"found:" for a site's first reading, "found again:" after a change of rules, each with the lines it was read from,
-and "no longer read:" for a site that had a deal and has none now.
+`places.py`, raised with any change to the reading). Every site with a deal is read again in the next build, outside
+the 150; a site that stated none is read again as its turn comes. So a wrong reading a build's log shows is put right
+by the build after the fix, when its site answers in that build. A site that does not answer keeps its deals as they
+were last read, for the 7 days any page that can't be read gets, and is tried again: in the next build after a
+failure, in 2 days when it turned the reader away (a bot check, its robots.txt). Until Dec 30 such a deal was hidden
+until its site answered, and build 254 hid eleven right deals at five sites that way; what is given up is that a
+reading a fix was written for stays a build longer when its own site is the one that does not answer. The log lists
+what each build read: "found:" for a first reading (a site's, or a deal a known site's page states now and did not
+before), "found again:" after a change of rules, each with the lines it was read from, "no longer read:" for a site that had a deal and has none now, and "not read again:" for a
+site whose deals stand as last read, with why and since when.
 
 **Measured** (VERIFICATION.md, Dec 27). On 17 sites it had never read, where a person had found deals: 17 deals, 13
 right, 2 wrong, 2 of no use; the rules were then changed for the layouts behind the four. On 30 places drawn at
@@ -547,7 +555,8 @@ doubt. The second (247) read 150 more: 34 deals at 21 places, 26 right. The firs
 were written from the log's readings and did not take; the log now gives each deal's lines as the page has them.
 The third (248), with the rules changed again, shows 32 deals at 23 places, each read as its lines state. Build 251
 listed every deal with its lines: 71 at 44 of the 900 places read by then, 68 of them right. From build 248 to build
-253 the reader showed 66 new readings, 8 of them wrong or poor when first shown.
+254 the reader showed 76 new readings, 9 of them wrong or poor when first shown. One of the nine read right by its
+lines: the next build read the same offer under the next day, because the page prints the day it is read.
 
 ---
 

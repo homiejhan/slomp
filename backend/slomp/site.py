@@ -542,10 +542,11 @@ async def place_deals(svc: SlompService, now: datetime, log=print) -> dict:
         log(f"places' own sites: the map of places could not be read ({err or 'no places'})")
         return {"pages": places.to_check()}
     got = await places.read_all(sites.values(), today=now.astimezone(ZoneInfo(CENTRAL)).date())
+    waits = f", {sum(x['deals'] for x in got.stale)} of them at {len(got.stale)} sites not read again yet" if got.stale else ""
     log(f"places' own sites: {got.sites} independent places on the map with a site of their own; "
         f"{got.sites - got.waiting} known ({got.read} read in this build, the rest remembered), {got.waiting} wait for a "
-        f"later build; {got.with_deal} state a standing deal ({got.deals} deals), {got.to_check} name one without its "
-        f"days or its offer ({clock.time() - t0:.0f}s)")
+        f"later build; {got.with_deal} state a standing deal ({got.deals} deals{waits}), {got.to_check} name one without "
+        f"its days or its offer ({clock.time() - t0:.0f}s)")
     if got.notes:
         log("  no deal read: " + ", ".join(f"{k} {n}" for k, n in got.notes.most_common()))
     if left:
@@ -562,6 +563,11 @@ async def place_deals(svc: SlompService, now: datetime, log=print) -> dict:
         log(f"      its lines: {x['quote'][:230]}")       # as they stand on the page, for whoever checks the reading
     for x in sorted(got.lost, key=lambda x: x["place"].lower()):
         log(f"  no longer read: {x['place']} ({x['site']}): {x['note'] or 'its pages state no standing deal'}")
+    # ...and the sites that were due a reading under the new rules and did not get one: their deals stand as last read
+    for x in sorted(got.stale, key=lambda x: x["place"].lower()):
+        day = datetime.fromtimestamp(x["read"], ZoneInfo(CENTRAL))
+        log(f"  not read again: {x['place']} ({x['site']}): {x['note']}; {x['deals']} deal{'s' if x['deals'] != 1 else ''} "
+            f"as read on {day:%b} {day.day}")
     for x in checks[:PLACE_LINES // 3]:
         log(f"  to check: {x['place']} ({x['site']}): {x['why']} | {x['url']}")
     more = max(0, len(deals) - PLACE_LINES), max(0, len(checks) - PLACE_LINES // 3)

@@ -24,7 +24,10 @@ their own site, with its days and what the offer is (docs/RESEARCH-outward-searc
   The rule     the registry's (DESIGN-regular-deals.md 4.3): the page is read again every RECHECK, the deal stands only
                while the page still states it (LIVE_DAYS when the page can't be read), and a site whose robots.txt
                turns away AI assistants is not read. A bot check is never worked around. But nobody wrote the deal
-               down by hand, and the page says so: "Read on the place's own site", not "confirmed".
+               down by hand, and the page says so: "Read on the place's own site", not "confirmed". An offer whose day
+               moves from one reading to the next (a page that prints today's name over it) is held back until two
+               readings a day apart give it the same day. When the reading's rules change (RULES), every deal's site
+               is read again in the next build, and what was read stands until its site answers.
   The rest     a page that names a happy hour without its days, its hours or its offer (the prices are in a PDF, the
                hours differ by day or are given two ways) is listed for a person to look at:
                data/places-to-check.json.
@@ -70,14 +73,18 @@ LIVE_DAYS = 7                # ...and the deal stands this long after its words 
 NOTHING_TTL = 30 * DAY       # a site that stated no deal is looked at again after this long, or longer (_spread)
 FAILED_TTL = 14 * DAY        # a bot check, robots.txt, an address that leads elsewhere: tried again then
 ERROR_TTL = 3 * DAY          # a site that did not answer, or answered with an error
+SOON = 3600.0                # a deal's site that failed to answer is tried again in the next build
+MOVES = 3                    # a day seen to move this often is the page's own (today's name): not watched daily any more
+WHY_MOVED = "the day it gives changes from one reading to the next"
 PLACES_PER_BUILD = 150       # sites read for the first time, or looked at again, in one build
 READ_FOR_S = 10 * 60.0       # ...and no site is started after this long: the rest wait for the next build
 MAX_PAGES = 3                # pages read from one site
 PER_SITE = 8                 # deals kept from one site: one for each day of a week's list, and its happy hour
 KEY = "places:"              # what is remembered of a site is kept under this and its host
 NEAR_MI = 0.3                # a place of the same name this near a registry entry's place is that place
-RULES = 8                    # raised when the reading changes: what was read under older rules is not shown, and is read
-#                              again. 2 (Dec 27, 2026): a table of hours is no deal's days; a menu under an offer is not it.
+RULES = 8                    # raised when the reading changes: what was read under older rules is read again in the next
+#                              build, and stands as it was read until then.
+#                              2 (Dec 27, 2026): a table of hours is no deal's days; a menu under an offer is not it.
 #                              3 (Dec 27): hours above a deal's name are not its hours; another deal's title; deals at two places.
 #                              4 (Dec 28): a price set above its item, after a sentence that says when the deal runs.
 #                              5 (Dec 29): nothing in the reading; every deal is read once more so the log lists them all.
@@ -85,7 +92,7 @@ RULES = 8                    # raised when the reading changes: what was read un
 #                              7 (Dec 30): a priced line of days is no heading; "all day" against a deal's hours; a note
 #                              before prices set above their items; an offer that has its item is not run on.
 #                              8 (Dec 30): only a line of prices day by day is no heading, not any line of days
-#                              with a price
+#                              with a price; a day that moves from one reading to the next is held back
 
 # --- the map -----------------------------------------------------------------------------------------------------
 def registry_places(path) -> list[tuple[str, float, float]]:
@@ -374,6 +381,59 @@ class Found:
 class Mention:
     said: str
     why: str
+
+
+_ANY_DAY = re.compile(r"\b(?:" + _DAYS + r"|" + _ABBR + r")\b\.?", re.I)
+
+
+def _same_offer(offer: str) -> str:
+    """An offer without the days in it, to know it again under another day."""
+    return " ".join(re.findall(r"[a-z0-9$%½/]+", _ANY_DAY.sub(" ", offer.lower())))
+
+
+def moving_days(old: Optional[dict], deals: dict[str, dict], now: float) -> tuple[dict[str, dict], dict[str, dict]]:
+    """(the deals that stand, the offers whose day is watched). An offer that stood under one day when the site was
+    last read and stands under another now has a day that moves: the page prints the day it is read ("Tuesday" over
+    its kids-eat-free rules on a Tuesday, "Wednesday" over them the day after), or the place has changed the day. It
+    is held back, and stands once two readings a day apart give it the same day."""
+    was: dict[str, list[dict]] = {}
+    for d in (old or {}).get("deals") or []:
+        was.setdefault(_same_offer(d["offer"]), []).append(d)
+    watched = (old or {}).get("moved") or {}
+    here = {(_same_offer(d["offer"]), tuple(d["days"])) for d in deals.values()}
+    stand: dict[str, dict] = {}
+    moved: dict[str, dict] = {}
+    for key, d in deals.items():
+        what, days = _same_offer(d["offer"]), list(d["days"])
+        m = watched.get(what)
+        seen = {"quote": d["quote"], "url": d["url"]}
+        if len(days) != 1:
+            stand[key] = d
+        elif m and m["days"] == days and DAY <= now - m["at"] <= 6 * DAY:
+            stand[key] = d                         # the same day at two readings a day apart: it is the deal's own
+        elif m and m["days"] == days:              # read again too soon to tell, or after too long: the watch goes on,
+            soon = now - m["at"] < DAY             # from the start when it has been long
+            moved[what] = {**m, **seen, "at": m["at"] if soon else now, "times": m.get("times", 1) if soon else 1}
+        elif m:
+            moved[what] = {"days": days, "at": now, "times": m.get("times", 1) + 1, **seen}
+        elif any(len(o["days"]) == 1 and o["days"] != days and (what, tuple(o["days"])) not in here
+                 for o in was.get(what, [])):
+            moved[what] = {"days": days, "at": now, "times": 1, **seen}
+        else:
+            stand[key] = d
+    return stand, moved
+
+
+def _watching(data: dict) -> bool:
+    """An offer of the site's is watched for its day: its page is read again the next day."""
+    return any(m.get("times", 1) < MOVES for m in (data.get("moved") or {}).values())
+
+
+def _again(deals: Iterable[dict], today: date, now: float) -> float:
+    """How long until a deal's page is read again: two days; one while a deal read on the very day it names has not
+    been seen on another day (a page that prints today's name over its offer shows itself then)."""
+    new = any(d["days"] == [today.weekday()] and now - d.get("since", d["checked_at"]) < DAY for d in deals)
+    return DAY if new else RECHECK
 
 
 _PICTURES = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F\u200b\u200d]")
@@ -850,6 +910,8 @@ class PlacesRead:
     #                                                (days, time, offer, url) or a mention (why, url)}, for the log;
     #                                                "again" marks a site read before, under older rules
     lost: list[dict] = field(default_factory=list)  # sites that had a deal and have none after this build's reading
+    stale: list[dict] = field(default_factory=list)  # sites whose deals stand as read under older rules: {"place", "site",
+    #                                                  "note" (why it was not read again), "deals", "read" (when)}
 
 
 class PlaceSites:
@@ -908,11 +970,14 @@ class PlaceSites:
         data, rec = self.kept(site.host)
         if rec is None or data is None:
             return 2
+        due = bool(data.get("deals")) or _watching(data)       # its page is read again, outside the build's 150
         if data.get("rules") != RULES:             # read under older rules: its deals now, the rest as its turn comes
-            return 1 if data.get("deals") else 3
+            if not due:
+                return 3
+            return 0 if data.get("tried") and rec.fresh else 1     # ...unless it did not answer: then when it may be asked
         if rec.fresh:
             return 0
-        return 1 if data.get("deals") else 3
+        return 1 if due else 3
 
     # -- one site ------------------------------------------------------------------------------------------------
     async def _get(self, site: PlaceSite, url: str) -> tuple[str, str]:
@@ -961,6 +1026,7 @@ class PlaceSites:
     async def read(self, site: PlaceSite, today: Optional[date] = None) -> dict:
         """Read the site for the standing deals it states, and keep what it said."""
         today = today or date.today()
+        old, _ = self.kept(site.host)              # what the site said when it was last read
         found: list[tuple[Found, str]] = []
         mentions: list[dict] = []
         todo, seen, pages = [(9.0, site.url)], set(), 0
@@ -973,7 +1039,7 @@ class PlaceSites:
                 at, page = await self._get(site, url)
             except _Stop as e:
                 if not pages and not seen - {url.rstrip("/")}:
-                    return self._keep(site, {"note": e.note, "deals": [], "mentions": [], "pages": 0}, e.ttl_s)
+                    return self._keep(site, {"note": e.note, "deals": [], "mentions": [], "pages": 0, "wait": e.ttl_s}, e.ttl_s)
                 continue
             pages += 1
             seen.add(at.rstrip("/"))
@@ -1011,15 +1077,22 @@ class PlaceSites:
                 continue
             deals[f.key] = {"key": f.key, "days": f.days, "time": f.time, "offer": f.offer, "quote": f.quote,
                             "url": at, "checked_at": time.time()}
-        said: dict[tuple, dict] = {}
+        now = time.time()
+        first = {d["key"]: d.get("since", d["checked_at"]) for d in (old or {}).get("deals") or []}
+        for d in deals.values():
+            d["since"] = first.get(d["key"], now)  # when this offer was first read on these days
+        deals, moved = moving_days(old, deals, now)
+        said: dict[tuple, dict] = {(WHY_MOVED, m["quote"][:60]): {"url": m["url"], "said": m["quote"], "why": WHY_MOVED}
+                                   for m in moved.values()}
         # the likeliest to be settled by a look come first: three are kept
         for m in sorted(mentions, key=lambda m: ("two ways" not in m["why"], "the days but" not in m["why"],
                                                  "file" not in m["why"], len(m["said"]))):
             said.setdefault((m["why"], m["said"][:60]), m)
-        note = "" if deals else "it names a deal without its days or its offer" if said else "its pages state no standing deal"
-        return self._keep(site, {"note": note, "deals": list(deals.values()),
-                                 "mentions": [] if deals else list(said.values())[:3], "pages": pages},
-                          RECHECK if deals else NOTHING_TTL)
+        note = "" if deals else WHY_MOVED if moved else "it names a deal without its days or its offer" if said else \
+            "its pages state no standing deal"
+        data = {"note": note, "deals": list(deals.values()), "mentions": [] if deals else list(said.values())[:3],
+                "pages": pages, "moved": moved}
+        return self._keep(site, data, DAY if _watching(data) else _again(deals.values(), today, now) if deals else NOTHING_TTL)
 
     async def recheck(self, site: PlaceSite, today: Optional[date] = None) -> dict:
         """Read a found deal's page again. The deal stands while the page still states it; when the page can't be
@@ -1028,12 +1101,19 @@ class PlaceSites:
         data, _ = self.kept(site.host)
         if (data or {}).get("rules") != RULES:     # read under older rules: the site is read afresh
             got = await self.read(site, today)
-            if data and data.get("deals") and not got.get("deals") and not got.get("pages"):
-                # ...and when it does not answer today, what is remembered is kept as it was, unshown, so that the
-                # next build tries again: a site that is slow for one build does not lose its deal for two weeks
-                return self._keep(site, {**data, "rules": data.get("rules"), "note": got.get("note") or ""}, RECHECK)
+            live = [d for d in (data or {}).get("deals") or [] if time.time() - d["checked_at"] <= LIVE_DAYS * DAY]
+            if live and not got.get("deals") and not got.get("pages"):
+                # ...and when it does not answer today, what was read stands as it was read, for as long as it may,
+                # like any deal whose page can't be read. The site is tried again in the next build, or in two days
+                # when it turned the reader away (a bot check, its robots.txt).
+                refused = (got.get("wait") or 0) >= FAILED_TTL
+                return self._keep(site, {**data, "deals": live, "rules": data.get("rules"), "tried": True,
+                                         "note": got.get("note") or "the site could not be read"},
+                                  RECHECK if refused else SOON)
             return got
         deals = list((data or {}).get("deals") or [])
+        if not deals or _watching(data or {}):
+            return await self.read(site, today)    # an offer watched for its day: the site is read afresh
         kept, gone = [], False
         for url in dict.fromkeys(d["url"] for d in deals):
             mine = [d for d in deals if d["url"] == url]
@@ -1048,14 +1128,14 @@ class PlaceSites:
             now_there = {f.key for f in read_page(page, at, today)[0]}
             for d in mine:
                 if d["key"] in now_there:
-                    kept.append({**d, "checked_at": time.time()})
+                    kept.append({**d, "since": d.get("since", d["checked_at"]), "checked_at": time.time()})
                 else:
                     gone = True
         if gone:
             return await self.read(site, today)    # the page changed, or is no more: read the site afresh
         live = [d for d in kept if time.time() - d["checked_at"] <= LIVE_DAYS * DAY]
         return self._keep(site, {**(data or {}), "deals": live, "note": "" if live else "its deal's page could not be read"},
-                          RECHECK if live else ERROR_TTL)
+                          _again(live, today, time.time()) if live else ERROR_TTL)
 
     # -- a build's reading ---------------------------------------------------------------------------------------
     async def read_all(self, sites: Iterable[PlaceSite], budget: Optional[int] = None, at_once: int = 12,
@@ -1084,11 +1164,17 @@ class PlaceSites:
                     if (needs[s.host] != 1 or before.get("rules") != RULES) and got.get("rules") == RULES:
                         out.new += [{"place": s.name, "site": s.host, "again": needs[s.host] == 1, **x}
                                     for x in (got.get("deals") or []) + (got.get("mentions") or [])]
+                    elif got.get("rules") == RULES:        # its page was read again and states a deal it did not: that
+                        known = {d["key"] for d in before.get("deals") or []}      # reading is new, and is listed too
+                        out.new += [{"place": s.name, "site": s.host, "again": False, **x}
+                                    for x in got.get("deals") or [] if x["key"] not in known]
                     if before.get("deals") and not got.get("deals"):
                         out.lost.append({"place": s.name, "site": s.host, "note": got.get("note") or ""})
                 except Exception as e:             # a site's pages are anything at all: none of them ends a build
                     old, _ = self.kept(s.host)
-                    self._keep(s, {"deals": (old or {}).get("deals") or [], "mentions": [], "pages": 0,
+                    had = (old or {}).get("deals") or []       # they stand under the rules they were read with
+                    self._keep(s, {"deals": had, "mentions": [], "pages": 0, "tried": True,
+                                   **({"rules": old.get("rules")} if had else {}),
                                    "note": f"the site could not be read ({type(e).__name__})"}, ERROR_TTL)
                 out.read += 1
         await asyncio.gather(*(one(s) for s in todo))
@@ -1099,6 +1185,10 @@ class PlaceSites:
             elif data.get("deals"):
                 out.with_deal += 1
                 out.deals += len(data["deals"])
+                if data.get("rules") != RULES:     # not read under these rules yet: its deals stand as they were read
+                    out.stale.append({"place": s.name, "site": s.host, "deals": len(data["deals"]),
+                                      "note": data.get("note") or "this build did not reach it",
+                                      "read": min(d["checked_at"] for d in data["deals"])})
             else:
                 out.to_check += bool(data.get("mentions"))
                 out.notes[data.get("note") or "its pages state no standing deal"] += 1
@@ -1125,8 +1215,8 @@ class PlaceSites:
         out: list[Regular] = []
         unused: Counter = Counter()
         for host, data in self._records():
-            if data.get("rules") != RULES:
-                continue                           # read under older rules, and not yet read again
+            # A deal read under older rules stands as it was read until its site is read again, which the next build
+            # does: when the site does not answer then, the reading is no worse than on any day its page can't be read.
             for d in data.get("deals") or []:
                 if now.timestamp() - d["checked_at"] > LIVE_DAYS * DAY:
                     continue
