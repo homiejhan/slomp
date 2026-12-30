@@ -576,6 +576,13 @@ async def place_deals(svc: SlompService, now: datetime, log=print) -> dict:
     return {"pages": places.to_check()}
 
 
+def regulars_count(regs: dict) -> str:
+    """How many regular deals a build shows, and how many of them were read on places' own sites: the rest are the
+    registry's and the lists', and a build's log can then be held against the places reader's own count."""
+    on_sites = sum(1 for r in regs["regulars"] if r.get("origin") == "found")
+    return f"{len(regs['regulars'])}" + (f", {on_sites} of them read on places' own sites" if on_sites else "")
+
+
 async def regulars_with_places(svc: SlompService, now: datetime, log=print) -> tuple[dict, dict]:
     """(the regular deals' file, the pages for a person to check). The places' sites are read first, because the deals
     found there join the regular deals; they are an extra, and the site is built and published without them if their
@@ -897,7 +904,7 @@ async def build(out: Path, now: Optional[datetime] = None, anchor_mi: float = AN
         onl = await online_task if online_task else {}
         sal = await sales_task if sales_task else None
         top = await top_file(svc, now, online)
-        log(f"regular deals: {len(regs['regulars'])}; promotions: {len(promos['items'])} offers; "
+        log(f"regular deals: {regulars_count(regs)}; promotions: {len(promos['items'])} offers; "
             f"home page: {len(top['candidates'])} candidates for its biggest deals")
         for line in feed_lines(getattr(svc, "feeds", None)):
             log(line)

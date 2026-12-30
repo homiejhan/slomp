@@ -497,8 +497,11 @@ How the lines of a page belong together is most of the reading:
   open, as often as not), and no offer takes its days from the last row of one. Days with hours on a line above the
   deal's name are not the deal's, unless its name stands above them too; a day's own heading over the name is. A line
   that gives a price day by day, two prices or more beside days that differ ("$16.99 Monday - Friday • $18.99
-  Saturday"), is no heading for the line under it; a day's own line in a list ("Wednesday: $10 burgers") still is. "All day"
-  against a deal's own hours marks another block's name, or a line about something else.
+  Saturday"), is no heading for the line under it; a day's own line in a list ("Wednesday: $10 burgers") still is.
+  "All day" against a deal's own hours marks another block's name, or a line about something else. A line of parts
+  set apart by slashes, bars or dots is read a part at a time when each part that states an offer names its own days
+  and its own item and the parts name different days ("Hand tossed pizza / $2.99 Taco Tuesdays / Karaoke Tuesday /
+  Open mic Wednesday"): it lists what a place has on, and its offer is one day's. A table's row keeps together.
 - **Prices.** A price in a block of its own belongs to the item before it, as a menu sets it, unless the first such
   price comes straight after the deal's hours, the words "happy hour", or a sentence that says when the deal runs
   or a note ("Dine-in Only") with another price a line or two on: then each price is on top of its item, for as long
@@ -555,7 +558,7 @@ doubt. The second (247) read 150 more: 34 deals at 21 places, 26 right. The firs
 were written from the log's readings and did not take; the log now gives each deal's lines as the page has them.
 The third (248), with the rules changed again, shows 32 deals at 23 places, each read as its lines state. Build 251
 listed every deal with its lines: 71 at 44 of the 900 places read by then, 68 of them right. From build 248 to build
-254 the reader showed 76 new readings, 9 of them wrong or poor when first shown. One of the nine read right by its
+255 the reader showed 86 new readings, 10 of them wrong or poor when first shown. One of the ten read right by its
 lines: the next build read the same offer under the next day, because the page prints the day it is read.
 
 ---

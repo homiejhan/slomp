@@ -3320,6 +3320,50 @@ doubt. A site's deals are looked for afresh only when one of them is gone or the
 to a page the reader already knows is found late. The adidas page at DealNews still answers "not found" for its
 second page, as in the two builds before; what its first page gave is kept.
 
+### Build 255 (Dec 30), the first with the changes above
+
+It ran on main at 5a3b813 (rules number 8). `places' own sites: 4161 independent places on the map with a site of
+their own; 1498 known (211 read in this build, the rest remembered), 2663 wait for a later build; 68 state a standing
+deal (107 deals), 168 name one without its days or its offer`. Regular deals 404. No error and no traceback. The
+build took 22 minutes against 13: the shops' reader had 390 sites due where it had 112 (the map of shops was read
+again), and the places' reading took 147 seconds of it.
+
+**What was to be seen on a real build.**
+
+- **The eleven hidden deals are back.** All five sites answered and were read again. Haymaker's seven, Adair's
+  Saloon's, Commissary's and TLC's read word for word as in build 253, and Hummers Sports Cafe's no longer ends in
+  "Specials".
+- **No site was silent**, so the log has no "not read again:" line and its first line counts nothing apart. Those
+  lines are tested and have not yet been seen on a build.
+- **Regular deals: 404, where 299 and 107 make 406.** The log gave one number. Run here, all 107 readings pass the
+  two steps between a reading and a regular deal, and the log's lines on the registry's evidence show that the
+  regular deals were put together after the places had been read. So the registry's and the lists' share is 297, two
+  fewer than in builds 243 to 254; which two the log does not say. That share has moved before (305 on Dec 25). The
+  count now says how many of the regular deals were read on places' own sites, so the next log settles it.
+- **Mad Dogs British Pub is under Wednesday still**, as it had to be: the build ran on Wednesday afternoon, Texas
+  time. It is read again a day to a day and a half later.
+
+**Every reading the log lists: 107.**
+
+- 97 read again. 96 are the same word for word, with the same lines, as in the last build that read them (86 in
+  build 254, 10 in build 253). 1 is Hummers', changed as meant.
+- 10 new, from 7 sites. 9 are read as their lines state (Bender Bar & Grill, Kork Wine Bar, Maggie's RnR 2, Midtown
+  Lounge SA, MoMo's Pasta 2, Roots Bistro's "$2.99 Taco Tuesday all day", Wildfire).
+- **1 is wrong: Roots Bistro, "Tuesday to Sunday: Hand tossed pizza / $2.99 Taco Tuesdays / Karaoke Tuesday / Open
+  mic Wednesday / Live bands Thursday to Sunday / Rotating craft beer / ...".** The page runs a line of what the place
+  has on, its parts set apart by slashes, and the reader took the whole line as one offer on every day it names.
+- So 104 read as their lines state, 2 wrong (this one, and Mad Dogs', which waits for its day to move), and Texas
+  Firehouse's Saturday line in doubt as before.
+
+**Changed** (a test for each; 418 pass on Python 3.12 and 3.13; the 122 sites read before give the same readings;
+of the 230 lines and offers of builds 251 to 255 the new rule takes apart this one alone). The rules' number is 9:
+
+- **A line of parts is read a part at a time** when each part that states an offer names its own days and its own
+  item, and the parts name different days. Roots Bistro's one offer keeps to Tuesday. "Monday: $5 burgers | Tuesday:
+  $2 tacos" is two deals. A table's row keeps together (its offer names no day of its own), and so does a price
+  given day by day (no part names an item).
+- **The log's count of regular deals says how many were read on places' own sites.**
+
 ### Build 243 (Dec 26), the first after the centers and robots.txt change
 
 Read from its log, as the project's rules ask after a merge. It ran on main at 1f6af7f, and the build took 33 minutes.
