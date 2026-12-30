@@ -76,14 +76,16 @@ MAX_PAGES = 3                # pages read from one site
 PER_SITE = 8                 # deals kept from one site: one for each day of a week's list, and its happy hour
 KEY = "places:"              # what is remembered of a site is kept under this and its host
 NEAR_MI = 0.3                # a place of the same name this near a registry entry's place is that place
-RULES = 7                    # raised when the reading changes: what was read under older rules is not shown, and is read
+RULES = 8                    # raised when the reading changes: what was read under older rules is not shown, and is read
 #                              again. 2 (Dec 27, 2026): a table of hours is no deal's days; a menu under an offer is not it.
 #                              3 (Dec 27): hours above a deal's name are not its hours; another deal's title; deals at two places.
 #                              4 (Dec 28): a price set above its item, after a sentence that says when the deal runs.
 #                              5 (Dec 29): nothing in the reading; every deal is read once more so the log lists them all.
 #                              6 (Dec 29): a line that names another deal ends an offer; hours on the offer's later lines.
 #                              7 (Dec 30): a priced line of days is no heading; "all day" against a deal's hours; a note
-#                              before prices set above their items; an offer that has its item is not run on
+#                              before prices set above their items; an offer that has its item is not run on.
+#                              8 (Dec 30): only a line of prices day by day is no heading, not any line of days
+#                              with a price
 
 # --- the map -----------------------------------------------------------------------------------------------------
 def registry_places(path) -> list[tuple[str, float, float]]:
@@ -391,6 +393,18 @@ def _plain(text: str) -> str:
                   flags=re.I)
 
 
+def _prices_by_day(line: str) -> bool:
+    """A line that gives a price day by day: two prices or more, and days that differ beside them ("$16.99 Monday -
+    Friday • $18.99 Saturday"). "Wednesday: $10 burgers, $5 margaritas" names one day, and is that day's line."""
+    text = _A_CHARGE.sub(" ", line)
+    prices = list(_PRICE.finditer(text))
+    if len(prices) < 2:
+        return False
+    cuts = [0, *(at for m in prices for at in (m.start(), m.end())), len(text)]
+    said = [tuple(days_of(text[cuts[k]:cuts[k + 1]])) for k in range(0, len(cuts), 2)]      # the words between prices
+    return len({days for days in said if days}) >= 2
+
+
 def _hours(text: str, happy: bool) -> Optional[str]:
     """The deal's hours in words the registry reads ("" for none stated), or None when hours are written that can't be
     read, or that differ from one day to another."""
@@ -618,7 +632,7 @@ def read_lines(lines: list[str], sure: bool, today: date) -> tuple[list[Found], 
         if not near_day:
             continue
         above = lines[near_day[0]]
-        if near_day[0] != i and _PRICE.search(_A_CHARGE.sub(" ", above)) and not (near_cue and near_cue["i"] == near_day[0]):
+        if near_day[0] != i and _prices_by_day(above) and not (near_cue and near_cue["i"] == near_day[0]):
             continue                               # "$16.99 Monday - Friday • $18.99 Saturday" says what a price is on
             #                                        which days: it is no heading for the line under it
         window = _hours(above, False) or ""

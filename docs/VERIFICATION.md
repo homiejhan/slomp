@@ -3230,6 +3230,23 @@ No error and no traceback.
   kind is mended once a build's log shows it, and pages laid out in new ways keep coming: 2,963 places are still to
   be read, 150 a build.
 
+**Checked after the merge of these fixes (Dec 30), before any build had run with them.**
+
+- **Build 253 against the builds before it, reading by reading.** Its 78 readings read again under the rules of
+  Dec 29 were set beside what builds 251 and 252 showed: 76 are the same word for word, with the same lines. The two
+  that differ are the two that were meant to (Patterson Park's Friday, The Lion & Crown's hours), and the one that is
+  gone is The Reserve at The Highland.
+- **One of the four rules was wider than it says.** As merged, the line under *any* line of days with a price took no
+  days from it, unless that line was the deal's own name. A made-up list shows what that loses: under "Wednesday: $10
+  burgers", the line "Kids eat free with an adult entree" was no longer Wednesday's. The rule now asks what Indian
+  Oven's line showed: two prices or more, beside days that differ. The lines of all 91 live readings, read again one
+  by one, and the 122 sites read before give the same readings under the wide rule and the narrow one, so nothing
+  shown has changed. The rules' number goes to 8.
+- **Known, and left until a build shows it.** A line that names a deal and states its offer ("Kids eat free with an
+  adult entree") still lends its name to the next line when that line opens with another day: "Kids eat free...:
+  Thursday: $1 off drafts". This was found by trying lines, not on a place's page. No reading in builds 246 to 253
+  has that form.
+
 ### Build 243 (Dec 26), the first after the centers and robots.txt change
 
 Read from its log, as the project's rules ask after a merge. It ran on main at 1f6af7f, and the build took 33 minutes.

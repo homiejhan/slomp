@@ -496,7 +496,8 @@ How the lines of a page belong together is most of the reading:
   ways, are not guessed at. Lines of nothing but days and hours, one under another, are a table (the hours a place is
   open, as often as not), and no offer takes its days from the last row of one. Days with hours on a line above the
   deal's name are not the deal's, unless its name stands above them too; a day's own heading over the name is. A line
-  that says what a price is on which days ("$16.99 Monday - Friday") is no heading for the line under it. "All day"
+  that gives a price day by day, two prices or more beside days that differ ("$16.99 Monday - Friday • $18.99
+  Saturday"), is no heading for the line under it; a day's own line in a list ("Wednesday: $10 burgers") still is. "All day"
   against a deal's own hours marks another block's name, or a line about something else.
 - **Prices.** A price in a block of its own belongs to the item before it, as a menu sets it, unless the first such
   price comes straight after the deal's hours, the words "happy hour", or a sentence that says when the deal runs
