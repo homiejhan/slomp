@@ -9,6 +9,7 @@ import asyncio
 import json
 import time
 from datetime import date, datetime, timezone
+from zoneinfo import ZoneInfo
 
 from slomp.config import DAY, Settings
 from slomp.db import CachedResponse, Store as DB
@@ -588,6 +589,13 @@ def test_a_found_deal_stands_only_while_its_page_states_it(tmp_path):
     age(3)
     asyncio.run(ps.read_all([site], budget=0, today=TODAY))
     assert [d["offer"] for d in ps.kept(site.host)[0]["deals"]] == ["Happy Hour: $7 wells and half off drafts"]
+    # ...and the build's log lists the new reading, like a first one: nothing is shown that no log has given with its lines
+    pages["https://tavern.example/happy-hour"] = HAPPY.replace("$5 wells", "$8 wells")
+    age(3)
+    got = asyncio.run(ps.read_all([site], budget=0, today=TODAY))
+    assert [(x["offer"], x["again"]) for x in got.new] == [("Happy Hour: $8 wells and half off drafts", False)]
+    age(3)
+    assert asyncio.run(ps.read_all([site], budget=0, today=TODAY)).new == []      # read again and unchanged: not listed
     pages["https://tavern.example/happy-hour"] = "<h1>Happy Hour</h1><p>Back soon.</p>"
     age(3)
     asyncio.run(ps.read_all([site], budget=0, today=TODAY))
@@ -619,41 +627,184 @@ def test_what_was_read_under_older_rules_is_read_again(tmp_path):
     asyncio.run(ps.read_all([tavern, plain], today=TODAY))
     venues, now = Regulars(net.client, net.client.store).venues, datetime.now(timezone.utc)
     assert (ps.need(tavern), ps.need(plain)) == (0, 0) and len(ps.regulars(venues, TODAY, now)[0]) == 1
-    # the rules change (a build showed a wrong reading): the deals read under the old ones are not shown, are read
-    # again in the next build whatever its budget, and the sites that stated none wait their turn
+    # the rules change (a build showed a wrong reading): the deals read under the old ones are read again in the next
+    # build whatever its budget, and stand as they were read until then; the sites that stated none wait their turn
     for site in (tavern, plain):
         data, rec = ps.kept(site.host)
         data["rules"] = P.RULES - 1
         net.client.store.cache_put(P.KEY + site.host, CachedResponse(rec.url, 200, "application/json", rec.url,
                                                                     json.dumps(data).encode(), rec.fetched_at, rec.expires_at))
-    assert (ps.need(tavern), ps.need(plain)) == (1, 3) and ps.regulars(venues, TODAY, now)[0] == []
+    assert (ps.need(tavern), ps.need(plain)) == (1, 3) and len(ps.regulars(venues, TODAY, now)[0]) == 1
     net.calls.clear()
     got = asyncio.run(ps.read_all([tavern, plain], budget=0, today=TODAY))
     assert got.read == 1 and "https://tavern.example/" in net.calls and "https://plain.example/" not in net.calls
     assert [(x["offer"], x["again"]) for x in got.new] == [("Happy Hour: $5 wells and half off drafts", True)]   # in the log again
-    assert ps.kept(tavern.host)[0]["rules"] == P.RULES and len(ps.regulars(venues, TODAY, now)[0]) == 1 and got.lost == []
+    assert ps.kept(tavern.host)[0]["rules"] == P.RULES and len(ps.regulars(venues, TODAY, now)[0]) == 1
+    assert got.lost == [] and got.stale == []
 
-    def older() -> None:
+    def older(days: float = 0.0, due: bool = False) -> None:       # the record as read under the rules before, so long ago
         data, rec = ps.kept(tavern.host)
         data["rules"] = P.RULES - 1
-        net.client.store.cache_put(P.KEY + tavern.host, CachedResponse(rec.url, 200, "application/json", rec.url,
-                                                                      json.dumps(data).encode(), rec.fetched_at, rec.expires_at))
-    # the site does not answer in the build that reads it again: what is remembered is kept as it was, unshown, and the
-    # next build tries again (a deal is not lost for two weeks because a site was slow for one build)
+        data.pop("moved", None)                    # ...and as the reader before Dec 30 wrote it
+        for d in data["deals"]:
+            d["checked_at"] -= days * DAY
+            d.pop("since", None)
+        net.client.store.cache_put(P.KEY + tavern.host, CachedResponse(
+            rec.url, 200, "application/json", rec.url, json.dumps(data).encode(), rec.fetched_at,
+            time.time() - 1 if due else rec.expires_at))
+    # Build 254 (Dec 30): five sites with eleven right deals did not answer in the build that read them again, and
+    # their deals were hidden until they would. What was read stands as it was read, like any deal whose page can't be
+    # read today; the build names the site and why; and the next build tries again.
     older()
     pages["https://tavern.example/"] = 503
     got = asyncio.run(ps.read_all([tavern], budget=0, today=TODAY))
-    kept = ps.kept(tavern.host)[0]
+    kept, rec = ps.kept(tavern.host)
     assert (len(kept["deals"]), kept["rules"], kept["note"]) == (1, P.RULES - 1, "the site answered HTTP 503")
-    assert ps.need(tavern) == 1 and ps.regulars(venues, TODAY, now)[0] == [] and got.lost == [] and got.new == []
-    pages["https://tavern.example/"] = HOME
+    assert len(ps.regulars(venues, TODAY, now)[0]) == 1 and got.lost == [] and got.new == []
+    assert [(x["place"], x["site"], x["deals"], x["note"]) for x in got.stale] == \
+        [("The Tavern", "tavern.example", 1, "the site answered HTTP 503")]
+    assert rec.expires_at - time.time() <= 1.5 * 3600 and (got.with_deal, got.deals) == (1, 1)
+    # ...unless the site turned the reader away (a bot check, its robots.txt): then in two days, as any deal's page is
+    older(due=True)
+    assert ps.need(tavern) == 1
+    data, rec = ps.kept(tavern.host)               # what build 254 left of such a site: no word that it was tried
+    net.client.store.cache_put(P.KEY + tavern.host, CachedResponse(rec.url, 200, "application/json", rec.url, json.dumps(
+        {k: v for k, v in data.items() if k != "tried"}).encode(), rec.fetched_at, time.time() + 2 * DAY))
+    assert ps.need(tavern) == 1 and len(ps.regulars(venues, TODAY, now)[0]) == 1      # tried in the next build, and shown
+    pages["https://tavern.example/"] = Blocked("https://tavern.example/", "the site served a bot check")
     asyncio.run(ps.read_all([tavern], budget=0, today=TODAY))
-    assert len(ps.regulars(venues, TODAY, now)[0]) == 1
-    # ...and a deal the new rules no longer read is said to be gone
+    kept, rec = ps.kept(tavern.host)
+    assert kept["note"] == "the site answered with a bot check" and len(kept["deals"]) == 1 and ps.need(tavern) == 0
+    assert 2 * DAY - 60 <= rec.expires_at - time.time() <= 3 * DAY and len(ps.regulars(venues, TODAY, now)[0]) == 1
+    # a week after its words were last seen the reading stands no longer, and the site is left alone for as long as
+    # any that turns the reader away: it is not asked again build after build
+    older(days=8, due=True)
+    got = asyncio.run(ps.read_all([tavern], budget=0, today=TODAY))
+    kept, rec = ps.kept(tavern.host)
+    assert kept["deals"] == [] and ps.regulars(venues, TODAY, now)[0] == [] and got.stale == [] and ps.need(tavern) == 0
+    assert got.lost == [{"place": "The Tavern", "site": "tavern.example", "note": "the site answered with a bot check"}]
+    assert rec.expires_at - time.time() >= 14 * DAY - 60
+    # a page the reader trips over ends no build: what was read stands under the rules it was read with
+    pages["https://tavern.example/"] = HOME
+    net.client.store.cache_put(P.KEY + tavern.host, CachedResponse("", 200, "", "", b"{}", 0, 0))
+    asyncio.run(ps.read(tavern, TODAY))
     older()
+
+    async def trips(site, today=None):
+        raise TypeError("a page like no other")
+    ps.read = trips
+    got = asyncio.run(ps.read_all([tavern], budget=0, today=TODAY))
+    del ps.read
+    kept = ps.kept(tavern.host)[0]
+    assert (len(kept["deals"]), kept["rules"], kept["note"]) == (1, P.RULES - 1, "the site could not be read (TypeError)")
+    assert len(got.stale) == 1 and len(ps.regulars(venues, TODAY, now)[0]) == 1 and ps.need(tavern) == 0
+    # ...and a deal the new rules no longer read is said to be gone
+    older(due=True)
     pages["https://tavern.example/happy-hour"] = "<h1>Happy Hour</h1><p>Back soon.</p>"
     got = asyncio.run(ps.read_all([tavern], budget=0, today=TODAY))
     assert got.lost == [{"place": "The Tavern", "site": "tavern.example", "note": "it names a deal without its days or its offer"}]
+
+
+KIDS = ("<h1>Specials</h1><p>{day}</p><p>Kids Eat Free Program Rules &amp; Regulations: The Offer: One free kids meal from the "
+        "children's menu with each adult entrée purchased.</p>")
+
+
+def test_a_day_that_moves_from_one_reading_to_the_next_is_not_the_deals(tmp_path):
+    # Build 254 (Dec 30): a pub's page prints the day it is read over its kids-eat-free rules. Build 253 read "Tuesday"
+    # there and build 254 "Wednesday", and the deal was shown for each day in turn.
+    pages = {"https://pub.example/": KIDS.format(day="Tuesday"), "https://bar.example/": KIDS.format(day="Tuesday"),
+             "https://both.example/": "<h2>Specials</h2><p>Tuesday: half off bottles of wine</p>"}
+    net = _Net(tmp_path, pages)
+    ps = PlaceSites(net.client)
+    pub, bar, both = _site("pub.example", name="The Pub"), _site("bar.example", name="The Bar"), _site("both.example", name="Both")
+    venues, now = Regulars(net.client, net.client.store).venues, datetime.now(timezone.utc)
+    shown = lambda site: [(r.schedule.days, r.offer[:13]) for r in ps.regulars(venues, TODAY, now)[0] if r.site == site.host]  # noqa: E731
+
+    def later(site, days: float) -> None:          # what is remembered of the site, this many days on, and due
+        data, rec = ps.kept(site.host)
+        for d in data["deals"]:
+            d["checked_at"], d["since"] = d["checked_at"] - days * DAY, d["since"] - days * DAY
+        for m in data["moved"].values():
+            m["at"] -= days * DAY
+        net.client.store.cache_put(P.KEY + site.host, CachedResponse(rec.url, 200, "application/json", rec.url,
+                                                                    json.dumps(data).encode(), rec.fetched_at, time.time() - 1))
+    for site in (pub, bar, both):
+        asyncio.run(ps.read(site, TODAY))
+    assert [d["days"] for d in ps.kept(pub.host)[0]["deals"]] == [[1]] and len(shown(pub)) == 1
+    # the next reading finds the same offer under another day: it is held back, and a person is told
+    pages["https://pub.example/"] = KIDS.format(day="Wednesday")
+    later(pub, 1)
+    got = asyncio.run(ps.read_all([pub], budget=0, today=TODAY))
+    kept = ps.kept(pub.host)[0]
+    assert kept["deals"] == [] and kept["note"] == P.WHY_MOVED and shown(pub) == []
+    assert got.lost == [{"place": "The Pub", "site": "pub.example", "note": P.WHY_MOVED}]
+    assert [(m["site"], m["why"], m["said"][:9]) for m in ps.to_check()] == [("pub.example", P.WHY_MOVED, "Wednesday")]
+    # it is looked at again a day later, and a day after that: the day moves each time, and the offer is not shown
+    for day in ("Thursday", "Friday"):
+        pages["https://pub.example/"] = KIDS.format(day=day)
+        later(pub, 1)
+        assert ps.need(pub) == 1
+        asyncio.run(ps.read_all([pub], budget=0, today=TODAY))
+        assert ps.kept(pub.host)[0]["deals"] == [] and shown(pub) == []
+    # ...by then the day is the page's own for sure: the site waits its turn like any that states no deal
+    assert ps.need(pub) == 0 and ps.kept(pub.host)[1].expires_at - time.time() >= 30 * DAY - 60
+    later(pub, 31)
+    assert ps.need(pub) == 3
+    # A place that moves its deal to another day for good: held back when the day changes, and shown again once a
+    # reading a day later gives the same day. A reading the same day says nothing: the page would print the same name.
+    pages["https://bar.example/"] = KIDS.format(day="Wednesday")
+    later(bar, 2)
+    asyncio.run(ps.read_all([bar], budget=0, today=TODAY))
+    assert shown(bar) == [] and ps.need(bar) == 0
+    later(bar, 0.4)
+    asyncio.run(ps.read_all([bar], budget=0, today=TODAY))
+    assert shown(bar) == []
+    later(bar, 0.7)
+    asyncio.run(ps.read_all([bar], budget=0, today=TODAY))
+    assert [d["days"] for d in ps.kept(bar.host)[0]["deals"]] == [[2]] and len(shown(bar)) == 1 and ps.kept(bar.host)[0]["moved"] == {}
+    # What build 254 left of the pub: "Wednesday", under the rules before, with none of the fields this watch keeps.
+    # Read again the same day it stands, and is looked at again a day later; that reading finds "Thursday".
+    wed = _site("wed.example", name="The Wed")
+    pages["https://wed.example/"] = KIDS.format(day="Wednesday")
+    asyncio.run(ps.read(wed, date(2026, 12, 30)))
+    data, rec = ps.kept(wed.host)
+    data = {**{k: v for k, v in data.items() if k != "moved"}, "rules": P.RULES - 1,
+            "deals": [{k: v for k, v in d.items() if k != "since"} | {"checked_at": d["checked_at"] - 0.4 * DAY} for d in data["deals"]]}
+    net.client.store.cache_put(P.KEY + wed.host, CachedResponse(rec.url, 200, "application/json", rec.url,
+                                                               json.dumps(data).encode(), rec.fetched_at, rec.expires_at))
+    got = asyncio.run(ps.read_all([wed], budget=0, today=date(2026, 12, 30)))
+    assert [x["days"] for x in got.new] == [[2]] and len(shown(wed)) == 1
+    assert (ps.kept(wed.host)[1].expires_at - time.time()) / DAY <= 1.5            # a Wednesday deal read on a Wednesday
+    pages["https://wed.example/"] = KIDS.format(day="Thursday")
+    later(wed, 1.1)
+    got = asyncio.run(ps.read_all([wed], budget=0, today=date(2026, 12, 31)))
+    assert shown(wed) == [] and got.lost == [{"place": "The Wed", "site": "wed.example", "note": P.WHY_MOVED}]
+    # an offer that stands on two days at once has not moved when the site is read afresh and the page has both
+    pages["https://both.example/"] = ("<h2>Specials</h2><p>Tuesday: half off bottles of wine</p>"
+                                      "<p>Thursday: half off bottles of wine</p>")
+    later(both, 2)
+    asyncio.run(ps.read(both, TODAY))
+    assert sorted(d["days"] for d in ps.kept(both.host)[0]["deals"]) == [[1], [3]] and ps.kept(both.host)[0]["moved"] == {}
+
+
+def test_a_deal_read_on_the_very_day_it_names_is_looked_at_again_the_next_day(tmp_path):
+    # ...which is when a page that prints today's name shows itself. TODAY is a Monday.
+    pages = {"https://mon.example/": "<h2>Specials</h2><p>Monday: half off bottles of wine</p>",
+             "https://tue.example/": "<h2>Specials</h2><p>Tuesday: half off bottles of wine</p>"}
+    net = _Net(tmp_path, pages)
+    ps = PlaceSites(net.client)
+    mon, tue = _site("mon.example", name="Mon"), _site("tue.example", name="Tue")
+    asyncio.run(ps.read_all([mon, tue], today=TODAY))
+    left = lambda site: (ps.kept(site.host)[1].expires_at - time.time()) / DAY      # noqa: E731
+    assert 1 - 0.01 <= left(mon) <= 1.5 and 2 - 0.01 <= left(tue) <= 3
+    # seen on its day again a day later, it is a deal like any other: read again in two days
+    data, rec = ps.kept(mon.host)
+    for d in data["deals"]:
+        d["checked_at"], d["since"] = d["checked_at"] - 1.1 * DAY, d["since"] - 1.1 * DAY
+    net.client.store.cache_put(P.KEY + mon.host, CachedResponse(rec.url, 200, "application/json", rec.url,
+                                                               json.dumps(data).encode(), rec.fetched_at, time.time() - 1))
+    asyncio.run(ps.read_all([mon], budget=0, today=TODAY))
+    assert 2 - 0.01 <= left(mon) <= 3 and len(ps.kept(mon.host)[0]["deals"]) == 1
 
 
 def test_found_deals_join_the_regular_deals(tmp_path):
@@ -740,6 +891,20 @@ def test_a_build_says_what_the_reading_came_to(tmp_path):
         log.clear()
         asyncio.run(place_deals(SimpleNamespace(places=ps), datetime(2026, 12, 28, 18, tzinfo=timezone.utc), log.append))
         assert "  no longer read: The Tavern (tavern.example): it names a deal without its days or its offer" in log
+        # ...and a site that did not answer when it was due under the new rules is named, with why: its deals stand as
+        # they were read, and the first line counts them apart
+        net.pages["https://tavern.example/happy-hour"] = HAPPY
+        asyncio.run(ps.read(_site(), TODAY))
+        data, rec = ps.kept("tavern.example")
+        net.client.store.cache_put(P.KEY + "tavern.example", CachedResponse(rec.url, 200, "application/json", rec.url, json.dumps(
+            {**data, "rules": P.RULES - 1}).encode(), rec.fetched_at, rec.expires_at))
+        net.pages["https://tavern.example/"] = 503
+        log.clear()
+        asyncio.run(place_deals(SimpleNamespace(places=ps), datetime(2026, 12, 28, 18, tzinfo=timezone.utc), log.append))
+        read_on = datetime.fromtimestamp(data["deals"][0]["checked_at"], ZoneInfo("America/Chicago"))
+        assert "1 state a standing deal (1 deals, 1 of them at 1 sites not read again yet), " in log[0]
+        assert f"  not read again: The Tavern (tavern.example): the site answered HTTP 503; 1 deal as read on {read_on:%b} {read_on.day}" in log
+        assert not [x for x in log if x.startswith(("  found", "  no longer read"))]
     finally:
         P.PLACES_PER_BUILD = real
 

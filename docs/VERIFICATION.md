@@ -3247,6 +3247,79 @@ No error and no traceback.
   Thursday: $1 off drafts". This was found by trying lines, not on a place's page. No reading in builds 246 to 253
   has that form.
 
+### Build 254 (Dec 30)
+
+It ran on main at cd4c5a4, with the four fixes above (rules number 7). `places' own sites: 4161 independent places
+on the map with a site of their own; 1348 known (209 read in this build, the rest remembered), 2813 wait for a later
+build; 61 state a standing deal (97 deals), 156 name one without its days or its offer`. Regular deals 385: 299 and
+86 of these 97. No error and no traceback. Outside the places reader the log shows nothing new. The live ads went
+from 361 to 275 with all 302 anchors read and no fewer deals in them (9,235, against 9,070): the week's ads turning
+over, since Houston has 38 ads from 28 merchants where it had 45 from 30.
+
+**The four fixes, on the real pages.**
+
+| | |
+|---|---|
+| Indian Oven | gone, as meant: "its pages state no standing deal" |
+| Rainbow Lodge | gone, as meant, and listed for a person |
+| The Rabbit Hole | read as "Wednesday (4pm-7pm): 50% off Select Whiskey / Bourbon", as meant |
+| Hummers Sports Cafe | not known: its site did not answer in this build |
+| Toro Kitchen and Bar | **not as meant.** The wrong prices are gone, and so is the deal: the site is listed for a person ("it gives the days but not what the offer is"). The rule for prices set above their items after a note reads the page as the log's lines had let it be pictured, and the page is not that page |
+
+**Every reading the log lists, held against build 253's and against its lines: 86.**
+
+- 76 read again. 71 are the same word for word, with the same lines. 3 are the same deals read from another page of
+  the same site (Songkran twice, Patterson Park once): these sites' front pages show the day's special, Tuesday's on
+  Tuesday and Wednesday's on Wednesday, and their specials pages have them all. 1 is The Rabbit Hole's.
+- **1 is wrong, and was wrong in build 253 too: Mad Dogs British Pub.** Build 253 read "Tuesday / Kids Eat Free
+  Program Rules & Regulations: ..." and build 254 "Wednesday / Kids Eat Free Program Rules & Regulations: ...". The
+  page prints the day it is read. By its lines alone the reading had looked right.
+- 10 new, from 5 sites. 9 are read as their lines state (Coco Beach Plano 3, Foxhole Culinary Tavern 2, Jack &
+  Ginger's, Texas Firehouse 2, Vickery Park). 1 is in doubt: Texas Firehouse's "Saturday Drink Specials: Buy One,
+  Get One Free Pizza Special", a pizza offer under a heading for drinks.
+- So 84 read as their lines state, 1 wrong, 1 in doubt. No offer has the form of the weakness noted above.
+
+**Eleven right deals were hidden, and the log did not say so.** Five sites did not answer when they were read again
+under the new rules: Haymaker (7 deals), Adair's Saloon, Commissary, TLC and Hummers Sports Cafe. A deal read under
+older rules was not shown until its site had been read again, so their 11 deals left the page; they are in the 97 and
+not in the 385. The log has no line for them. This runner was turned away more than the ones before it: among the
+sites read for the first time, 29 answered with a bot check, against 12 and 18 in the two builds before, and 19
+connections failed, against 7 and 13. A change of rules has cost right deals this way before (Lost & Found's in
+build 250, one site of 41; none in builds 251 and 253; five sites of 59 here), and the rules have changed in most
+builds this week.
+
+**Changed** (a test for each; 416 pass on Python 3.12 and 3.13; the 122 sites read before and the lines of all 104
+live readings of builds 251 to 254 give the same readings). The rules' number is 8:
+
+- **A deal read under older rules stands as it was read until its site is read again.** The next build reads every
+  such site; one that does not answer keeps its deals as last read, for the 7 days any page that can't be read gets.
+  What is given up: a reading a fix was written for stays a build longer when its own site is the one that does not
+  answer.
+- **The log names them**, each with why it was not read and since when its deals stand: "not read again: The
+  Tavern (tavern.example): the site answered HTTP 503; 1 deal as read on Dec 28". The first line counts them apart:
+  "(97 deals, 11 of them at 5 sites not read again yet)".
+- **A site that does not answer is not asked build after build without end.** It had been: a deal's site that turned
+  the reader away after a change of rules was tried in every build for as long as the rules stayed changed. Now the
+  next build after a failure, in 2 days after a bot check or a robots.txt refusal, and when its deals are a week old
+  it is left alone for as long as any site that turns the reader away.
+- **A page the reader trips over keeps its deals under the rules they were read with**, where it had stamped them
+  with the new number.
+- **A new reading on a site read before is listed in the log like a first one.** Only first readings and readings
+  after a change of rules were, so a page that changed its offer between two readings was shown without a line, and
+  once the rules stop changing nothing but new sites would have been listed.
+- **A day that moves is not the deal's.** The same offer under one day at one reading and under another at the next
+  is held back and listed for a person ("the day it gives changes from one reading to the next"). It stands again
+  once two readings a day apart give it the same day, so a place that moves its deal for good loses a day. After
+  three moves the site waits its turn like any that states no deal.
+- **A deal read on the very day it names is read again the next day**, which is when a page that prints today's name
+  shows itself. Mad Dogs' reading will be held back by the first build that reads it on another day than the last.
+- With these goes the narrowed price-by-day rule (the note above).
+
+**Left.** Toro Kitchen and Bar and Rainbow Lodge are for a person to read. Texas Firehouse's Saturday line stays in
+doubt. A site's deals are looked for afresh only when one of them is gone or the rules change, so a deal a place adds
+to a page the reader already knows is found late. The adidas page at DealNews still answers "not found" for its
+second page, as in the two builds before; what its first page gave is kept.
+
 ### Build 243 (Dec 26), the first after the centers and robots.txt change
 
 Read from its log, as the project's rules ask after a merge. It ran on main at 1f6af7f, and the build took 33 minutes.

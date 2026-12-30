@@ -727,5 +727,6 @@ places at a time. Step 3 of `RESEARCH-outward-search.md` reads every such place 
    the reader's 17 readings were right. A page that names a deal without stating it in full goes to
    `data/places-to-check.json` with the reason, for a person.
 
-The build log reports the map, the sites read and remembered, why no deal was read at the others, and each deal a
-build finds with its page.
+The build log reports the map, the sites read and remembered, why no deal was read at the others, each deal a
+build finds with its page and its lines, each site whose deal is gone, and each site whose deals stand as last read
+because it did not answer.
