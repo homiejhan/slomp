@@ -3364,6 +3364,48 @@ of the 230 lines and offers of builds 251 to 255 the new rule takes apart this o
   given day by day (no part names an item).
 - **The log's count of regular deals says how many were read on places' own sites.**
 
+### Build 256 (Dec 31)
+
+It ran on main at 5a3b813, the code of build 255, four hours before the change above was merged. `places' own sites:
+4161 independent places on the map with a site of their own; 1648 known (150 read in this build, the rest
+remembered), 2513 wait for a later build; 79 state a standing deal (129 deals), 179 name one without its days or its
+offer`. Regular deals 425. No error and no traceback. The rules had not changed, so no site was read again: the log
+lists the 22 new readings, from 11 sites.
+
+- **21 are read as their lines state**: Alfonso's Italian Restaurant, Butler's Martini Bar, Dandelion Cafe 5, El Alma
+  South, Kotta Sushi Lounge 3, Lit Arcade Bar, Mignon, Pappa's Delta Blues Smokehouse, Pinthouse Pizza, Rooster's
+  Roadhouse 5, and Shaw's Patio Bar and Grill's Thursday.
+- **Two of the 21 name the very day they were read, under a heading of that day alone**: Alfonso's "Wednesday / $3
+  off baked vegetable lasagna" and Kotta's "Wednesday / Half price on every wine by bottle", on a page called
+  daily-special. The build ran on a Wednesday evening, Texas time. If those pages print the day they are read, the
+  next reading holds the deals back; it comes with the next build, which reads every site again.
+- One is shown poorly: Pappa's happy hour is a long sentence, and what is shown stops before its prices ("...and a
+  cold…").
+- **1 is wrong: Shaw's Patio Bar and Grill, "Tuesday to Saturday: Enjoy our dog friendly patio everyday, Tuesday
+  Trivia, Open Mic & Margarita specials on Wednesday, $4 Texas Drafts & $5 Wine specials every Thursday, Karaoke
+  Fridays and Live Music ... on Saturday".** It is Roots Bistro's line again, as a sentence: what the place has on,
+  day by day, with commas where the bistro's has slashes.
+- **Regular deals: 425, where 299 and 129 make 428.** As in build 255, all 129 pass the steps to a regular deal when
+  run here. One more page of registry evidence reads "the page no longer says this" in this build (scholzgarten.com).
+  The next log, the first with the new count line, says which share it is.
+
+**Changed** (a test for each; 418 pass on Python 3.12 and 3.13). The rules' number is 10:
+
+- **A sentence whose clauses each name their days is read a clause at a time**, under the same conditions as a line
+  of parts: each clause that states an offer names its own days and its own item, and the clauses name different
+  days. Shaw's priced clause is Thursday's alone, and is not shown from there: a price without a deal's name is no
+  offer by the reader's rules, and Thursday's deal is read from the place's specials page, where it has a name.
+- **An offer's own items keep together.** The first form of this rule took commas like slashes, and on the sites
+  read before it cut Bryan Street Tavern's Thursday offer at its first comma ("...with $4 well drinks, Fireball
+  shots, ...", a sentence that goes on to speak of the weekend). So the clauses of a sentence are taken apart only
+  when every one of them names days.
+- **Held against what was read before:** the 122 sites give the same readings but one, and that one is new and
+  right: HT Seafood Company's "Wednesdays Crab Legs for $12", which a person had written down from the same page
+  ("We offer daily specials. Mondays $1 Gulf Coast oysters, Wednesdays Crab Legs for $12, and Happy Hour Specials
+  Mon-Fri ..." had been one line, and listed for a person). Of the 137 live readings of builds 251 to 256 the rule
+  changes Shaw's alone, and of the 561 lines and offers in the logs of builds 245 to 256 it takes apart Roots
+  Bistro's and Shaw's.
+
 ### Build 243 (Dec 26), the first after the centers and robots.txt change
 
 Read from its log, as the project's rules ask after a merge. It ran on main at 1f6af7f, and the build took 33 minutes.
