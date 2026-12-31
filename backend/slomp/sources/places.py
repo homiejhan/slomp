@@ -82,7 +82,7 @@ MAX_PAGES = 3                # pages read from one site
 PER_SITE = 8                 # deals kept from one site: one for each day of a week's list, and its happy hour
 KEY = "places:"              # what is remembered of a site is kept under this and its host
 NEAR_MI = 0.3                # a place of the same name this near a registry entry's place is that place
-RULES = 10                   # raised when the reading changes: what was read under older rules is read again in the next
+RULES = 11                   # raised when the reading changes: what was read under older rules is read again in the next
 #                              build, and stands as it was read until then.
 #                              2 (Dec 27, 2026): a table of hours is no deal's days; a menu under an offer is not it.
 #                              3 (Dec 27): hours above a deal's name are not its hours; another deal's title; deals at two places.
@@ -94,7 +94,8 @@ RULES = 10                   # raised when the reading changes: what was read un
 #                              8 (Dec 30): only a line of prices day by day is no heading, not any line of days
 #                              with a price; a day that moves from one reading to the next is held back.
 #                              9 (Dec 30): a line of parts, each offer with its own day and item, is read a part at a time.
-#                              10 (Dec 31): ...and so is a sentence whose clauses each name their days
+#                              10 (Dec 31): ...and so is a sentence whose clauses each name their days.
+#                              11 (Dec 31): a deal with its own days is not named after the deal told on the line above
 
 # --- the map -----------------------------------------------------------------------------------------------------
 def registry_places(path) -> list[tuple[str, float, float]]:
@@ -693,6 +694,18 @@ def read_lines(lines: list[str], sure: bool, today: date) -> tuple[list[Found], 
         near_day = day if day and (i == day[0] or i - day[2] <= (3 if near_cue and day[0] >= near_cue["i"] else 1)) else None
         if not near_day:
             continue
+        if near_cue and near_cue["i"] != i and near_day[0] == i:
+            # A line with days and an offer of its own, under a line that names a deal and states that deal's offer.
+            # It is another deal, read and not under that name, in two cases. The name's line was read as a deal of
+            # another day ("Wednesday: ..." / "Kids eat free with an adult entree" / "Thursday: $1 off drafts"). Or
+            # the line tells its offer first and its days after, as a deal of its own does ("Happy Hour, $6
+            # Margaritas, $6 house Wine" / "$6 house Margaritas! every Wednesday, 3-10pm"); a line that opens with
+            # days and hours gives the named deal's own ("Ladies Night: $5 martinis" / "Every Thursday 6 - 10pm...").
+            first = min((m.start() for m in (_OFF.search(line), _HH_PRICE.search(line), _PRICE.search(line)) if m), default=0)
+            told_first = bool(_ANY_DAY.search(line)) and first < _ANY_DAY.search(line).start()
+            if (near_cue.get("read") is not None and set(near_cue["read"]) != set(near_day[1])) or \
+                    (near_cue["offer"] and near_cue["days"] is None and told_first):
+                near_cue = {**near_cue, "promo": False, "happy": False}
         above = lines[near_day[0]]
         if near_day[0] != i and _prices_by_day(above) and not (near_cue and near_cue["i"] == near_day[0]):
             continue                               # "$16.99 Monday - Friday • $18.99 Saturday" says what a price is on
@@ -761,6 +774,8 @@ def read_lines(lines: list[str], sure: bool, today: date) -> tuple[list[Found], 
                 "led": led and not strong,         # ...and is worded as an offer, the price first
                 "listed": promo or bool(_HH_PRICE.search(line)),       # prices listed below belong to it
                 "name": name}
+        if promo and label == i and near_day[0] != i:
+            near_cue["read"] = near_day[1]         # the name's own line is this deal, on the days of a line above it
         take(i)
     close()
     found = [f for f in found if (f.name, frozenset(f.days)) not in twice]       # said once right and once not: not shown

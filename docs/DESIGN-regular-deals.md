@@ -514,6 +514,12 @@ How the lines of a page belong together is most of the reading:
   it is the menu. A line that opens with another deal's own name ("Steak Frites Night - ..."), or names another deal
   ("$1 Wing Night" under a ladies' night), is that deal's. Hours on a later line of the offer are the deal's when it
   has none.
+- **Which name.** A line with days and an offer of its own, under a line that names a deal and states that deal's
+  offer, is another deal and is not shown under that name in two cases: it tells its offer first and its days after
+  ("Happy Hour, $6 Margaritas, $6 house Wine" / "$6 house Margaritas! every Wednesday, 3-10pm"), or the name's own
+  line was read as a deal of another day ("Wednesday: ..." / "Kids eat free with an adult entree" / "Thursday: $1 off
+  drafts"). A line that opens with days and hours gives the named deal's own ("Ladies Night: $5 martinis" / "Every
+  Thursday 6 - 10pm, $2 off wine too"), and a name that states no offer stands over each day's line under it.
 - **Which place.** Deals that say which place each is at ("Monday at Montrose", "Tuesday at Washington"), and name
   two, make the site several places' site, and it is left.
 - **One deal.** The same offer at the same hours on several days is one deal on those days.
@@ -560,8 +566,9 @@ doubt. The second (247) read 150 more: 34 deals at 21 places, 26 right. The firs
 were written from the log's readings and did not take; the log now gives each deal's lines as the page has them.
 The third (248), with the rules changed again, shows 32 deals at 23 places, each read as its lines state. Build 251
 listed every deal with its lines: 71 at 44 of the 900 places read by then, 68 of them right. From build 248 to build
-256 the reader showed 108 new readings, 11 of them wrong or poor when first shown. One of the eleven read right by
-its lines: the next build read the same offer under the next day, because the page prints the day it is read.
+257 the reader showed 117 new readings, 12 of them wrong or poor when first shown. One of the twelve read right by
+its lines: the next build read the same offer under the next day, because the page prints the day it is read. Since
+Dec 31 such a day is watched, and build 257 held that reading back.
 
 ---
 

@@ -332,6 +332,30 @@ def test_what_build_255_showed_a_line_that_lists_several_things():
         assert P._statements(line) == [line]
 
 
+def test_what_build_257_showed_a_deal_named_after_the_card_above_it():
+    # Dec 31. A patio bar's specials page gives each deal as a card. The happy hour's card states its offers, and the
+    # card under it was shown as "Happy Hour: $6 house Margaritas! every Wednesday, 3-10pm...". A line that tells its
+    # offer first and its days after is a deal of its own.
+    page = ("<p>Happy Hour, $6 Margaritas, $6 house Wine, $5 Well Drinks, $4 Domestic Beer</p>"
+            "<p>$6 house Margaritas! every Wednesday, 3-10pm. Add a flavor for only $2 more.</p>")
+    assert deals(page) == [([2], "3:00 pm - 10:00 pm", "$6 house Margaritas! every Wednesday, 3-10pm. Add a flavor for only $2 more")]
+    # ...and so is a day's line under a name whose own line was read as a deal of another day
+    page = "<h2>Daily Specials</h2><p>Wednesday: $10 burgers</p><p>Kids eat free with an adult entree</p><p>Thursday: $1 off drafts</p>"
+    assert deals(page) == [([2], "", "Wednesday: $10 burgers"), ([2], "", "Kids eat free with an adult entree"),
+                           ([3], "", "Thursday: $1 off drafts")]
+    page = """<p>Friday plans? Consider them poured.</p><p>Grab your girls and join us for Ladies Night at the Park! $8 Espresso
+        Martinis</p><p>Saturday: $5 mimosas until 3pm</p>"""
+    assert deals(page)[1] == ([5], "until 3:00 pm", "Saturday: $5 mimosas until 3pm")
+    # What keeps its name: a line that opens with days and hours gives the named deal's own, and a name that states no
+    # offer of its own stands over each day's line
+    page = "<p>Ladies Night: $5 martinis</p><p>Every Thursday 6pm - 10pm, $2 off wine too</p>"
+    assert deals(page) == [([3], "6:00 pm - 10:00 pm", "Ladies Night: $5 martinis: Every Thursday 6pm - 10pm, $2 off wine too")]
+    page = "<p>Happy Hour $5 wells</p><p>Monday - Friday 3-6pm: $2 off drafts</p>"
+    assert deals(page) == [(WEEKDAYS, "3:00 pm - 6:00 pm", "Happy Hour $5 wells: Monday - Friday 3-6pm: $2 off drafts")]
+    page = "<h2>Happy Hour</h2><p>Monday: $2 off drafts 3-6pm</p><p>Tuesday: $3 wells 3-6pm</p>"
+    assert [d[2] for d in deals(page)] == ["Happy Hour: Monday: $2 off drafts 3-6pm", "Happy Hour: Tuesday: $3 wells 3-6pm"]
+
+
 def test_what_is_not_a_standing_deal_is_not_read_as_one():
     for page in (
             # points and sign-ups; a hotel's room rate; a code for ordering online
