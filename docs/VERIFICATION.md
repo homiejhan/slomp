@@ -3406,6 +3406,54 @@ lists the 22 new readings, from 11 sites.
   changes Shaw's alone, and of the 561 lines and offers in the logs of builds 245 to 256 it takes apart Roots
   Bistro's and Shaw's.
 
+### Build 257 (Dec 31), the first on the rules of Dec 30 and 31
+
+It ran on main at f290399 (rules number 10), on a Thursday morning, Texas time. `places' own sites: 4161 independent
+places on the map with a site of their own; 1798 known (229 read in this build, the rest remembered), 2363 wait for a
+later build; 82 state a standing deal (135 deals), 192 name one without its days or its offer`, and `regular deals:
+431, 135 of them read on places' own sites`. No error and no traceback, and nothing new outside the places reader.
+
+**What was to be seen on a real build.**
+
+- **The count is whole.** All 135 of the places' deals are among the regular deals, and the registry's and the
+  lists' share is 296. So it was 297 and 296 in builds 255 and 256, and no reading was lost on its way to the page.
+- **Mad Dogs British Pub is held back**: "no longer read: Mad Dogs British Pub (maddogs.net): the day it gives
+  changes from one reading to the next", and it is listed for a person. Its page said Thursday where the last
+  reading had Wednesday. It is the first real case of a day that moves, and the watch caught it at the first
+  reading on another day.
+- **Alfonso's and Kotta Sushi Lounge's Wednesday deals stood.** Read on a Thursday, their pages still say Wednesday:
+  the day is the deal's.
+- **Roots Bistro's line and Shaw's sentence are gone**, and each place's own deal stays ("$2.99 Taco Tuesday all
+  day"; "Thirsty Thursday at Shaw's! ...").
+- **No site was silent**, so the "not read again:" lines have still not been seen on a build.
+
+**Every reading the log lists: 135.**
+
+- 127 read again. 122 are the same word for word, with the same lines. 4 are the same deals told otherwise: Cedar
+  Door's page breaks its happy hour into three lines where it had one; Foxhole's Wednesday deal is read from its
+  specials page now that its front page shows Thursday's; Songkran's front page words its Wednesday deal anew;
+  Maggie's RnR's lines begin with "Thursday" where they began with "Wednesday" (its page lists the week from today,
+  and the deal is Monday to Friday as before).
+- **1 is new on a site read before, and poorly named: Shaw's "Happy Hour: $6 house Margaritas! every Wednesday,
+  3-10pm...".** The day, the hours and the offer are the card's own. The name is the card's above it ("Happy Hour,
+  $6 Margaritas, $6 house Wine, $5 Well Drinks, $4 Domestic Beer"). This is the weakness noted on Dec 30, on a
+  place's page for the first time.
+- 8 new, from 4 sites, all read as their lines state: Chicken N Pickle, CoffeeTrend, Trash Panda Drinking Club 5,
+  Twin Peaks. Chicken N Pickle's and Twin Peaks' are branches of places with several; the map marks neither as a
+  chain's, each has a page of its own, and the reading is that page's. The registry has neither.
+- So 134 are read as their lines state and 1 is poorly named. The doubts of before stand (Texas Firehouse's
+  Saturday line among them).
+
+**Changed** (a test for each; 419 pass on Python 3.12 and 3.13; the 122 sites read before give the same readings;
+of the 149 live readings of builds 251 to 257 the rule changes Shaw's alone). The rules' number is 11:
+
+- **A deal with days and an offer of its own is not named after the deal told on the line above** when it tells its
+  offer first and its days after, as Shaw's card does, or when the name's own line was read as a deal of another day
+  (the list tried on Dec 30: "Kids eat free with an adult entree" no longer names Thursday's line).
+- **What keeps its name:** a line that opens with days and hours gives the named deal's own ("Ladies Night: $5
+  martinis" / "Every Thursday 6pm - 10pm, $2 off wine too"), and a name that states no offer of its own stands over
+  each day's line. The first form of the rule took the name from both, and was narrowed before it was merged.
+
 ### Build 243 (Dec 26), the first after the centers and robots.txt change
 
 Read from its log, as the project's rules ask after a merge. It ran on main at 1f6af7f, and the build took 33 minutes.
