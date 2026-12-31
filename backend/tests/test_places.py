@@ -308,6 +308,28 @@ def test_what_build_255_showed_a_line_that_lists_several_things():
         assert P._statements(line) == [line]
     page = "<h2>Happy Hour</h2><table><tr><td>Monday - Friday</td><td>3pm - 6pm</td><td>$5 wells</td></tr></table>"
     assert deals(page) == [(WEEKDAYS, "3:00 pm - 6:00 pm", "Happy Hour: Monday - Friday | 3pm - 6pm | $5 wells")]
+    # Build 256 (Dec 31): the same in a sentence, its parts set apart by commas. A patio bar's front page was read as
+    # one deal from Tuesday to Saturday. Its priced part is Thursday's alone, and the deal is read from the specials
+    # page, where it has a name.
+    weekly = ("Enjoy our dog friendly patio everyday, Tuesday Trivia, Open Mic &amp; Margarita specials on Wednesday, $4 Texas "
+              "Drafts &amp; $5 Wine specials every Thursday, Karaoke Fridays and Live Music paired with Keep the Pint Nights on "
+              "Saturday.")
+    assert P._statements(weekly.replace("&amp;", "&"))[3] == "$4 Texas Drafts & $5 Wine specials every Thursday"
+    assert deals(f"<p>{weekly}</p>") == []
+    assert deals(f"<p>{weekly}</p><p>Thirsty Thursday at the Patio! $5 select Texas Drafts 3-10pm.</p>") == \
+        [([3], "3:00 pm - 10:00 pm", "Thirsty Thursday at the Patio! $5 select Texas Drafts 3-10pm")]
+    assert deals("<p>Half off bottles of wine on Mondays, and $5 martinis on Tuesdays.</p>") == \
+        [([0], "", "Half off bottles of wine on Mondays")]
+    # What keeps together in a sentence: an offer's own items, told with commas too (a tavern's Thursday line, which
+    # goes on to talk of the weekend), a deal's days and hours with its offers, a list of prices, the terms of an offer
+    for line in ("$4 Thursday drink specials! Thursdays are easy at the Tavern with $4 well drinks, Fireball shots, and "
+                 "Miller Lite drafts all night, so kick off the weekend early.",
+                 "Happy hour Monday - Thursday 3-6pm, Friday 3-7pm: $5 wells",
+                 "Industry Tuesday: $7 Fireball, $7 Espolon, $7 Deep Eddy, $8 Rumple, $8 Jameson, & $9 Shifty",
+                 "Kids eat free Monday through Wednesday, 4:00 PM - 7:00 PM! Valid for children 10 and under. Dine-in only.",
+                 "Every Monday through Friday from 3 to 6 pm, join us for Southern favorites, handcrafted cocktails, and a cold "
+                 "beer. Appetizers start at $5.95 and beer starts at $3!"):
+        assert P._statements(line) == [line]
 
 
 def test_what_is_not_a_standing_deal_is_not_read_as_one():

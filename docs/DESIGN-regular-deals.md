@@ -501,7 +501,9 @@ How the lines of a page belong together is most of the reading:
   "All day" against a deal's own hours marks another block's name, or a line about something else. A line of parts
   set apart by slashes, bars or dots is read a part at a time when each part that states an offer names its own days
   and its own item and the parts name different days ("Hand tossed pizza / $2.99 Taco Tuesdays / Karaoke Tuesday /
-  Open mic Wednesday"): it lists what a place has on, and its offer is one day's. A table's row keeps together.
+  Open mic Wednesday"): it lists what a place has on, and its offer is one day's. So is a sentence whose clauses
+  each name their days ("Tuesday Trivia, Open Mic on Wednesday, $4 Texas Drafts every Thursday, Karaoke Fridays").
+  A table's row keeps together, and so does an offer whose own items are told with commas.
 - **Prices.** A price in a block of its own belongs to the item before it, as a menu sets it, unless the first such
   price comes straight after the deal's hours, the words "happy hour", or a sentence that says when the deal runs
   or a note ("Dine-in Only") with another price a line or two on: then each price is on top of its item, for as long
@@ -558,8 +560,8 @@ doubt. The second (247) read 150 more: 34 deals at 21 places, 26 right. The firs
 were written from the log's readings and did not take; the log now gives each deal's lines as the page has them.
 The third (248), with the rules changed again, shows 32 deals at 23 places, each read as its lines state. Build 251
 listed every deal with its lines: 71 at 44 of the 900 places read by then, 68 of them right. From build 248 to build
-255 the reader showed 86 new readings, 10 of them wrong or poor when first shown. One of the ten read right by its
-lines: the next build read the same offer under the next day, because the page prints the day it is read.
+256 the reader showed 108 new readings, 11 of them wrong or poor when first shown. One of the eleven read right by
+its lines: the next build read the same offer under the next day, because the page prints the day it is read.
 
 ---
 
