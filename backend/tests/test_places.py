@@ -356,6 +356,37 @@ def test_what_build_257_showed_a_deal_named_after_the_card_above_it():
     assert [d[2] for d in deals(page)] == ["Happy Hour: Monday: $2 off drafts 3-6pm", "Happy Hour: Tuesday: $3 wells 3-6pm"]
 
 
+def test_what_builds_258_and_259_showed_two_sets_of_days_and_a_line_cut_before_its_offer():
+    # Jan 1, 2027. A brewery's page sums up its happy hours in a sentence, and the weekdays' hours were read as the
+    # Sunday deal's: "Sunday, 3 - 6 pm". A line that speaks of weekdays and names a day outside them tells of two sets
+    # of days, and is not one deal's line. The page's own Sunday line stands.
+    page = """<p>See 3rd Level Brewing's Round Rock happy hour lineup: weekday pint deals 3-6 PM plus a Sunday Sad Hour with $6
+        pints and sad movies.</p><h3>Which happy hour specials can I get?</h3><p>Yes. Our Sunday Sad Hour runs from 7:00 pm
+        to 9:00 pm with most pints at $6</p>"""
+    assert deals(page) == [([6], "7:00 pm - 9:00 pm", "Which happy hour specials can I get?: Yes. Our Sunday Sad Hour runs from "
+                                                     "7:00 pm to 9:00 pm with most pints at $6")]
+    assert P._two_sets("Happy hour weekdays 3-6pm and all day Sunday")
+    # "weekend" beside the days it is loosely said of, or "weekday" beside the weekdays, is one set of days
+    assert not any(P._two_sets(x) for x in ("Weekend DJ nights | Fri & Sat", "Weekday happy hour Monday - Friday 3-6pm",
+                                            "Weekdays | 2:00 pm - 6:00 pm", "Happy Hour Monday - Friday 3pm - 6pm"))
+    # A smokehouse's happy hour is a long sentence with its prices at the end, and what was shown stopped before them
+    # ("...handcrafted cocktails, and a cold…"). A line is shown from where it states its offer.
+    page = """<h2>Smokin' Happy Hour</h2><p>Every Monday through Friday from 3 to 6 pm, join us for Southern favorites,
+        handcrafted cocktails, and a cold beer. Appetizers start at $5.95 and beer starts at $3!</p>"""
+    assert deals(page, "https://tavern.example/promotion/happyhour/") == \
+        [(WEEKDAYS, "3:00 pm - 6:00 pm", "Smokin' Happy Hour: …Appetizers start at $5.95 and beer starts at $3!")]
+    assert P._focus("$5 wells and half off drafts, every day of the week, for as long as the patio is open and the sun is "
+                    "up, and then some more words to make it long", 110).startswith("$5 wells")      # the offer comes first
+    # A tavern's page sets two sentences together with no space ("...tavern fare.Brick House..."), and the paragraph was
+    # one line of 400 characters, shown from its start. A long paragraph is taken a sentence at a time there too.
+    para = ("While enjoying a cold beverage we offer our guests a true next generation experience with our inventive menu of "
+            "American tavern fare.Brick House Tavern + Tap offers a large selection of your favorite brews with over 30 "
+            "selections on tap and a full bar.Join us for happy hour Monday - Friday 3pm - 6pm with $8 snacks and $1 off drafts.")
+    assert [x[:12] for x in lines_of(f"<p>{para}</p>")] == ["While enjoyi", "Brick House ", "Join us for "]
+    assert deals(f"<p>{para}</p>") == [(WEEKDAYS, "3:00 pm - 6:00 pm", "Join us for happy hour Monday - Friday 3pm - 6pm with "
+                                                                      "$8 snacks and $1 off drafts")]
+
+
 def test_what_is_not_a_standing_deal_is_not_read_as_one():
     for page in (
             # points and sign-ups; a hotel's room rate; a code for ordering online
@@ -975,6 +1006,28 @@ def test_a_build_says_what_the_reading_came_to(tmp_path):
         assert not [x for x in log if x.startswith(("  found", "  no longer read"))]
     finally:
         P.PLACES_PER_BUILD = real
+
+
+def test_a_build_lists_every_deal_it_read():
+    # Build 259 (Jan 1, 2027) read 160 deals again and its log listed 150: the last ten by name had no line, and a
+    # reading no log has given is a reading nobody has held against its page.
+    from collections import Counter
+    from types import SimpleNamespace
+    from slomp.site import place_deals
+    deal = lambda n: {"place": f"Place {n:03}", "site": f"p{n}.example", "again": True, "days": [0], "time": "",     # noqa: E731
+                      "offer": "Half off wine", "url": f"https://p{n}.example/", "quote": "Monday / Half off wine"}
+    got = P.PlacesRead(sites=400, read=400, with_deal=400, deals=400, new=[deal(n) for n in range(400)])
+
+    async def directory():
+        return {"p": None}, Counter(), ""
+
+    async def read_all(sites, today=None):
+        return got
+    log = []
+    asyncio.run(place_deals(SimpleNamespace(places=SimpleNamespace(directory=directory, read_all=read_all, to_check=list)),
+                            datetime(2027, 1, 1, 4, tzinfo=timezone.utc), log.append))
+    assert len([x for x in log if x.startswith("  found again: ")]) == 400 == len([x for x in log if "its lines:" in x])
+    assert not [x for x in log if x.startswith("  ...and")]
 
 
 def test_a_build_counts_the_deals_read_on_places_own_sites_apart():

@@ -3454,6 +3454,59 @@ of the 149 live readings of builds 251 to 257 the rule changes Shaw's alone). Th
   martinis" / "Every Thursday 6pm - 10pm, $2 off wine too"), and a name that states no offer of its own stands over
   each day's line. The first form of the rule took the name from both, and was narrowed before it was merged.
 
+### Builds 258 and 259 (Dec 31 and Jan 1, 2027)
+
+**Build 258** ran on main at f290399 (rules number 10), an hour and a half before the change above was merged.
+`places' own sites: ...; 1948 known (150 read in this build, the rest remembered), 2213 wait for a later build; 90
+state a standing deal (149 deals), 203 name one without its days or its offer`, and `regular deals: 445, 149 of them
+read on places' own sites`. The rules had not changed, so the log lists the 14 new readings, from 8 sites.
+
+- 12 are read as their lines state: 3rd Level Brewery's Sunday 7 to 9 pm, Amore Mio Trattoria 2, Brick House Tavern
+  and Tap's happy hour, Candlelite Inn, Doc's Backyard, Maggiore's 3, Tapster's Grill, Watershed 2.
+- **Wrong: 3rd Level Brewery, "Sunday, 3 - 6 pm: See 3rd Level Brewing's Round Rock happy hour lineup: weekday pint
+  deals 3-6 PM plus a Sunday Sad Hour with $6 pints and sad movies".** The sentence sums up two deals, and the
+  weekdays' hours went to Sunday's: where a line names days, "weekday" gave way to them.
+- **Wrong or poor: Brick House Tavern and Tap, "Saturday and Sunday, until 2 pm: While enjoying a cold beverage we
+  offer our guests a true next generation experience with our inventive menu of American tavern fare.Brick H...".**
+  A paragraph of some 400 characters was one line, and it is shown, and quoted, from its start; its offer lies
+  beyond what is shown, so the reading cannot be judged. Pappa's Delta Blues Smokehouse (build 256) is cut the same
+  way, before its prices.
+- In doubt: Maggiore's "Saturday, 11 am - 3 pm: Happy Hour: $5 Pitchers ..." takes its name from the line above the
+  "Saturday" heading, which states other offers.
+
+**Build 259** ran on main at 74eb68b (rules number 11), on a Thursday evening, Texas time. `places' own sites: ...;
+2098 known (241 read in this build, the rest remembered), 2063 wait for a later build; 97 state a standing deal (160
+deals), 214 name one without its days or its offer`, and `regular deals: 456, 160 of them read on places' own
+sites`. No error and no traceback, nothing new outside the places reader, no site silent.
+
+- **The log listed 150 of the 160 deals.** Its listing stopped at the 150 it had been allowed since Dec 29, when
+  there were 71: "...and 10 more deals". The ten are the last by name (Trash Panda Drinking Club's other 4, Twin
+  Peaks, Vickery Park, Watershed 2, White Oak Social, Wildfire), and were not held against anything in this build.
+- Of the 139 read again and listed, 138 are the same word for word, with the same lines, as in builds 257 and 258.
+  The other is Shaw's Wednesday deal, now under its own words and no longer under "Happy Hour:", as meant.
+- 11 new, from 7 sites, all read as their lines state: Eight 11 Place 3, Marye's Gourmet Pizza, Shark Shack Beach
+  Bar & Grill, Sway, The Ranch at Las Colinas, Two Rows, Yaga's Cafe 3.
+- So of the 150 listed: 147 read as their lines state (the doubts of earlier builds among them), 2 are wrong and 1
+  has its name in doubt, all three from build 258.
+
+**Changed** (a test for each; 421 pass on Python 3.12 and 3.13). The rules' number is 12:
+
+- **Weekdays and a day outside them in one line are two sets of days**, and the line is no one deal's. 3rd Level's
+  own Sunday line stands ("Our Sunday Sad Hour runs from 7:00 pm to 9:00 pm with most pints at $6"). "Weekend" beside
+  the days it is loosely said of ("Weekend DJ nights | Fri & Sat") is one set, as before.
+- **A long line is shown, and quoted, from where it states its offer**: from that sentence, or from that clause in
+  a sentence too long itself. Pappa's reads "Smokin' Happy Hour: …Appetizers start at $5.95 and beer starts at $3!".
+- **Two sentences set together with no space are two** when a long paragraph is taken a sentence at a time
+  ("...tavern fare.Brick House..."). What Brick House's page then gives is for the next log to show: the log's line
+  of it stops at 230 characters, and a rule for the rest would be a rule written from a reading.
+- **The log lists every deal a build read**, whatever their number. The cap now holds only the pages left for a
+  person.
+- **Held against what was read before.** Of the 175 live readings of builds 251 to 259, read again from their
+  lines, two change and both were meant to: 3rd Level's wrong one is gone and Pappa's shows its prices. The 122
+  sites read before give the same readings under the old rules and the new. One of them reads otherwise than it did
+  on Dec 31 under both: The Branch's happy hour stands on a page whose address carries the date 2026-12-26, and an
+  address with a past year in it is old news from Jan 1. No deal on the live pages has a year in its address.
+
 ### Build 243 (Dec 26), the first after the centers and robots.txt change
 
 Read from its log, as the project's rules ask after a merge. It ran on main at 1f6af7f, and the build took 33 minutes.

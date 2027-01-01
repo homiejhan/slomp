@@ -82,7 +82,7 @@ MAX_PAGES = 3                # pages read from one site
 PER_SITE = 8                 # deals kept from one site: one for each day of a week's list, and its happy hour
 KEY = "places:"              # what is remembered of a site is kept under this and its host
 NEAR_MI = 0.3                # a place of the same name this near a registry entry's place is that place
-RULES = 11                   # raised when the reading changes: what was read under older rules is read again in the next
+RULES = 12                   # raised when the reading changes: what was read under older rules is read again in the next
 #                              build, and stands as it was read until then.
 #                              2 (Dec 27, 2026): a table of hours is no deal's days; a menu under an offer is not it.
 #                              3 (Dec 27): hours above a deal's name are not its hours; another deal's title; deals at two places.
@@ -95,7 +95,9 @@ RULES = 11                   # raised when the reading changes: what was read un
 #                              with a price; a day that moves from one reading to the next is held back.
 #                              9 (Dec 30): a line of parts, each offer with its own day and item, is read a part at a time.
 #                              10 (Dec 31): ...and so is a sentence whose clauses each name their days.
-#                              11 (Dec 31): a deal with its own days is not named after the deal told on the line above
+#                              11 (Dec 31): a deal with its own days is not named after the deal told on the line above.
+#                              12 (Jan 1, 2027): weekdays and a day outside them in one line are two sets of days; a
+#                              long line is shown from where it states its offer; two sentences set together are two
 
 # --- the map -----------------------------------------------------------------------------------------------------
 def registry_places(path) -> list[tuple[str, float, float]]:
@@ -269,10 +271,24 @@ _SCHED_WORDS = re.compile(r"\b(?:" + _DAYS + r"|mon|tues?|wed|thur?s?|fri|sat|su
 _A_TIME = re.compile(r"\d{1,2}(?::\d\d)?\s*(?:a\.?m\.?|p\.?m\.?)?", re.I)
 
 
+def _two_sets(line: str) -> bool:
+    """Whether the line speaks of weekdays, or of the weekend, and names a day outside them: two sets of days, each
+    with a thing of its own ("weekday pint deals 3-6 PM plus a Sunday Sad Hour with $6 pints"). "Weekend" beside the
+    days it is loosely said of ("Weekend DJ nights | Fri & Sat") is one set, and days_of gives the days named."""
+    kinds = " ".join(_KIND_OF_DAY.findall(line)).lower()
+    if not kinds:
+        return False
+    meant = ({0, 1, 2, 3, 4} if "weekday" in kinds else set()) | ({5, 6} if "weekend" in kinds else set())
+    return not (set(days_of(line)) & meant)
+
+
 def _only_schedule(line: str) -> bool:
     """Whether the line gives days or hours and nothing else: "Monday to Friday, 1 to 6 PM", "Daily from 3-6 PM"."""
     return bool(days_of(line) or _CLOCK.search(line)) and \
         not re.search(r"[A-Za-z]", _SCHED_WORDS.sub(" ", _A_TIME.sub(" ", line)))
+
+
+_SENTENCES = re.compile(r"(?<=[.!?])\s+(?=[A-Z$\d])|(?<=[a-z]{3}[.!?])(?=[A-Z][a-z])")
 
 
 def lines_of(page: str) -> list[str]:
@@ -314,8 +330,10 @@ def lines_of(page: str) -> list[str]:
                     continue
         if held:
             line, held = f"{held} {line}", ""
-        # a long paragraph is taken a sentence at a time, so a deal's words stay close together
-        out += [s.strip() for s in re.split(r"(?<=[.!?])\s+(?=[A-Z$\d])", line) if s.strip()] if len(line) > 240 else [line]
+        # a long paragraph is taken a sentence at a time, so a deal's words stay close together: at a sentence's end
+        # before a capital, a price or a number, and where a page has set two sentences together ("...tavern fare.Brick
+        # House offers...")
+        out += [s.strip() for s in _SENTENCES.split(line) if s.strip()] if len(line) > 240 else [line]
     return out
 
 
@@ -437,6 +455,20 @@ def _again(deals: Iterable[dict], today: date, now: float) -> float:
     been seen on another day (a page that prints today's name over its offer shows itself then)."""
     new = any(d["days"] == [today.weekday()] and now - d.get("since", d["checked_at"]) < DAY for d in deals)
     return DAY if new else RECHECK
+
+
+def _focus(line: str, limit: int) -> str:
+    """The line from where it states its offer, when `limit` characters from its start would stop short of it: from
+    the sentence that states the offer, or from the clause in a sentence that is too long itself. A paragraph that
+    opens with a place's praise of itself and comes to its prices later is shown for the prices."""
+    at = min((m.start() for m in (_OFF.search(line), _HH_PRICE.search(line), _PRICE.search(line)) if m), default=0)
+    if len(line) <= limit or at < limit - 30:
+        return line
+    for ends in ((". ", "! ", "? "), (", ", "; ", ": ", " - ")):
+        start = max((line.rfind(e, 0, at) + len(e) for e in ends if line.rfind(e, 0, at) >= 0), default=0)
+        if start and at - start < limit - 30:
+            return "…" + line[start:]
+    return "…" + line[line.rfind(" ", 0, max(1, at - 40)) + 1:]
 
 
 _PICTURES = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F\u200b\u200d]")
@@ -581,11 +613,14 @@ def read_lines(lines: list[str], sure: bool, today: date) -> tuple[list[Found], 
         if not re.search(r"[A-Za-z]{3}", what) and not re.search(r"\bkids?\b|\bfree\b", said, re.I):
             mentions.append(Mention(_shown(_plain(when), 260), "it gives the days but not what the offer is"))
             return
-        shown = _plain(label).rstrip(" .:") + (": " if label and rest else "") + "; ".join(_shown(_plain(x), 110) for x in rest[:4])
+        if d["label"] in d["offer"]:
+            label = _focus(label, 240 if not rest else 120)
+        shown = _plain(label).rstrip(" .:") + (": " if label and rest else "") + \
+            "; ".join(_shown(_plain(_focus(x, 110)), 110) for x in rest[:4])
         used = sorted({d["label"], d["day"], d["hours_at"], *d["offer"][:4],
                        *(d["joins"][k] for k in d["offer"][:4] if k in d["joins"])})
-        found.append(Found(d["days"], d["hours"], _shown(shown, 240),
-                           _shown(_plain(" / ".join(lines[k] for k in used)), 260), d["rank"], d["name"]))
+        quote = " / ".join(_focus(lines[k], 200) if k in d["offer"] else lines[k] for k in used)
+        found.append(Found(d["days"], d["hours"], _shown(shown, 240), _shown(_plain(quote), 260), d["rank"], d["name"]))
 
     def take(i: int) -> None:
         """Line i is part of the open deal's offer; an offer the page cuts in two ("1/2 off" / "bottles of wine") runs
@@ -623,6 +658,9 @@ def read_lines(lines: list[str], sure: bool, today: date) -> tuple[list[Found], 
                 (_bare_days(lines[i - 1]) or (cue is not None and cue["i"] == i - 1)):
             days = []                              # a sentence under a heading that names its day: the other days in
             #                                        it are talk ("recover from Saturday night")
+        if days and _two_sets(line):
+            close()                                # "weekday pint deals 3-6 PM plus a Sunday Sad Hour with $6 pints": two
+            continue                               # sets of days in one line, each with its own: not one deal's line
         if not days and not named and _just_hours(line):
             if deal and i == deal["last"] + 1:     # hours on a line of their own, right under an offer: they are its
                 if deal["hours"] == "" and not _ALL_DAY.search(" ".join(lines[k] for k in (deal["label"], *deal["offer"]))):

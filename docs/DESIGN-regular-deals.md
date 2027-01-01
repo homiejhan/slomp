@@ -489,7 +489,9 @@ How the lines of a page belong together is most of the reading:
 - **Days.** In a day-by-day list each line, or each day's heading with the lines under it, is its own deal. A name
   inside one day's block ("THURSDAY" / "Happy Hour all day") names nothing for the next day. Under a heading that
   names the day, a long sentence that brings up other days is talk. Short day names are read in a list or with their
-  hours ("Fri & Sat", "Thurs | 4:00 PM"), and "weekend" gives way to the days named beside it.
+  hours ("Fri & Sat", "Thurs | 4:00 PM"), and "weekend" gives way to the days named beside it. A line that speaks of weekdays, or of the weekend, and
+  names a day outside them tells of two sets of days ("weekday pint deals 3-6 PM plus a Sunday Sad Hour"), and is no
+  one deal's line.
 - **Hours.** A happy hour needs its hours, unless the page says all day or all night. Hours on a line of their own
   belong to the line of days above them, or to the offer above them, which they end: on a page of cards, each offer
   with its hours under it, the next line begins another offer. Hours that differ by day, or that the page gives two
@@ -526,7 +528,9 @@ How the lines of a page belong together is most of the reading:
 
 Not read: a line with a date or a holiday in it, points and sign-up offers, codes for ordering online, gift cards,
 catering and private events, a hotel's room rate, the price of a lane, a ticket or a cover charge, and a sentence
-that tells several deals at once. The offer is shown in the page's own words, the name of the deal first.
+that tells several deals at once. The offer is shown in the page's own words, the name of the deal first. A long
+line is shown, and quoted, from the sentence that states its offer where its start would stop short of it; a long
+paragraph is read a sentence at a time, also where the page has set two sentences together with no space.
 
 **The rule is the registry's** (4.3), with one difference in what the page says of it. The page is the place's own,
 read again every 2 days, and the deal stands only while the page still states it; when the page does not answer, the
@@ -552,7 +556,7 @@ were last read, for the 7 days any page that can't be read gets, and is tried ag
 failure, in 2 days when it turned the reader away (a bot check, its robots.txt). Until Dec 30 such a deal was hidden
 until its site answered, and build 254 hid eleven right deals at five sites that way; what is given up is that a
 reading a fix was written for stays a build longer when its own site is the one that does not answer. The log lists
-what each build read: "found:" for a first reading (a site's, or a deal a known site's page states now and did not
+every deal a build read, whatever their number: "found:" for a first reading (a site's, or a deal a known site's page states now and did not
 before), "found again:" after a change of rules, each with the lines it was read from, "no longer read:" for a site that had a deal and has none now, and "not read again:" for a
 site whose deals stand as last read, with why and since when.
 
@@ -566,9 +570,10 @@ doubt. The second (247) read 150 more: 34 deals at 21 places, 26 right. The firs
 were written from the log's readings and did not take; the log now gives each deal's lines as the page has them.
 The third (248), with the rules changed again, shows 32 deals at 23 places, each read as its lines state. Build 251
 listed every deal with its lines: 71 at 44 of the 900 places read by then, 68 of them right. From build 248 to build
-257 the reader showed 117 new readings, 12 of them wrong or poor when first shown. One of the twelve read right by
+259 the reader showed 142 new readings, 14 of them wrong or poor when first shown. One of the fourteen read right by
 its lines: the next build read the same offer under the next day, because the page prints the day it is read. Since
-Dec 31 such a day is watched, and build 257 held that reading back.
+Dec 31 such a day is watched, and build 257 held that reading back. On Jan 1, 2027 it had read 2,098 of the 4,161
+places and showed 160 deals at 97 of them.
 
 ---
 
