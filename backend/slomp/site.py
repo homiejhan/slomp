@@ -576,6 +576,18 @@ async def place_deals(svc: SlompService, now: datetime, log=print) -> dict:
     return {"pages": places.to_check()}
 
 
+def regulars_left_out(excluded: Counter) -> str:
+    """What kept entries out of the regular deals, for a build's log: first the entries whose evidence has lapsed (the
+    registry's own deals go that way), then the commonest other reasons. The count of regular deals moves from build
+    to build, and without this line a log cannot say why."""
+    rows = [(re.sub(r"^regular deal(?: \(([^)]*)\))?: ", lambda m: f"{m.group(1)}: " if m.group(1) else "", k), n)
+            for k, n in excluded.most_common() if "(yours)" not in k]
+    lapsed = sum(n for k, n in rows if k.startswith("no evidence recent enough"))
+    rest = [f"{k} {n}" for k, n in rows if not k.startswith("no evidence recent enough")]
+    return "; ".join([f"no evidence recent enough to rely on {lapsed}"] + rest[:5]) + \
+        (f"; and {len(rest) - 5} more reasons" if len(rest) > 5 else "")
+
+
 def regulars_count(regs: dict) -> str:
     """How many regular deals a build shows, and how many of them were read on places' own sites: the rest are the
     registry's and the lists', and a build's log can then be held against the places reader's own count."""
@@ -643,6 +655,8 @@ async def regulars_file(svc: SlompService, now: datetime, log=print) -> dict:
         svc.regulars.check = check
     for (host, why), n in unread.most_common():
         log(f"regular deals: evidence not read at {host}: {why}" + (f" ({n} pages)" if n > 1 else ""))
+    if rset.excluded:
+        log("regular deals left out: " + regulars_left_out(rset.excluded))
     today = now.date()
     for s in rset.sources:                             # the weekday roundups: a page that moved, went stale or broke
         modified = date.fromisoformat(s["modified"]) if s.get("modified") else None

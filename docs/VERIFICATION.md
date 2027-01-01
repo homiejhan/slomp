@@ -3507,6 +3507,71 @@ sites`. No error and no traceback, nothing new outside the places reader, no sit
   on Dec 31 under both: The Branch's happy hour stands on a page whose address carries the date 2026-12-26, and an
   address with a past year in it is old news from Jan 1. No deal on the live pages has a year in its address.
 
+### Build 260 (Jan 1, 2027), the first on the rules of Jan 1
+
+It ran on main at b541181 (rules number 12), on a Friday morning, Texas time. `places' own sites: ...; 2248 known
+(248 read in this build, the rest remembered), 1913 wait for a later build; 107 state a standing deal (176 deals),
+218 name one without its days or its offer`, and `regular deals: 466, 176 of them read on places' own sites`. No
+error and no traceback, no site silent, nothing new failing outside the places reader. The other regular deals are
+290, where they were 299 three days before; the lines on the registry's evidence are the same, and the log has no
+line that says what was left out.
+
+**What was to be seen.**
+
+- **Every deal is listed**: 17 new and 159 read again make the 176, and no line says "...and more".
+- **3rd Level Brewery's Sunday 3-to-6 reading is gone**, and its Sunday 7 to 9 pm stays.
+- **Pappa's is shown with its prices**: "Smokin' Happy Hour: …Appetizers start at $5.95 and beer starts at $3!; ...".
+- **Brick House Tavern and Tap's reading is right, and is still shown badly.** What the log gives of it now:
+  "...bring the crew for brunch every Saturday and Sunday until 2pm featuring $4 mimosas!We are open for dine-in,
+  pick-up, and delivery.View Menus Book an Event Happy Hour Vi...". The words are the page's data about the place,
+  where sentences and the site's buttons are set together with no space, and the rule of the build before split
+  such sentences in the page's own lines only. The brunch had been read at all because "Happy Hour", one of the
+  buttons, stands in the same run of words.
+- **The ten readings build 259 did not list** are as build 257 had them, word for word.
+
+**Every reading the log lists: 176.**
+
+- 159 read again. 153 are the same word for word, with the same lines, as in the last build that listed them. Of the
+  other six, Pappa's and Brick House's are the two above; Cedar Door's and TLC's pages changed their words and the
+  deals are the same; Maggie's RnR's lines begin with "Friday" now; and Marye's Gourmet Pizza's daily lunch names the
+  day's pizza ("8" Greek Pizza/Greek Salad" where it was "8" The Que Pizza/Garden Salad"), so its words move with the
+  day while the deal stands.
+- 17 new, from 10 sites. **11 are read as their lines state**: Aban Persian Restaurant, Anita's Sunday mimosas,
+  Bastrop Beer Company, Jackie's Bar & Grill 2, North Street Curry Shop (with a line "$ 10 split" added, in doubt),
+  Sean Patrick's 2, The Old Town Restaurant and Bar 3.
+- **1 is wrong: Anita's "Friday Special", shown from Tuesday to Friday.** Its line: "Friday Special - CHALUPA PLATE •
+  Enjoy two bean and cheese chalupas ... • Our All Day Specials are available Tuesday through Friday!".
+- **4 are shown or named poorly.** Anita's Tuesday and Friday specials read "...: …all for just $10.99.", with no
+  word of what: the rule of the build before showed a long line from the last clause before its price. Sean
+  Patrick's "Tequila Tuesdays: Irish Tuesdays, come get lucky with $6 20oz pints of Guinness..." and Yummy Seafood &
+  Oyster Bar's "Happy Hour 3PM-6PM!: $1 gulf oyster all-day every Tuesday!!!" are named after the card above them.
+  La Fonda on Main's social hour has its days and hours right, and for its offer lines of a menu with two prices
+  each ("crema, salsa cruda $ 10 $ 13").
+- 1 is in doubt: Liberty Lounge, "Wednesday, until 7 pm: $3.75 wells all night long and happy hour deals until 7PM".
+
+**Changed** (a test for each, on the lines the log gave; 423 pass on Python 3.12 and 3.13). The rules' number is 13:
+
+- **A deal named for its day keeps to it.** Where a line's first part names the deal with its day, the days a later
+  part speaks of are not the deal's. Anita's Friday Special is Friday's.
+- **A long line is shown from the first clause that still holds its offer**, not the last: "...plus your choice of
+  sweet or unsweet iced tea or a fountain drink, all for just $10.99.". And a long line that names the deal gives
+  its first part where that is short: "Tuesday Specials - CRISPY TACO PLATE", where it gave "Tuesday Specials".
+- **A line that opens with a name of its own for its day is told under that name**: "Irish Tuesdays, come get lucky
+  with $6 20oz pints of Guinness...". "Every Thursday" is no such name.
+- **A line that says all day is not told under a name that has hours**: "$1 gulf oyster all-day every Tuesday!!!".
+- **The words a page's data gives about the place are taken a sentence at a time where sentences are set together**,
+  as the page's own lines are. Brick House's brunch is then no longer read: its sentence names no deal by the
+  reader's rules, and the buttons that had named one are their own line. A right reading goes with a badly shown one.
+- **The log says what was left out of the regular deals**: "regular deals left out: no evidence recent enough to
+  rely on 9; ...".
+- **Held against what was read before.** Of the 196 live readings of builds 251 to 260, read again from their lines,
+  four change and all were meant to: Anita's Tuesday, Sean Patrick's, Yummy's, and Tapster's Grill, whose name is now
+  the first part of its line ("Happy Hour Items Available only for Dining In & Patio"). On the 122 sites read before,
+  one reading changes, in its name only: Bryan Street Tavern's Sunday deal is "Sunday happy hour - all day!: ...".
+
+**Left.** La Fonda's menu lines, Liberty Lounge's hours, North Street's "$ 10 split", Maggiore's Saturday name, and
+Marye's words that move with the day.
+
 ### Build 243 (Dec 26), the first after the centers and robots.txt change
 
 Read from its log, as the project's rules ask after a merge. It ran on main at 1f6af7f, and the build took 33 minutes.

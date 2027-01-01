@@ -387,6 +387,46 @@ def test_what_builds_258_and_259_showed_two_sets_of_days_and_a_line_cut_before_i
                                                                       "$8 snacks and $1 off drafts")]
 
 
+def test_what_build_260_showed_a_deals_day_its_own_title_and_what_is_shown_of_a_long_line():
+    # Jan 1, 2027. Each page is shaped like the lines the build's log gave.
+    # A restaurant's specials: each day's special is named for its day, and Friday's line ends with a word about all of
+    # them. It was read as "Tuesday to Friday", and both were shown as "...all for just $10.99." with no word of what.
+    served = ("Each one is served with a side of rice and refried beans, plus your choice of sweet or unsweet iced tea or a "
+              "fountain drink, all for just $10.99.")
+    page = f"""<p>Tuesday Specials - CRISPY TACO PLATE • It's Taco Tuesday every Tuesday at Anita's!</p><p>{served}</p>
+        <p>Friday Special - CHALUPA PLATE • Enjoy two bean and cheese chalupas topped with lettuce and tomatoes • Our All Day
+        Specials are available Tuesday through Friday!</p><p>{served}</p>"""
+    tail = "…plus your choice of sweet or unsweet iced tea or a fountain drink, all for just $10.99."
+    assert deals(page) == [([1], "", "Tuesday Specials - CRISPY TACO PLATE: " + tail),
+                           ([4], "", "Friday Special - CHALUPA PLATE: " + tail)]
+    # a deal named for two days is both days', and a name with no day in it takes the line's days
+    assert deals("<p>Taco Tuesday and Thursday: $2 tacos</p>") == [([1, 3], "", "Taco Tuesday and Thursday: $2 tacos")]
+    # A pub's specials are cards, and one card's title stood over the next card's words: "Tequila Tuesdays: Irish
+    # Tuesdays, come get lucky...". A line that opens with a name of its own for its day is told under that name.
+    page = """<p>Tequila Tuesdays</p><p>Irish Tuesdays, come get lucky with $6 20oz pints of Guinness, $5.50 carbombs and $5
+        shots of Jameson.</p>"""
+    assert deals(page) == [([1], "", "Irish Tuesdays, come get lucky with $6 20oz pints of Guinness, $5.50 carbombs and $5 "
+                                     "shots of Jameson")]
+    # An oyster bar: "Happy Hour 3PM-6PM!: $1 gulf oyster all-day every Tuesday!!!". A line that says all day is not told
+    # under a name that has hours.
+    page = "<p>Happy Hour 3PM-6PM!</p><p>$1 gulf oyster all-day every Tuesday!!!</p><p>11:30 AM - 9:00 PM</p>"
+    assert deals(page) == [([1], "11:30 am - 9:00 pm", "$1 gulf oyster all-day every Tuesday!!!")]
+    # A tavern's words about itself stand in the page's data, its sentences set together with no space. They are taken a
+    # sentence at a time there too, and the site's buttons ("View Menus Book an Event Happy Hour") name no deal of a
+    # sentence before them. (Its brunch with $4 mimosas had been read only because "Happy Hour" stood in the same run.)
+    about = ("While enjoying a cold beverage we offer our guests a true next generation experience with our inventive menu of "
+             "American tavern fare.Brick House Tavern + Tap offers a large selection of your favorite brews, so visit anytime "
+             "or bring the crew for brunch every Saturday and Sunday until 2pm featuring $4 mimosas!We are open for dine-in, "
+             "pick-up, and delivery.View Menus Book an Event Happy Hour Virtual Tour")
+    page = '<script type="application/ld+json">' + json.dumps({"@type": "Restaurant", "description": about}) + "</script>"
+    assert [x[:11] for x in P.data_blocks(page)[0]] == ["While enjoy", "Brick House", "We are open", "View Menus "]
+    assert deals(page) == []
+    # what is shown of a long line starts at the first clause that still holds its offer, not at the last
+    assert P._focus(served, 110) == "…plus your choice of sweet or unsweet iced tea or a fountain drink, all for just $10.99."
+    assert P._focus("$5 wells, $3 drafts and a long list of other things that goes on well past the hundred and ten characters "
+                    "a line may take up on the page", 110).startswith("$5 wells")
+
+
 def test_what_is_not_a_standing_deal_is_not_read_as_one():
     for page in (
             # points and sign-ups; a hotel's room rate; a code for ordering online
@@ -1037,6 +1077,31 @@ def test_a_build_counts_the_deals_read_on_places_own_sites_apart():
     regs = {"regulars": [{"origin": "registry"}, {"origin": "found"}, {"origin": "list"}, {"origin": "found"}]}
     assert regulars_count(regs) == "4, 2 of them read on places' own sites"
     assert regulars_count({"regulars": [{"origin": "registry"}]}) == "1"
+
+
+def test_a_build_says_what_was_left_out_of_the_regular_deals():
+    # Builds 255 to 260 (Dec 30 to Jan 1): the regular deals that are not from places' own sites went from 299 to 290, and
+    # no line of the log said why.
+    from collections import Counter
+    from types import SimpleNamespace
+    from slomp.regulars import RegularSet
+    from slomp.site import regulars_file, regulars_left_out
+    left = Counter({"regular deal: no concrete offer stated": 40, "regular deal: no evidence recent enough to rely on": 9,
+                    "regular deal (registry): needs the days it runs on": 1, "regular deal (yours): needs a brand and an offer": 2,
+                    "regular deal (a place's own site): no mapped place": 3})
+    assert regulars_left_out(left) == ("no evidence recent enough to rely on 9; no concrete offer stated 40; a place's own "
+                                       "site: no mapped place 3; registry: needs the days it runs on 1")
+    assert regulars_left_out(Counter({f"regular deal: reason {n}": 9 - n for n in range(7)})).endswith("; and 2 more reasons")
+
+    class Regs:
+        async def check(self, spec, *args, **kwargs):
+            return None
+
+        async def all(self, now=None):
+            return RegularSet(excluded=left)
+    log = []
+    out = asyncio.run(regulars_file(SimpleNamespace(regulars=Regs()), datetime(2027, 1, 1, 14, tzinfo=timezone.utc), log.append))
+    assert log == ["regular deals left out: " + regulars_left_out(left)] and out["regulars"] == []
 
 
 def test_a_build_goes_on_when_the_places_reader_fails(monkeypatch):
