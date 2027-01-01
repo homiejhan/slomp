@@ -58,7 +58,8 @@ WORD_BATCH = 8               # of those, run at once
 WORD_MIN = 5                 # a word worth a search finds at least this many missing items, by the counts
 WINDOW_DAYS = 8              # one day past the page's 7, so a deal that starts between two builds is there
 ONLINE_LIMIT = 48            # online deals per industry: what the page asks the server for
-PLACE_LINES = 150            # the log lists this many of the deals a build read on places' own sites (place_deals)
+PLACE_LINES = 50             # the log lists this many of the pages a build leaves for a person (place_deals); every
+#                              deal it read is listed, with its lines, whatever their number
 CENTRAL, MOUNTAIN = "America/Chicago", "America/Denver"
 ZONES = (CENTRAL, MOUNTAIN)  # Texas's two (El Paso and Hudspeth counties are on Mountain time)
 STATIC = Path(__file__).parent / "static"
@@ -556,7 +557,7 @@ async def place_deals(svc: SlompService, now: datetime, log=print) -> dict:
     said = sorted(got.new, key=lambda x: (bool(x.get("again")), x["place"].lower(), x["site"]))
     deals = [x for x in said if "offer" in x]
     checks = list({(x["site"], x["why"], x["url"]): x for x in said if "why" in x}.values())     # a line for each page and reason
-    for x in deals[:PLACE_LINES]:
+    for x in deals:                                # every one: a reading no log has given is a reading nobody has checked
         days = "daily" if len(x["days"]) == 7 else " ".join(DAY_KEYS[d] for d in x["days"])
         log(f"  found{' again' if x.get('again') else ''}: {x['place']} ({x['site']}): {days}"
             f"{', ' + x['time'] if x['time'] else ''} | {x['offer'][:140]} | {x['url']}")
@@ -568,11 +569,10 @@ async def place_deals(svc: SlompService, now: datetime, log=print) -> dict:
         day = datetime.fromtimestamp(x["read"], ZoneInfo(CENTRAL))
         log(f"  not read again: {x['place']} ({x['site']}): {x['note']}; {x['deals']} deal{'s' if x['deals'] != 1 else ''} "
             f"as read on {day:%b} {day.day}")
-    for x in checks[:PLACE_LINES // 3]:
+    for x in checks[:PLACE_LINES]:
         log(f"  to check: {x['place']} ({x['site']}): {x['why']} | {x['url']}")
-    more = max(0, len(deals) - PLACE_LINES), max(0, len(checks) - PLACE_LINES // 3)
-    if any(more):
-        log(f"  ...and {more[0]} more deals and {more[1]} more pages to check from this build's reading")
+    if len(checks) > PLACE_LINES:
+        log(f"  ...and {len(checks) - PLACE_LINES} more pages to check from this build's reading")
     return {"pages": places.to_check()}
 
 
