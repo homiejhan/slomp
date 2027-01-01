@@ -491,7 +491,8 @@ How the lines of a page belong together is most of the reading:
   names the day, a long sentence that brings up other days is talk. Short day names are read in a list or with their
   hours ("Fri & Sat", "Thurs | 4:00 PM"), and "weekend" gives way to the days named beside it. A line that speaks of weekdays, or of the weekend, and
   names a day outside them tells of two sets of days ("weekday pint deals 3-6 PM plus a Sunday Sad Hour"), and is no
-  one deal's line.
+  one deal's line. A deal named for its day keeps to it: in "Friday Special - CHALUPA PLATE • ... • Our All Day
+  Specials are available Tuesday through Friday!" the days of the last part are not the deal's.
 - **Hours.** A happy hour needs its hours, unless the page says all day or all night. Hours on a line of their own
   belong to the line of days above them, or to the offer above them, which they end: on a page of cards, each offer
   with its hours under it, the next line begins another offer. Hours that differ by day, or that the page gives two
@@ -521,7 +522,10 @@ How the lines of a page belong together is most of the reading:
   ("Happy Hour, $6 Margaritas, $6 house Wine" / "$6 house Margaritas! every Wednesday, 3-10pm"), or the name's own
   line was read as a deal of another day ("Wednesday: ..." / "Kids eat free with an adult entree" / "Thursday: $1 off
   drafts"). A line that opens with days and hours gives the named deal's own ("Ladies Night: $5 martinis" / "Every
-  Thursday 6 - 10pm, $2 off wine too"), and a name that states no offer stands over each day's line under it.
+  Thursday 6 - 10pm, $2 off wine too"), and a name that states no offer stands over each day's line under it. A line
+  that opens with a name of its own for its day is told under that name ("Tequila Tuesdays" / "Irish Tuesdays, come
+  get lucky with $6 pints..."), and a line that says all day is not told under a name that has hours ("Happy Hour
+  3PM-6PM!" / "$1 oysters all-day every Tuesday").
 - **Which place.** Deals that say which place each is at ("Monday at Montrose", "Tuesday at Washington"), and name
   two, make the site several places' site, and it is left.
 - **One deal.** The same offer at the same hours on several days is one deal on those days.
@@ -529,8 +533,10 @@ How the lines of a page belong together is most of the reading:
 Not read: a line with a date or a holiday in it, points and sign-up offers, codes for ordering online, gift cards,
 catering and private events, a hotel's room rate, the price of a lane, a ticket or a cover charge, and a sentence
 that tells several deals at once. The offer is shown in the page's own words, the name of the deal first. A long
-line is shown, and quoted, from the sentence that states its offer where its start would stop short of it; a long
-paragraph is read a sentence at a time, also where the page has set two sentences together with no space.
+line is shown, and quoted, from the first sentence, or clause, that still holds its offer, where its start would
+stop short of it. A long line that names the deal gives its first part where that is short ("Tuesday Specials -
+CRISPY TACO PLATE"), and the name alone where it is not. A long paragraph is read a sentence at a time, also where
+the page has set two sentences together with no space, and so are the words a page's data gives about the place.
 
 **The rule is the registry's** (4.3), with one difference in what the page says of it. The page is the place's own,
 read again every 2 days, and the deal stands only while the page still states it; when the page does not answer, the
@@ -570,10 +576,10 @@ doubt. The second (247) read 150 more: 34 deals at 21 places, 26 right. The firs
 were written from the log's readings and did not take; the log now gives each deal's lines as the page has them.
 The third (248), with the rules changed again, shows 32 deals at 23 places, each read as its lines state. Build 251
 listed every deal with its lines: 71 at 44 of the 900 places read by then, 68 of them right. From build 248 to build
-259 the reader showed 142 new readings, 14 of them wrong or poor when first shown. One of the fourteen read right by
+260 the reader showed 159 new readings, 19 of them wrong or poor when first shown. One of the nineteen read right by
 its lines: the next build read the same offer under the next day, because the page prints the day it is read. Since
-Dec 31 such a day is watched, and build 257 held that reading back. On Jan 1, 2027 it had read 2,098 of the 4,161
-places and showed 160 deals at 97 of them.
+Dec 31 such a day is watched, and build 257 held that reading back. On Jan 1, 2027 it had read 2,248 of the 4,161
+places and showed 176 deals at 107 of them.
 
 ---
 
