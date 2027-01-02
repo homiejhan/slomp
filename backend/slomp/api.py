@@ -61,6 +61,13 @@ async def page() -> FileResponse:
     return FileResponse(STATIC / "index.html", headers={"Cache-Control": "no-cache"})
 
 
+@app.get("/libre-franklin.woff2", include_in_schema=False)
+async def typeface() -> FileResponse:
+    # The typeface the page is set in, which it asks for by this name (its license: static/libre-franklin-OFL.txt).
+    return FileResponse(STATIC / "libre-franklin.woff2", media_type="font/woff2",
+                        headers={"Cache-Control": "public, max-age=86400"})
+
+
 @app.get("/api/v1/meta")
 async def meta() -> dict:
     return {

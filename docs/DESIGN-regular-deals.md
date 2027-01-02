@@ -266,9 +266,10 @@ and rank.
 - `slomp regulars` prints the registry with each entry's evidence status, for upkeep.
 - The web page gets a third tab, **Regulars**: a strip of the next seven days with a count on each, today selected,
   and a sort menu shared with the other tabs (best deal, ending soonest, name A–Z or Z–A).
-  Regular deals are words, not product pictures, so their cards are compact rows: an icon for the kind of place,
-  the brand and distance, the offer, "Every Wednesday · after 5 pm", and a small evidence label ("✓ Company site",
-  "Listed by 2 sites", "Reported", "Added by you"). The details view lists the schedule, the next dates, conditions,
+  Regular deals are words, not product pictures, so they are a list of compact rows: the company's logo (its
+  initials where Slomp knows none), the brand and distance, "confirmed" where the company's own site confirms the
+  deal, the offer, and "Every Wed · after 5 pm". How Slomp knows is in the details ("The company's own site confirms
+  it", "Listed by 2 deal sites", "Reported in the news", "Added by you"). The details view lists the schedule, the next dates, conditions,
   the nearest branch and every piece of evidence with its link, its date and the words found.
 
 ### 3.4 Storage
@@ -424,7 +425,8 @@ unreadable in a 56-pixel tile.
 On Oct 5, 2026, 99 of the 137 chains and places had a logo, 94 from their own sites and 5 from Wikidata. Every one
 was looked at on a single sheet; five were wrong and are excluded (two WordPress default icons, a hosting company's
 generic file icon, a white logo invisible on white, and a plain gradient square), as was Wikidata's Cracker Barrel
-logo, the 2025 redesign the company withdrew. The other 38 show the icon for their kind of place: sites behind bot
+logo, the 2025 redesign the company withdrew. The other 38 show their initials (until Jan 2, 2027 a picture of
+their kind of place): sites behind bot
 checks (Wingstop, Regal, la Madeleine), sites without a usable icon, and local places with no website found.
 
 ### 4.7 Occurrences in the next 7 days

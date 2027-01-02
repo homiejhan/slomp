@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 from datetime import datetime
@@ -12,7 +13,7 @@ import pytest
 
 from slomp.geo import miles
 from slomp.reference import cities
-from slomp.site import ANCHOR_MI, ANCHOR_POP, STATIC, _zoned_ends, anchors, nearest_anchor, page_html
+from slomp.site import ANCHOR_MI, ANCHOR_POP, STATIC, _zoned_ends, anchors, nearest_anchor, page_files, page_html, write
 
 
 def test_every_city_is_near_an_anchor_and_every_big_city_is_one():
@@ -51,6 +52,36 @@ def test_the_published_page_loads_the_engine_before_its_own_script():
     i, j = html.index('<script src="engine.js"></script>'), html.index('"use strict";')
     assert i < j
     assert 'typeof SlompStatic !== "undefined"' in html
+
+
+def test_the_published_site_carries_every_file_the_page_loads_from_beside_itself(tmp_path):
+    # the engine, and since Jan 2, 2027 the typeface the page is set in, with the license that must travel with it
+    html, files = page_html(), page_files()
+    named = set(re.findall(r'(?:src|href)="([\w.-]+\.(?:js|woff2))"', html)) | set(re.findall(r'url\("([\w.-]+)"\)', html))
+    assert named == {"engine.js", "libre-franklin.woff2"} and named < set(files) and files["index.html"] == html
+    assert files["libre-franklin.woff2"][:4] == b"wOF2" and b"SIL OPEN FONT LICENSE" in files["libre-franklin-OFL.txt"]
+    size = write(tmp_path, {**files, "data/x.json": {"a": 1}})
+    assert (tmp_path / "libre-franklin.woff2").read_bytes() == files["libre-franklin.woff2"]
+    assert json.loads((tmp_path / "data" / "x.json").read_text()) == {"a": 1}
+    assert size == sum(p.stat().st_size for p in tmp_path.rglob("*") if p.is_file())
+
+
+def test_the_server_hands_out_the_pages_typeface(tmp_path, monkeypatch):
+    import asyncio
+
+    import httpx
+
+    from slomp import api
+    monkeypatch.setenv("SLOMP_WARM", "0")
+    monkeypatch.setenv("SLOMP_CACHE_DIR", str(tmp_path))
+
+    async def go():
+        async with api.lifespan(api.app):
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=api.app), base_url="http://slomp.test") as client:
+                return await client.get("/libre-franklin.woff2"), await client.get("/")
+    face, page = asyncio.run(go())
+    assert face.status_code == 200 and face.headers["content-type"] == "font/woff2" and face.content[:4] == b"wOF2"
+    assert 'url("libre-franklin.woff2")' in page.text
 
 
 # --- engine.js on a hand-made site ------------------------------------------------------------------------------

@@ -20,12 +20,12 @@ One picture, 1,080 px wide (the width most apps show at full size), drawn on a c
 
 ```
 ┌───────────────────────────────────────────────┐
-│ sl●mp     My deals · Tuesday, October 6        │   header in the brand gradient, with the logo
+│ sl●mp     My deals · Tuesday, October 6        │   header: the logo and the day, over a heavy rule
 │           near Austin, TX                      │
 ├───────────────────────────────────────────────┤
 │ ┌──────┐  Walgreens · 1.2 mi from Austin       │
 │ │ pic  │  Arm & Hammer Laundry Care            │   one row per deal: the ad's own picture (or the
-│ │ 72%  │  3 for $7.49  $2.50 each              │   company's logo, or the category's icon), its
+│ │ 72%  │  3 for $7.49  $2.50 each              │   company's logo, or its name in type), its
 │ └──────┘  Ends Sat, Oct 10                     │   badge, where, what, price, when
 │   ...                                          │
 ├───────────────────────────────────────────────┤
@@ -37,8 +37,8 @@ One picture, 1,080 px wide (the width most apps show at full size), drawn on a c
 - **Pictures.** A canvas that has drawn another site's picture can't be saved unless that site allows it (CORS).
   Checked on Oct 6, 2026: Flipp's picture server (every weekly-ad picture), dealnews, Hip2Save, Slickdeals and
   Wikimedia (many company logos) send `Access-Control-Allow-Origin: *`; most companies' own sites do not. Each
-  picture is loaded in "anonymous" mode; one that doesn't load that way is drawn as the category's icon instead,
-  so the image can always be saved. A weekly ad's product-card picture is clipped to the product, as on the page.
+  picture is loaded in "anonymous" mode; one that doesn't load that way is left out, and the tile says whose deal
+  it is in type (until Jan 2, 2027 it showed the category's icon), so the image can always be saved. A weekly ad's product-card picture is clipped to the product, as on the page.
 - **JPG** gets a solid background (JPG has no transparency); **PNG** is the default for sharing because it keeps text
   sharp.
 
@@ -63,7 +63,7 @@ flag, so it gets the save buttons only. The image is named `slomp-deals-YYYY-MM-
 
 In the browser, on the published-site build and on `slomp serve`: add and remove deals from each tab and from the
 details view; the count; the card's image for 1, 6 and 12 deals; PNG and JPG saved, with the right type and size and
-a canvas that was not tainted; a deal whose picture can't be used falls back to its icon; the card emptying when the
+a canvas that was not tainted; a deal whose picture can't be used falls back to its name in type; the card emptying when the
 day changes (simulated) and at midnight; phone width; dark mode; no console errors.
 
 **Done on Oct 6, 2026**, in the browser, on the site's build and on `slomp serve`:
@@ -82,3 +82,11 @@ day changes (simulated) and at midnight; phone width; dark mode; no console erro
 - Speed: drawing 12 deals took 4.3 s when the photos were loaded on opening; loading each one when its deal is added
   brought it to about a quarter of a second.
 - Phone width, light and dark themes, no console errors.
+
+**Jan 2, 2027: the picture in the page's plain look** ([DESIGN-plain-look.md](DESIGN-plain-look.md)). It is black on
+white where its header was a plum gradient: the logo and "My deals" over a heavy rule, a hairline between deals in
+place of a rounded box around each, square picture tiles with the tag in yellow, and a footer at the left under a
+rule. It is set in the page's typeface, which the canvas waits for. Checked in the browser on sample deals: five
+deals from three tabs (a product photo, a company's logo and a sale) drew at 1,080 × 1,630 px; PNG and JPG saved
+under the day's file name; removing one and clearing the card worked as before; light and dark themes; no page
+errors. A card kept in the browser from before the change still draws.
