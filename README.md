@@ -124,8 +124,8 @@ the company's logo, when the deal runs (and until when, if it ends), where the n
 
 | Label | Meaning |
 |---|---|
-| ✓ Company site | Slomp read the company's own page in the last 7 days and found the offer's words on it |
-| Read on the place's own site | Slomp found the deal itself on an independent place's website, by rule, and read it there in the last 7 days. Nobody wrote it down by hand, so there is no check mark; the card shows the lines it was read from |
+| confirmed | Slomp read the company's own page in the last 7 days and found the offer's words on it |
+| Read on the place's own site | Slomp found the deal itself on an independent place's website, by rule, and read it there in the last 7 days. Nobody wrote it down by hand, so it is not marked confirmed; the card shows the lines it was read from |
 | Listed by 1 or 2 sites | The Krazy Coupon Lady's or EatDrinkDeals' day-of-week list carries it, and the list was updated in the last 45 days |
 | Reported | A dated article states it, and the article is under 180 days old |
 | Added by you | It is in your own file (below); Slomp has not checked it |

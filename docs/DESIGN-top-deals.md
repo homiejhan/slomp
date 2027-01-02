@@ -56,18 +56,20 @@ expiry, a promotion's last day (or 3 days after it was posted, when it gives no 
 ## How it turns
 
 - Three cards at a time. On a phone the three are rows, one above the other, and the page swipes.
-- **Every 8 seconds** the next three slide in; after the last three, the first three again. The current dot fills
-  over the 8 seconds.
+- **Every 8 seconds** the next three slide in; after the last three, the first three again. Under them is a short
+  bar per three deals (a dot, until the page's plain look of Jan 2, 2027: [DESIGN-plain-look.md](DESIGN-plain-look.md));
+  the current one fills over the 8 seconds.
 - **Anything you do with them starts the 8 seconds again:** a swipe, a scroll of the mouse or trackpad, a click or tap
-  (on a card, an arrow, a dot), a key, or the pointer moving over them. So they wait while you look, and 8 seconds after
+  (on a card, Next or Previous, a bar), a key, or the pointer moving over them. So they wait while you look, and 8 seconds after
   you stop they turn and carry on turning on their own. The pointer resting on them doesn't hold them: 8 seconds after
   it last moved, they turn.
 - **They wait, with no 8 seconds counting,** while a deal's details (or any popup) are open, while the keyboard is on
   them (what's focused must not slide away), and while the tab is hidden; each starts the 8 seconds again when it ends.
-- **Pause** stops them until **Play**: moving content needs a way to stop it (WCAG 2.2.2). On a phone the arrows are
-  left out (the page swipes, and the dots still go to any three); Pause stays.
-- With reduced motion asked for, the three change without sliding and the dot doesn't fill.
-- Keyboard: Previous, Next and Pause, then the three cards shown, then the dots. The three not shown are out of reach
+- **Pause** stops them until **Play**: moving content needs a way to stop it (WCAG 2.2.2). The three buttons say
+  Previous, Next and Pause in words. On a phone Previous and Next are left out (the page swipes, and the bars still go
+  to any three); Pause stays.
+- With reduced motion asked for, the three change without sliding and the bar doesn't fill.
+- Keyboard: Previous, Next and Pause, then the three cards shown, then the bars. The three not shown are out of reach
   of Tab and of screen readers until they are; what changes is announced only while they aren't turning on their own.
 - Fewer than 3 deals: the section is left out. 3 to 8: as many groups as they fill.
 

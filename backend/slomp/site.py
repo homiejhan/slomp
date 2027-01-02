@@ -63,6 +63,8 @@ PLACE_LINES = 50             # the log lists this many of the pages a build leav
 CENTRAL, MOUNTAIN = "America/Chicago", "America/Denver"
 ZONES = (CENTRAL, MOUNTAIN)  # Texas's two (El Paso and Hudspeth counties are on Mountain time)
 STATIC = Path(__file__).parent / "static"
+# The typeface the page is set in, which it loads from beside itself, and the license that travels with it.
+TYPEFACE = ("libre-franklin.woff2", "libre-franklin-OFL.txt")
 RETAIL = [i for i in ind.IDS if i not in ind.LOCAL_ONLY]      # the industries weekly ads cover
 
 
@@ -867,11 +869,21 @@ def page_html() -> str:
     return html.replace(marker, '<script src="engine.js"></script>\n' + marker, 1)
 
 
-def write(out: Path, files: dict[str, dict | str]) -> int:
+def page_files() -> dict[str, str | bytes]:
+    """The page and what it loads from beside itself: the engine, and its typeface with that typeface's license."""
+    return {"index.html": page_html(), "engine.js": (STATIC / "engine.js").read_text(encoding="utf-8"),
+            **{name: (STATIC / name).read_bytes() for name in TYPEFACE}}
+
+
+def write(out: Path, files: dict[str, dict | str | bytes]) -> int:
     total = 0
     for rel, content in files.items():
         p = out / rel
         p.parent.mkdir(parents=True, exist_ok=True)
+        if isinstance(content, bytes):
+            p.write_bytes(content)
+            total += len(content)
+            continue
         text = content if isinstance(content, str) else json.dumps(content, ensure_ascii=False, separators=(",", ":"))
         p.write_text(text, encoding="utf-8")
         total += len(text.encode())
@@ -943,8 +955,7 @@ async def build(out: Path, now: Optional[datetime] = None, anchor_mi: float = AN
                  "seconds": round(clock.time() - t0), "requests": {h: s.get("requests", 0)
                                                                   for h, s in svc.http.stats.items()}}
         files["data/meta.json"] = meta_file(anchor_list, now, parts)
-        files["index.html"] = page_html()
-        files["engine.js"] = (STATIC / "engine.js").read_text(encoding="utf-8")
+        files.update(page_files())
         if out.exists():
             shutil.rmtree(out)
         size = write(out, files)

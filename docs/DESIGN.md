@@ -282,9 +282,11 @@ Response shape (abridged):
 ### 3.5 Web page
 
 One static file (`backend/slomp/static/index.html`): no framework and no build step, with light and dark themes.
+Since Jan 2, 2027 it is set in its own typeface, one more small file beside it
+([DESIGN-plain-look.md](DESIGN-plain-look.md) has the look).
 
 - **Inputs:** a searchable city picker over the fixed list (most populous matches first), a three-way distance
-  control, and industry chips. The search lives in the URL, so results can be bookmarked.
+  control, and a checklist of industries. The search lives in the URL, so results can be bookmarked.
 - **Results:** two tabs, *Near you* and *Online*, each filtered by industry. Firm deals, promotions and
   store-unconfirmed deals share one list ordered by score, 24 at a time.
 - **Cards** show only what a shopper scans for: picture, discount badge, store and distance, name, price, end date,
@@ -293,7 +295,7 @@ One static file (`backend/slomp/static/index.html`): no framework and no build s
 - **Pictures** come from the sources and are loaded by the browser, without a referrer. For weekly ads the only
   picture is the clipping from the ad itself. Ads built from a retailer's product feed put the product on top and
   the ad's own price text below, so cards crop to the product and the dialog shows the whole clipping. Deal feeds
-  supply product photos. A deal with no picture gets its industry's icon.
+  supply product photos. A deal with no picture says whose it is, in type, where the picture would be.
 - **Honesty in the UI:** struck-through prices appear only for a store's own regular price or a list price (which is
   labelled); a failed source shows a notice; "What Slomp left out, and why" lists every exclusion count.
 

@@ -3677,3 +3677,53 @@ of them in Tech and 6 in Fashion, at Amazon, Best Buy, Nike and others. Their th
   expired drops out on that word too.
 
 The second run had no Kohl's coupon. Six unit tests; 409 pass.
+
+## The page's look, rebuilt without what read as machine-made (Jan 2, 2027)
+
+**Asked:** to take out the patterns that read as AI-made ("the use of emojis, the consistent ... side-by-side
+icons"), keeping what the page does. [DESIGN-plain-look.md](DESIGN-plain-look.md) has the look and the reasons.
+
+**Found**, by counting in `backend/slomp/static/index.html` as it was on main at 1ae8345:
+
+- No emoji characters: the page had drawn its own pictures since Nov 16, and those are what read as emoji. 30
+  two-tone pictures, 15 line icons, a check seal and four small drawings in the markup, with one at the left of
+  nearly every label. 7 pictographs and arrows stood in for icons besides (✓ ×5, ↗, ←).
+- 9 gradients, 24 pill shapes, 19 corners rounded 10 px or more, 16 blurred shadows, 5 things that lift or grow under
+  the pointer, 15 kinds of element that slide in one after another, 26 purple and plum colors, 14 uses of a tile
+  tinted per category, 6 centered blocks of text, a rounded display font.
+- The "unslop" repository the request pointed at was not read: several projects carry the name, and the session
+  could not attach a repository outside this one. The list is the kind such detectors say they check.
+
+**Changed.** The page looks like a store circular: black on white with hairline rules, one color (a shelf tag's
+yellow, for what a deal saves), red for a deal that ends today, square corners, no shadows, and one typeface that
+ships with the site (Libre Franklin, 30 KB, SIL Open Font License). Words stand where the icons were. Every count
+above is 0 now, except one drawing: the logo. The logo keeps its shape with its drop in the tag's yellow, and
+`docs/logo/` is redrawn. The card's picture is drawn the same way.
+
+**Checked.**
+
+- **The page does what it did.** 44 checks drive it by its hooks (`data-` attributes and ids), never by its looks,
+  through every tab, the details of each kind, the card and its picture, the tour, the home page's deals, keywords,
+  nothing found and a failed search, at 1280 px and at a phone's width. The page as it was passes 44 of 44. The new
+  page passes 44 of 44, with no page errors.
+- **Looked at**: 40 screens on a local stand-in for the published site, with sample deals in the shapes `engine.js`
+  answers in (nothing was read from the network for this): every tab, each kind of details, the card, the tour,
+  empty, failed and loading, keywords, a city whose ads come from a neighbour, the city list, at 1280 px; the main
+  ones at 390 px and in the dark theme. No page errors.
+- **Found and fixed on the way:** a details view with no picture, from a feed whose photos fill the tile, set its
+  name against the corner with no margin; a fact line that wrapped began its second line with the dot that parts the
+  facts (the dot now ends the line above); 14 category boxes wrapped with one alone on a second row (they are a
+  checklist in even columns now); the + button's focus ring, in the page's ink, did not show against a light
+  picture tile in the dark theme (it is drawn inside the button, in the button's own colors).
+- **Keyboard and contrast.** All 11 kinds of control show a 2 px ring under the keyboard. Ink on paper 18.3 to 1,
+  gray 6.5, red 6.5, a tag's words on yellow 12.9, a field's edge 3.4; dark theme 16.0, 7.6, 8.4, 12.9, 4.5.
+- **Motion.** After a search three things fade in a fifth of a second, after a tab one, after a category or a day
+  none; a hovered card neither moves nor fades. With "reduce motion" nothing does.
+- **Tests.** `tests/test_page_look.py` counts the patterns in the page's file, and each of its five tests fails on
+  the page as it was. `tests/test_site.py` checks that the published site carries every file the page names (the
+  engine, the typeface) with the typeface's license, and that the server hands the typeface out. 431 pass on Python
+  3.12 and 3.13.
+
+**Not checked.** The published site itself: it shows the new page after the next scheduled build, whose log will
+say it wrote two more files. The sample deals stand in for real ones, so a real ad's clipping, a real logo and a
+long real name were not seen in the new look. Browsers other than Chromium were not run.

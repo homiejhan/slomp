@@ -1,5 +1,10 @@
 # Friendlier, more visual page, and a logo: design
 
+> **Jan 2, 2027:** the look described here (the plum gradient, pills, soft shadows, picture tiles, drawn pictures and
+> the way things arrive) was replaced by [DESIGN-plain-look.md](DESIGN-plain-look.md). What a card shows at face
+> value, the dropdowns, the words and "What must keep working" still hold. The logo keeps its shape; its drop is now
+> a shelf tag's yellow.
+
 **Request (Oct 7, 2026):** the page reads a little robotic. Make it more appealing, less information-heavy and more
 digestible, driven by visuals: only the necessary details at face value, with dropdowns for the rest. Also create a
 nice, simple logo.
