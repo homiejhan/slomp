@@ -3607,8 +3607,9 @@ reasons`.
   wrong), Pappa's, shown from another clause, and TLC, whose page words its happy hour anew from one reading to the
   next.
 - **Lamberts is no longer read**: "its pages state no standing deal". Its happy hour ("Mon-Fri 3-5pm at the Bar: Half
-  Off Featured Whiskies & Specials on Ribs") had been read since build 246. The copy of its page kept from Dec 27
-  reads the same under the new rules, and the log has not even a mention for it now: the page no longer says it.
+  Off Featured Whiskies & Specials on Ribs") had been read since build 246. Its lines as the logs gave them read the
+  same under the new rules, and the log has not even a mention for it now, which a page that still named a happy
+  hour would leave. So the page no longer says it; the page itself has not been seen.
 - 16 new, from 9 sites. **13 are read as their lines state**: Cobble & Spoke, Graze, Hifi Bros Kitchen, Metropolitan
   Steak & Seafood, Seven Doors Kitchen & Cocktails 4, The Backyard's Thursday, Tipsy Tavern 3, Winewood Grill.
 - **Wrong name: The Backyard, "Sunday, after 11 am: Happy Hour $1 off all Beers and Seltzers $2 off all Liquor Drinks:
