@@ -518,11 +518,14 @@ How the lines of a page belong together is most of the reading:
   ("$1 Wing Night" under a ladies' night), is that deal's. Hours on a later line of the offer are the deal's when it
   has none.
 - **Which name.** A line with days and an offer of its own, under a line that names a deal and states that deal's
-  offer, is another deal and is not shown under that name in two cases: it tells its offer first and its days after
-  ("Happy Hour, $6 Margaritas, $6 house Wine" / "$6 house Margaritas! every Wednesday, 3-10pm"), or the name's own
-  line was read as a deal of another day ("Wednesday: ..." / "Kids eat free with an adult entree" / "Thursday: $1 off
-  drafts"). A line that opens with days and hours gives the named deal's own ("Ladies Night: $5 martinis" / "Every
-  Thursday 6 - 10pm, $2 off wine too"), and a name that states no offer stands over each day's line under it. A line
+  offer, is another deal and is not shown under that name in three cases: it tells its offer first and its days after
+  ("Happy Hour, $6 Margaritas, $6 house Wine" / "$6 house Margaritas! every Wednesday, 3-10pm"); it has words of its
+  own before its offer, a subject or a name that opens with its day ("Kids eat Free! Buy One Adult Entree..." / "Come
+  on by for our ... buffet Mon-Fri 11am-2pm for only $14.95!"; "Happy Hour $1 off all Beers..." / "Sunday Funday
+  11am-Close $1 off Domestics and Wells"); or the name's own line was read as a deal of another day ("Wednesday: ..."
+  / "Kids eat free with an adult entree" / "Thursday: $1 off drafts"). Days and hours alone before the offer are the
+  named deal's own ("Ladies Night: $5 martinis" / "Every Thursday 6 - 10pm, $2 off wine too"), and a name that states
+  no offer stands over each day's line under it. A line
   that opens with a name of its own for its day is told under that name ("Tequila Tuesdays" / "Irish Tuesdays, come
   get lucky with $6 pints..."), and a line that says all day is not told under a name that has hours ("Happy Hour
   3PM-6PM!" / "$1 oysters all-day every Tuesday").
@@ -530,11 +533,13 @@ How the lines of a page belong together is most of the reading:
   two, make the site several places' site, and it is left.
 - **One deal.** The same offer at the same hours on several days is one deal on those days.
 
-Not read: a line with a date or a holiday in it, points and sign-up offers, codes for ordering online, gift cards,
-catering and private events, a hotel's room rate, the price of a lane, a ticket or a cover charge, and a sentence
-that tells several deals at once. The offer is shown in the page's own words, the name of the deal first. A long
-line is shown, and quoted, from the first sentence, or clause, that still holds its offer, where its start would
-stop short of it. A long line that names the deal gives its first part where that is short ("Tuesday Specials -
+Not read: a line with a date or a holiday in it, points and sign-up offers, codes for ordering online (on the
+offer's own line or the one it runs on into), gift cards, catering and private events, a hotel's room rate, the
+price of a lane, a ticket or a cover charge, and a sentence that tells several deals at once. A sentence that says
+when the place or its kitchen is open ("...stays open until 1:30 AM Friday through Sunday") gives no deal its days.
+The offer is shown in the page's own words, the name of the deal first. A long line is shown, and quoted, from the
+first sentence, or clause, that still holds its offer with some words of what it is for, where its start would stop
+short of it; the lines quoted are cut at their length, not at a sentence's end. A long line that names the deal gives its first part where that is short ("Tuesday Specials -
 CRISPY TACO PLATE"), and the name alone where it is not. A long paragraph is read a sentence at a time, also where
 the page has set two sentences together with no space, and so are the words a page's data gives about the place.
 
@@ -576,10 +581,10 @@ doubt. The second (247) read 150 more: 34 deals at 21 places, 26 right. The firs
 were written from the log's readings and did not take; the log now gives each deal's lines as the page has them.
 The third (248), with the rules changed again, shows 32 deals at 23 places, each read as its lines state. Build 251
 listed every deal with its lines: 71 at 44 of the 900 places read by then, 68 of them right. From build 248 to build
-260 the reader showed 159 new readings, 19 of them wrong or poor when first shown. One of the nineteen read right by
-its lines: the next build read the same offer under the next day, because the page prints the day it is read. Since
-Dec 31 such a day is watched, and build 257 held that reading back. On Jan 1, 2027 it had read 2,248 of the 4,161
-places and showed 176 deals at 107 of them.
+262 the reader showed 183 new readings, 24 of them wrong or poor when first shown. One of them read right by its
+lines: the next build read the same offer under the next day, because the page prints the day it is read. Since
+Dec 31 such a day is watched, and build 257 held that reading back. On Jan 2, 2027 it had read 2,548 of the 4,161
+places and showed 198 deals at 120 of them.
 
 ---
 

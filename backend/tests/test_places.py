@@ -427,6 +427,43 @@ def test_what_build_260_showed_a_deals_day_its_own_title_and_what_is_shown_of_a_
                     "a line may take up on the page", 110).startswith("$5 wells")
 
 
+def test_what_builds_261_and_262_showed_a_line_of_its_own_under_another_deals_card():
+    # Jan 2, 2027. Each page is shaped like the lines the builds' logs gave.
+    # A pizza place's cards: the lunch buffet was shown as "Kids eat Free: Come on by for our ... buffet Mon-Fri 11am-2pm
+    # for only $14.95!". A line with days of its own and a subject of its own before its offer is told by itself.
+    page = """<p>Kids eat Free! Buy One Adult Italian Entree receive One Kids Menu Item Free!</p><p>Come on by for our All You
+        Can Eat Salad and Pizza buffet Mon-Fri 11am-2pm for only $14.95!</p>"""
+    assert deals(page) == [(WEEKDAYS, "11:00 am - 2:00 pm", "Come on by for our All You Can Eat Salad and Pizza buffet Mon-Fri "
+                                                           "11am-2pm for only $14.95!")]
+    # ...and so is a line that opens with a name of its own for its day: "Happy Hour $1 off all Beers and Seltzers $2 off all
+    # Liquor Drinks: Sunday Funday 11am-Close $1 off Domestics and Wells" gave Sunday the happy hour's offers
+    page = "<p>Happy Hour $1 off all Beers and Seltzers $2 off all Liquor Drinks</p><p>Sunday Funday 11am-Close $1 off Domestics and Wells</p>"
+    assert deals(page) == [([6], "after 11:00 am", "Sunday Funday 11am-Close $1 off Domestics and Wells")]
+    # days and hours alone before the offer are still the named deal's own
+    page = "<p>Ladies Night: $5 martinis</p><p>Every Thursday 6pm - 10pm, $2 off wine too</p>"
+    assert deals(page) == [([3], "6:00 pm - 10:00 pm", "Ladies Night: $5 martinis: Every Thursday 6pm - 10pm, $2 off wine too")]
+    # A ramen shop: "Friday to Sunday, until 1:30 am: 5% off Use NINJAMEM5 on online pickup orders". The days were the
+    # kitchen's hours, in a sentence about when it is open, and the offer a code for ordering online, on the line the
+    # offer runs on into.
+    page = """<p>Arlington's first traditional ramen shop. Every bowl made to order, and the kitchen stays open until 1:30 AM
+        Friday through Sunday.</p><p>5% off</p><p>Use NINJAMEM5 on online pickup orders, pay at the store.</p>"""
+    assert deals(page) == []
+    assert deals("<h2>Specials</h2><p>Friday</p><p>5% off</p><p>Use NINJAMEM5 on online pickup orders, pay at the store.</p>") == []
+    assert deals("<h2>Specials</h2><p>Friday</p><p>Half off</p><p>bottles of wine</p>") == [([4], "", "Friday: Half off bottles of wine")]
+    # A steakhouse's happy hour: the lines quoted for it stopped at the first sentence's end, before the line with the offer
+    page = """<h2>Happy hour</h2><p>Happy hour at Knife runs Monday through Friday from 4 to 6pm, at the bar and on the patio at
+        The District at Willow Bend.</p><p>The bar opens at 4pm every day - come for $5 drafts, $10 craft cocktails, $9
+        wines, and small bites from the kitchen.</p>"""
+    quote = read_page(page, "https://tavern.example/happy-hour", TODAY)[0][0].quote
+    assert "come for $5 drafts" in quote and len(quote) <= 261
+    # A tavern's Tuesday burger was shown as "Smash burger Tuesday: …$8": what the price is for comes with it
+    page = """<p>SMASH BURGER TUESDAY</p><p>6 oz Single Patty All Beef Hand formed Patty, Brioche Bun, Cheddar Cheese, Secret
+        Sauce and House Cut Fries! $8</p>"""
+    assert deals(page) == [([1], "", "Smash burger Tuesday: …Brioche Bun, Cheddar Cheese, Secret Sauce and House Cut Fries! $8")]
+    assert P._told("Every Monday through Friday from 3 to 6 pm, join us for Southern favorites, handcrafted cocktails, and a cold "
+                   "beer. Appetizers start at $5.95 and beer starts at $3!", 110) == "…Appetizers start at $5.95 and beer starts at $3!"
+
+
 def test_what_is_not_a_standing_deal_is_not_read_as_one():
     for page in (
             # points and sign-ups; a hotel's room rate; a code for ordering online

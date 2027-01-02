@@ -3572,6 +3572,71 @@ line that says what was left out.
 **Left.** La Fonda's menu lines, Liberty Lounge's hours, North Street's "$ 10 split", Maggiore's Saturday name, and
 Marye's words that move with the day.
 
+### Builds 261 and 262 (Jan 1 and 2, 2027)
+
+**Build 261** ran on main at b541181 (rules number 12), an hour before the change above was merged. `places' own
+sites: ...; 2398 known (150 read in this build, the rest remembered), 1763 wait for a later build; 112 state a
+standing deal (183 deals), 223 name one without its days or its offer`, and `regular deals: 481, 183 of them read on
+places' own sites`. The rules had not changed, so the log lists the 7 new readings, from 5 sites.
+
+- 5 are read as their lines state: Knife Steakhouse, Mario's Flying Pizza's Monday and Wednesday wine, Numero 28
+  Allen, The All Good. The lines quoted for Knife's stop at the first sentence's end, before the line with its offer.
+- **Wrong name: Mario's "Kids eat Free: Come on by for our All You Can Eat Salad and Pizza buffet Mon-Fri 11am-2pm for
+  only $14.95!".** The buffet's line stands under another deal's card ("Kids eat Free! Buy One Adult Italian Entree
+  receive One Kids Menu Item Free!").
+- **Wrong: Ninja Ramen, "Friday to Sunday, until 1:30 am: 5% off Use NINJAMEM5 on online pickup orders, pay at the
+  store."** The days and the hour are the kitchen's ("...the kitchen stays open until 1:30 AM Friday through
+  Sunday."), and the offer is a code for ordering online, which stands on the line the offer runs on into.
+
+**Build 262** ran on main at 834e58c (rules number 13), on a Friday evening, Texas time. `places' own sites: ...;
+2548 known (262 read in this build, the rest remembered), 1613 wait for a later build; 120 state a standing deal
+(198 deals), 232 name one without its days or its offer`, and `regular deals: 496, 198 of them read on places' own
+sites`. No error and no traceback, no site silent, nothing new outside the places reader. Every deal is listed: 16
+new and 182 read again. The new line is there: `regular deals left out: no evidence recent enough to rely on 29; the
+chain has no mapped place in Texas 196; no concrete offer stated 131; an everyday offer, not tied to a day or time
+114; a one-off date, not a standing offer 68; lists disagree on the price, so it is not shown 12; and 5 more
+reasons`.
+
+- **The fixes of the build before took.** Anita's specials stand on their own days with their words ("Tuesday
+  Specials - CRISPY TACO PLATE: …plus your choice of sweet or unsweet iced tea or a fountain drink, all for just
+  $10.99."; Friday's on Friday), and Wednesday's special, which had been lost under Friday's, is a deal of its own.
+  Sean Patrick's and Yummy Seafood's are under their own words. Brick House's brunch is gone and its happy hour
+  stays.
+- Of the 182 read again, 171 are the same word for word, with the same lines. The other eleven are those five,
+  four whose name is now the first part of its line (Active Passion, Tapster's Grill, Maggiore's, and Mario's, still
+  wrong), Pappa's, shown from another clause, and TLC, whose page words its happy hour anew from one reading to the
+  next.
+- **Lamberts is no longer read**: "its pages state no standing deal". Its happy hour ("Mon-Fri 3-5pm at the Bar: Half
+  Off Featured Whiskies & Specials on Ribs") had been read since build 246. The copy of its page kept from Dec 27
+  reads the same under the new rules, and the log has not even a mention for it now: the page no longer says it.
+- 16 new, from 9 sites. **13 are read as their lines state**: Cobble & Spoke, Graze, Hifi Bros Kitchen, Metropolitan
+  Steak & Seafood, Seven Doors Kitchen & Cocktails 4, The Backyard's Thursday, Tipsy Tavern 3, Winewood Grill.
+- **Wrong name: The Backyard, "Sunday, after 11 am: Happy Hour $1 off all Beers and Seltzers $2 off all Liquor Drinks:
+  Sunday Funday 11am-Close $1 off Domestics and Wells".** Sunday's deal is told under the happy hour's card, offers
+  and all.
+- **Shown poorly: Tipsy Tavern, "Smash burger Tuesday: …$8".** The rule of the build before started a long line at
+  the first sentence that holds the offer, and here that sentence is the price alone. And X- Steakhouse's happy hour
+  has lines with two and three prices each ("$ 4.00 regular drafts $ 5.50"), as La Fonda's has.
+
+**Changed** (a test for each, on the lines the logs gave; 424 pass on Python 3.12 and 3.13). The rules' number is 14:
+
+- **A line with days of its own and words of its own before its offer is not told under the card above it**: a
+  subject ("Come on by for our ... buffet Mon-Fri 11am-2pm for only $14.95!") or a name that opens with its day
+  ("Sunday Funday 11am-Close $1 off Domestics and Wells"). Days and hours alone before the offer are still the named
+  deal's own.
+- **A sentence that says when the place is open gives no deal its days**, wherever in the line it says so.
+- **What is not a deal is looked for on the line an offer runs on into**, and a code for online orders is known by
+  more of its wordings ("Use NINJAMEM5 on online pickup orders").
+- **The lines quoted for a deal are cut at their length**, not at a sentence's end.
+- **A long line is not started right at its price**: "Smash burger Tuesday: …Brioche Bun, Cheddar Cheese, Secret
+  Sauce and House Cut Fries! $8".
+- **Held against what was read before.** Of the 222 live readings of builds 251 to 262, read again from their lines,
+  four change and all were meant to (Mario's, Ninja Ramen, The Backyard, Tipsy Tavern). The 122 sites read before
+  give the same readings under the old rules and the new.
+
+**Left.** X- Steakhouse's and La Fonda's lines with two prices, Liberty Lounge's hours, North Street's "$ 10
+split", Maggiore's Saturday name, and Marye's words that move with the day.
+
 ### Build 243 (Dec 26), the first after the centers and robots.txt change
 
 Read from its log, as the project's rules ask after a merge. It ran on main at 1f6af7f, and the build took 33 minutes.

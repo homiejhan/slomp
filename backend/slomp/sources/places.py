@@ -82,7 +82,7 @@ MAX_PAGES = 3                # pages read from one site
 PER_SITE = 8                 # deals kept from one site: one for each day of a week's list, and its happy hour
 KEY = "places:"              # what is remembered of a site is kept under this and its host
 NEAR_MI = 0.3                # a place of the same name this near a registry entry's place is that place
-RULES = 13                   # raised when the reading changes: what was read under older rules is read again in the next
+RULES = 14                   # raised when the reading changes: what was read under older rules is read again in the next
 #                              build, and stands as it was read until then.
 #                              2 (Dec 27, 2026): a table of hours is no deal's days; a menu under an offer is not it.
 #                              3 (Dec 27): hours above a deal's name are not its hours; another deal's title; deals at two places.
@@ -100,7 +100,9 @@ RULES = 13                   # raised when the reading changes: what was read un
 #                              long line is shown from where it states its offer; two sentences set together are two.
 #                              13 (Jan 1): a deal named for its day keeps to it; a line with a title of its own, or one
 #                              that says all day under a name with hours, is not named after the line above; a long
-#                              line is shown from the first clause that still holds its offer
+#                              line is shown from the first clause that still holds its offer.
+#                              14 (Jan 2): a line with a subject of its own is not named after the line above; a sentence
+#                              on when the place is open gives no days; a code for online orders on a joined line
 
 # --- the map -----------------------------------------------------------------------------------------------------
 def registry_places(path) -> list[tuple[str, float, float]]:
@@ -209,6 +211,8 @@ _HH_PRICE = re.compile(r"\b(?:hh|happy hour) price", re.I)
 # A line that is about when the place is open, not about a deal: its days are not the deal's.
 _OPEN = re.compile(r"^\W*(?:hours|open(?:ing)?(?: hours| daily)?|closed|kitchen(?: hours)?|business hours|we(?:'re| are) open|"
                    r"bar hours|dine[- ]in|store hours)\b", re.I)
+_IS_OPEN = re.compile(r"\b(?:stays?|remains?|is|are|we(?:'re| are)) open\b", re.I)     # "...the kitchen stays open until 1:30 AM
+#                                                                                       Friday through Sunday."
 # A short line that begins something else on the page.
 _OTHER = re.compile(r"^\W*(?:brunch|lunch|dinner|breakfast|desserts?|kids'? menu|hours|locations?|contact|reservations?|"
                     r"private|catering|gift cards?|order|about|our story|follow|careers|newsletter|subscribe|©|"
@@ -224,7 +228,7 @@ _ONE_TIME = re.compile(r"\b(?:new year'?s?|christmas|thanksgiving|valentine'?s?|
 _NOT_A_DEAL = re.compile(r"\bpoints?\b|\bfor joining\b|\bwhen you join\b|\bjoin (?:our|the) (?:\w+ )?(?:club|list|rewards|"
                          r"newsletter|program|family)\b|\bsign(?:ing)? up\b|\bnewsletter\b|\bsubscrib|\bloyalty\b|"
                          r"\brewards?\b|\bfirst (?:order|visit|purchase)\b|\b(?:promo|coupon|discount) ?code\b|"
-                         r"\bwith (?:the )?code\b|\be?-?gift ?cards?\b|\bonline orders?\b|\bcatering\b|\bgiveaway|"
+                         r"\bwith (?:the )?code\b|\buse (?-i:[A-Z][A-Z0-9]{4,})\b|\be?-?gift ?cards?\b|\bonline (?:\w+ )?orders?\b|\bcatering\b|\bgiveaway|"
                          r"\bsweepstakes\b|\braffle\b|\bprivate (?:events?|part(?:y|ies)|dining)\b|"
                          r"\bbest available rate\b|\broom rates?\b|\byour stay\b|\bstaycation\b|\bper night\b|"
                          r"\bbook(?:ing)? (?:now|direct|your)\b", re.I)
@@ -463,8 +467,8 @@ def _again(deals: Iterable[dict], today: date, now: float) -> float:
 def _focus(line: str, limit: int) -> str:
     """The line from where it can be shown with its offer, when `limit` characters from its start would stop short of
     it: from the first sentence that reaches the offer within the limit, or the first clause of one too long itself
-    ("...plus your choice of iced tea or a fountain drink, all for just $10.99."). A paragraph that opens with a
-    place's praise of itself and comes to its prices later is shown for the prices, with what they are the prices of."""
+    ("...plus your choice of iced tea or a fountain drink, all for just $10.99."). A start right at the price is no
+    start: what the price is for has to come with it ("...Secret Sauce and House Cut Fries! $8", not "...$8")."""
     found = [m for m in (_OFF.search(line), _HH_PRICE.search(line), _PRICE.search(line)) if m]
     if not found or len(line) <= limit:
         return line
@@ -473,10 +477,21 @@ def _focus(line: str, limit: int) -> str:
         return line
     for ends in ((". ", "! ", "? "), (", ", "; ", ": ", " - ", " • ", " | ")):
         starts = sorted(i + len(e) for e in ends for i in (m.start() for m in re.finditer(re.escape(e), line[:offer.start()])))
-        fits = [at for at in starts if offer.end() - at <= limit - 10]
+        fits = [at for at in starts if offer.end() - at <= limit - 10 and offer.start() - at >= 12]
         if fits:
             return "…" + line[fits[0]:]
     return "…" + line[line.rfind(" ", 0, max(1, offer.end() - (limit - 10))) + 1:]
+
+
+def _told(line: str, limit: int) -> str:
+    """An offer's line as it is shown, in `limit` characters, its offer among them."""
+    text = _plain(_focus(line, limit))
+    out = _shown(text, limit)
+    offer = min((m for m in (_OFF.search(text), _HH_PRICE.search(text), _PRICE.search(text)) if m), key=lambda m: m.start(),
+                default=None)
+    if offer and offer.end() > len(out.rstrip("…")) and offer.end() <= limit:
+        out = text if len(text) <= limit else text[:limit].rsplit(" ", 1)[0] + "…"      # a cut at a sentence's end fell short of it
+    return out
 
 
 _PICTURES = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F\u200b\u200d]")
@@ -599,6 +614,8 @@ def read_lines(lines: list[str], sure: bool, today: date) -> tuple[list[Found], 
         d, deal = deal, None
         if not d:
             return
+        if d.get("not"):
+            return                                 # what its offer runs on into makes it no deal: a code, points, a sign-up
         label = lines[d["label"]]
         parts = [(k, f"{lines[k]} {lines[d['joins'][k]]}" if k in d["joins"] else lines[k]) for k in d["offer"]]
         rest = [text for k, text in parts if k != d["label"]]
@@ -627,11 +644,13 @@ def read_lines(lines: list[str], sure: bool, today: date) -> tuple[list[Found], 
         if d["label"] in d["offer"]:
             label = _focus(label, 240 if not rest else 120)
         shown = _plain(label).rstrip(" .:") + (": " if label and rest else "") + \
-            "; ".join(_shown(_plain(_focus(x, 110)), 110) for x in rest[:4])
+            "; ".join(_told(x, 110) for x in rest[:4])
         used = sorted({d["label"], d["day"], d["hours_at"], *d["offer"][:4],
                        *(d["joins"][k] for k in d["offer"][:4] if k in d["joins"])})
-        quote = " / ".join(_focus(lines[k], 200) if k in d["offer"] else lines[k] for k in used)
-        found.append(Found(d["days"], d["hours"], _shown(shown, 240), _shown(_plain(quote), 260), d["rank"], d["name"]))
+        quote = _plain(" / ".join(_focus(lines[k], 200) if k in d["offer"] else lines[k] for k in used))
+        quote = quote if len(quote) <= 260 else quote[:260].rsplit(" ", 1)[0] + "…"      # not at a sentence's end: the line
+        #                                                                                 with the offer may be the last
+        found.append(Found(d["days"], d["hours"], _shown(shown, 240), quote, d["rank"], d["name"]))
 
     def take(i: int) -> None:
         """Line i is part of the open deal's offer; an offer the page cuts in two ("1/2 off" / "bottles of wine") runs
@@ -647,6 +666,7 @@ def read_lines(lines: list[str], sure: bool, today: date) -> tuple[list[Found], 
                 and not _PRICE.search(nxt) and not _OFF.search(nxt) and not _FOOT.search(nxt) and not _just_hours(nxt):
             deal["joins"][i] = deal["last"] = i + 1
             joined.add(i + 1)
+            deal["not"] = deal.get("not") or bool(_NOT_A_DEAL.search(nxt))      # "5% off" / "Use NINJAMEM5 on online pickup orders"
         if head and "touch" in head and deal["last"] - head["touch"] <= reach + 1:
             head["touch"] = deal["last"]
 
@@ -662,7 +682,7 @@ def read_lines(lines: list[str], sure: bool, today: date) -> tuple[list[Found], 
             continue
         strong = bool(_OFF.search(line) or _HH_PRICE.search(line))
         priced = bool(_PRICE.search(_A_CHARGE.sub(" ", line)))
-        days = [] if (_OPEN.search(line) and not named) else days_of(line)
+        days = [] if ((_OPEN.search(line) or _IS_OPEN.search(line)) and not named) else days_of(line)
         if named and _LIST_HEAD.search(line) and not days_of(_LIST_HEAD.sub(" ", line)):
             days = []                              # "Daily Specials" heads a list: it is not the days of what follows
         if days and day and day[0] == i - 1 and len(line) > 80 and set(day[1]) < set(days) and \
@@ -757,6 +777,11 @@ def read_lines(lines: list[str], sure: bool, today: date) -> tuple[list[Found], 
             # days and hours gives the named deal's own ("Ladies Night: $5 martinis" / "Every Thursday 6 - 10pm...").
             first = min((m.start() for m in (_OFF.search(line), _HH_PRICE.search(line), _PRICE.search(line)) if m), default=0)
             told_first = bool(_ANY_DAY.search(line)) and first < _ANY_DAY.search(line).start()
+            # ...and so does a line with words of its own before its offer: a subject ("Kids eat Free! Buy One Adult
+            # Entree..." / "Come on by for our All You Can Eat Salad and Pizza buffet Mon-Fri 11am-2pm for only
+            # $14.95!"), or a name that opens with its day ("Happy Hour $1 off all Beers..." / "Sunday Funday
+            # 11am-Close $1 off Domestics and Wells"). Days and hours alone before the offer are the named deal's.
+            told_first = told_first or bool(re.search(r"[A-Za-z]{3}", _SCHED_WORDS.sub(" ", _A_TIME.sub(" ", line[:first]))))
             # ...or the line opens with a name of its own for its day ("Tequila Tuesdays" / "Irish Tuesdays, come get
             # lucky with $6 pints of Guinness").
             # Then the line is told under its own name, as a price beside a deal's name is.
